@@ -738,8 +738,16 @@ button:disabled{cursor:not-allowed;opacity:.55}
 @keyframes frameWorldDrift{to{transform:translate(25px,-35px) rotate(45deg);opacity:.25}}
 @media(max-width:700px){.frame-world-portal{min-height:340px;border-radius:21px;margin:3px 0 21px}.frame-world-copy{width:100%;padding:24px 22px 140px}.frame-world-copy h2{font-size:34px;max-width:290px}.frame-world-copy p{max-width:260px;font-size:12px}.frame-world-moon{right:10%;top:75px;width:83px;height:83px}.frame-world-cast{bottom:6px;right:4%}.frame-world-character{width:79px;height:102px}.frame-world-character:nth-child(2){width:62px;height:83px}.frame-world-character:nth-child(3){width:52px;height:73px}}
 @media(prefers-reduced-motion:reduce){.frame-world-portal:before,.frame-world-moon,.frame-world-character,.frame-world-particle{animation:none!important}}
+
+/* Build 59 discoverability fix */
+#frame-world-launcher{position:fixed;z-index:120;right:18px;bottom:calc(90px + env(safe-area-inset-bottom));border:1px solid #fff8;background:linear-gradient(130deg,#d5baff,#a788ff);color:#20152d;border-radius:999px;padding:12px 17px;font-size:12px;font-weight:900;box-shadow:0 10px 28px #000a;cursor:pointer}
+#frame-world-launcher:hover{filter:brightness(1.1)}
+.frame-world-portal{scroll-margin-top:18px}
+body.frame-home-mode #frame-world-launcher{display:none}
+@media(min-width:1100px){#frame-world-launcher{bottom:24px;right:24px}body.frame-home-mode #frame-world-launcher{display:block}}
+@media(max-width:700px){.frame-world-portal{margin-top:0!important}.frame-world-copy{padding-bottom:155px}.frame-world-travel{font-size:12px;min-height:44px}}
 </style></head><body>
-<div class="app"><header class="top"><div class="logo">FRAME<i>.</i><span class="frame-build">YOUR ANIME, FIRST · 58</span></div><small>YOUR ANIME SPACE</small></header><section class="hero"><div class="eyebrow">Explore • Save • Watch</div><h1>Find your next<br>obsession.</h1><p>Discover anime you love. Keep your watchlist simple.</p></section>
+<div class="app"><header class="top"><div class="logo">FRAME<i>.</i><span class="frame-build">YOUR ANIME, FIRST · 59</span></div><small>YOUR ANIME SPACE</small></header><section class="hero"><div class="eyebrow">Explore • Save • Watch</div><h1>Find your next<br>obsession.</h1><p>Discover anime you love. Keep your watchlist simple.</p></section>
 <label class="search"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m16 16 5 5"/></svg><input id="query" placeholder="Search any anime..." autocomplete="off" enterkeyhint="search"><button id="clear" class="hidden" type="button">Clear</button></label>
 <div class="tabs" id="tabs"><button data-view="discover" class="on">Discover</button><button data-view="popular">Popular</button><button data-view="crunchyroll">Crunchyroll picks</button><button data-view="library">My list <span id="count">0</span></button></div>
 <section id="frame-home" class="frame-home"></section><section id="discover"><div class="heading"><h2 id="title">Trending anime</h2><span id="subtitle">Currently airing</span></div><div class="grid" id="results"></div><button id="more" class="more hidden">Load more anime</button><div id="notice" class="message hidden"></div></section>
@@ -1831,5 +1839,15 @@ root.querySelector('.frame-world-travel').addEventListener('click',travel);
 function mount(){if(!host.contains(root))host.prepend(root)}
 new MutationObserver(()=>{if(!host.contains(root))mount()}).observe(host,{childList:true});
 travel();mount();
+const launcher=document.createElement('button');
+launcher.type='button';launcher.id='frame-world-launcher';launcher.textContent='✦ Explore worlds';launcher.setAttribute('aria-label','Explore anime worlds');
+document.body.appendChild(launcher);
+launcher.addEventListener('click',()=>{
+  const homeButton=document.querySelector('.bottom [data-nav="home"]');
+  if(!document.body.classList.contains('frame-home-mode'))homeButton?.click();
+  mount();
+  requestAnimationFrame(()=>{root.scrollIntoView({behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});});
+});
+window.addEventListener('pageshow',mount);
 })();
 </script></body></html>
