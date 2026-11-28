@@ -845,8 +845,46 @@ body[data-frame-world="astral"] .frame-ambient-particles span{opacity:.65}
  .frame-ambient-horizon{top:17%}
 }
 @media(prefers-reduced-motion:reduce){.frame-ambient-moon,.frame-ambient-clouds,.frame-ambient-particles span,.frame-ambient-companion{animation:none!important}}
+
+/* FRAME 63 — rebuild: actual content first, atmosphere throughout */
+#frame-ambient-scene,.frame-ambient-companion,#frame-world-mini-switch,#frame-world-launcher,.frame-world-stage,.frame-world-portal,.frame-home-intro{display:none!important}
+:root{--world-dark:#211a37;--world-light:#6a4d84;--world-accent:#e4b2dd}
+body,body.frame-home-mode{background:#090a10!important}
+#frame-world-backdrop{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;background:radial-gradient(ellipse 80% 43% at 75% 4%,var(--world-light),transparent 82%),linear-gradient(160deg,var(--world-dark),#090a10 68%);opacity:.75}
+#frame-world-backdrop:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#090a1010 0%,#090a10c0 54%,#090a10 86%)}
+.frame-world-orb{position:absolute;top:8%;right:9%;width:clamp(140px,22vw,300px);aspect-ratio:1;border-radius:50%;background:var(--world-accent);opacity:.15;box-shadow:0 0 130px 50px var(--world-accent)}
+.frame-world-buildings{position:absolute;inset:17% -4% auto;height:38%;background:#090c19;opacity:.35;clip-path:polygon(0 100%,0 75%,7% 75%,7% 39%,13% 39%,13% 67%,19% 67%,19% 26%,26% 26%,26% 69%,34% 69%,34% 46%,41% 46%,41% 73%,48% 73%,48% 20%,55% 20%,55% 65%,62% 65%,62% 41%,70% 41%,70% 79%,77% 79%,77% 29%,85% 29%,85% 65%,93% 65%,93% 42%,100% 42%,100% 100%)}
+.frame-world-stars{position:absolute;inset:0;background-image:radial-gradient(#fff9 1px,transparent 1.5px);background-size:91px 127px;opacity:.2;animation:frameStarsMove 32s linear infinite}
+@keyframes frameStarsMove{to{background-position:91px 127px}}
+body[data-frame-world="forest"] .frame-world-buildings{clip-path:polygon(0 100%,0 80%,9% 48%,18% 90%,28% 22%,37% 87%,48% 37%,58% 92%,70% 20%,80% 86%,92% 33%,100% 80%,100% 100%)}
+body[data-frame-world="astral"] .frame-world-stars{opacity:.55}
+.app,.bottom,#details{position:relative;z-index:1}
+.hero{display:none!important}
+body:not(.frame-home-mode) .hero{display:block!important}
+body.frame-home-mode>.app>.search,body.frame-home-mode>.app>.tabs{display:none!important}
+.top{padding:16px 0!important;border-bottom:1px solid #ffffff1a!important}
+.frame-home{padding-top:18px!important}
+.frame-landing-heading{display:flex;align-items:end;justify-content:space-between;gap:15px;margin:0 0 21px}
+.frame-landing-eyebrow{color:var(--world-accent);font-size:10px;letter-spacing:2.5px;font-weight:850}
+.frame-landing-heading h1{font-size:clamp(34px,5vw,54px);line-height:1.05;letter-spacing:-.065em;margin:8px 0;font-weight:950}
+.frame-landing-heading h1 span{color:var(--world-accent)}
+.frame-landing-heading p{color:#b3aabd;font-size:13px;margin:0}
+.frame-world-toggle{border:1px solid #ffffff38;border-radius:999px;padding:11px 15px;background:#1d1927e0;color:#f2eaff;font-size:11px;font-weight:800;white-space:nowrap}
+#frame-home>.frame-feature{margin:0 0 19px!important;min-height:clamp(310px,39vw,450px)!important;border-radius:23px!important}
+#frame-home .frame-feature-shade{background:linear-gradient(90deg,#090816f2,#090816a8 56%,#09081636)!important}
+#frame-home .frame-feature-content{padding:clamp(24px,4vw,48px)!important}
+#frame-home .frame-feature h2{font-size:clamp(34px,5vw,58px)!important}
+#frame-home .frame-feature-button{background:var(--world-accent)!important;color:#18111f!important;border-radius:12px!important}
+.frame-home-metrics{margin-bottom:25px!important;background:#15131de0!important;backdrop-filter:blur(14px);border:1px solid #ffffff22!important}
+.frame-home-tile{background:#17141ee8;border:1px solid #ffffff24;border-radius:15px;padding:8px!important}
+.frame-home-tile img{border-radius:10px!important}
+#saved .series-card{background:#17141fe8!important}
+.bottom{background:#14121de8!important;backdrop-filter:blur(24px)!important}
+.bottom button.on{color:var(--world-accent)!important}
+@media(max-width:700px){.frame-landing-heading{flex-direction:column;align-items:start;gap:13px;margin-bottom:17px}.frame-landing-heading h1{font-size:36px}.frame-world-toggle{padding:9px 13px}#frame-home>.frame-feature{min-height:345px!important}#frame-home .frame-feature-shade{background:linear-gradient(0deg,#080713f8,#080713ab 60%,#08071324)!important}#frame-home .frame-feature-content{padding:22px!important}#frame-home .frame-feature h2{font-size:36px!important}}
+@media(prefers-reduced-motion:reduce){.frame-world-stars{animation:none!important}}
 </style></head><body>
-<div class="app"><header class="top"><div class="logo">FRAME<i>.</i><span class="frame-build">YOUR ANIME, FIRST · 62</span></div><small>YOUR ANIME SPACE</small></header><section class="hero"><div class="eyebrow">Explore • Save • Watch</div><h1>Find your next<br>obsession.</h1><p>Discover anime you love. Keep your watchlist simple.</p></section>
+<div class="app"><header class="top"><div class="logo">FRAME<i>.</i><span class="frame-build">REBUILD · 63</span></div><small>YOUR ANIME SPACE</small></header><section class="hero"><div class="eyebrow">Explore • Save • Watch</div><h1>Find your next<br>obsession.</h1><p>Discover anime you love. Keep your watchlist simple.</p></section>
 <label class="search"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m16 16 5 5"/></svg><input id="query" placeholder="Search any anime..." autocomplete="off" enterkeyhint="search"><button id="clear" class="hidden" type="button">Clear</button></label>
 <div class="tabs" id="tabs"><button data-view="discover" class="on">Discover</button><button data-view="popular">Popular</button><button data-view="crunchyroll">Crunchyroll picks</button><button data-view="library">My list <span id="count">0</span></button></div>
 <section id="frame-home" class="frame-home"></section><section id="discover"><div class="heading"><h2 id="title">Trending anime</h2><span id="subtitle">Currently airing</span></div><div class="grid" id="results"></div><button id="more" class="more hidden">Load more anime</button><div id="notice" class="message hidden"></div></section>
@@ -1509,7 +1547,7 @@ const current=watching.find(g=>g.items.some(a=>Number(a.watched)>0))||watching[0
 const nextSeason=g=>g?.items.find(a=>a.status==='Watching'&&(a.total==null||Number(a.watched||0)<Number(a.total)))||g?.items.find(a=>a.status==='Watching')||g?.items[0];
 const nextNumber=g=>Number(nextSeason(g)?.watched||0)+1;
 const tiles=(list)=>'<div class="frame-home-row">'+list.slice(0,12).map(g=>'<button class="frame-home-tile" data-home-open="'+esc(g.key)+'">'+img(g)+'<strong>'+esc(name(g))+'</strong><small>'+g.watched+(g.total?' / '+g.total:'')+' watched</small></button>').join('')+'</div>';
-home.innerHTML='<div class="frame-home-intro"><div><span class="frame-home-eyebrow">YOUR PERSONAL ANIME TRACKER</span><h1>YOUR WORLD.<br><em>IN EPISODES.</em></h1><p class="frame-home-sub">Every story you love, all in one place.</p></div><div class="frame-home-intro-mark">F<span>.</span></div></div>'+
+home.innerHTML='<header class="frame-landing-heading"><div><span class="frame-landing-eyebrow">YOUR ANIME UNIVERSE</span><h1>Welcome back<span>.</span></h1><p>Every story, right where you left it.</p></div><button type="button" class="frame-world-toggle" data-world-cycle>✦ <span id="frame-world-label">Change world</span> ↻</button></header>'+
 (current?'<section class="frame-feature" style="'+(poster(current)?'--feature-image:url(&quot;'+esc(poster(current))+'&quot;)':'')+'"><div class="frame-feature-art">'+img(current)+'</div><div class="frame-feature-shade"></div><div class="frame-feature-content"><span class="frame-feature-tag"><span class="frame-live-dot"></span> PICK UP WHERE YOU LEFT OFF</span><h2>'+esc(name(current))+'</h2><p>Episode '+nextNumber(current)+' is next'+(current.total?' · '+Math.max(0,current.total-current.watched)+' remaining':'')+'</p><div class="frame-feature-progress"><span style="width:'+(current.total?Math.min(100,Math.round(current.watched/current.total*100)):0)+'%"></span></div><button class="frame-feature-button" data-home-open="'+esc(current.key)+'" data-home-season="'+esc(String(nextSeason(current)?.id||''))+'" data-home-episode="'+nextNumber(current)+'">▶ &nbsp; Continue episode '+nextNumber(current)+'</button></div></section>':
 '<section class="frame-feature frame-feature-empty"><div class="frame-feature-content"><span class="frame-feature-tag">YOUR NEXT OBSESSION AWAITS</span><h2>Every great story starts somewhere.</h2><p>'+(all.length?'Set an anime to Watching to pick up right here.':'Build your list, track your progress, and make FRAME yours.')+'</p><button class="frame-feature-button" data-home-discover>Explore anime &nbsp; ↗</button></div></section>')+
 '<div class="frame-home-metrics"><div><strong>'+all.length+'</strong><span>IN YOUR LIBRARY</span></div><div><strong>'+all.reduce((n,g)=>n+g.watched,0)+'</strong><span>EPISODES WATCHED</span></div><div><strong>'+completed.length+'</strong><span>STORIES FINISHED</span></div></div>'+
@@ -1528,7 +1566,7 @@ if(tab)tab.click();
 if(section==='search'){const input=document.getElementById('query');input?.focus();input?.scrollIntoView({block:'start',behavior:'smooth'})}
 else window.scrollTo({top:0,behavior:'auto'});
 },true);
-home.addEventListener('click',e=>{const b=e.target.closest('[data-home-open],[data-home-discover],[data-home-library]');if(!b)return;
+home.addEventListener('click',e=>{if(e.target.closest('[data-world-cycle]')){window.frameCycleWorld?.();return}const b=e.target.closest('[data-home-open],[data-home-discover],[data-home-library]');if(!b)return;
 if(b.hasAttribute('data-home-open'))openGroup(b.dataset.homeOpen,b.dataset.homeSeason,Number(b.dataset.homeEpisode)||0);
 else if(b.hasAttribute('data-home-library')){navigate('library');document.querySelector('.tabs [data-view="library"]')?.click()}
 else{navigate('discover');document.querySelector('.tabs [data-view="discover"]')?.click()}
@@ -1919,44 +1957,6 @@ new MutationObserver(mutations=>{if(mutations.some(m=>[...m.addedNodes].some(n=>
 window.addEventListener('storage',e=>{if(e.key===META||e.key===KEY)schedule()});
 schedule();
 })();
-</script><script id="frame-ambient-worlds-62">
-(()=>{
-'use strict';
-const home=document.getElementById('frame-home');
-if(!home)return;
-const worlds=[
-{id:'sakura',label:'Sakura dusk',sky:'#261b37',haze:'#a65e89',light:'#f6b6d3',building:'#24192f',particle:'✿'},
-{id:'neon',label:'Neon night',sky:'#101831',haze:'#4b4ba6',light:'#92c9ff',building:'#10172c',particle:'✦'},
-{id:'spirit',label:'Spirit forest',sky:'#0e262b',haze:'#427c6c',light:'#9de7c9',building:'#0e2829',particle:'✧'},
-{id:'astral',label:'Astral sky',sky:'#1d1737',haze:'#6553a3',light:'#d4b6ff',building:'#1b1730',particle:'✧'}
-];
-let current=-1;
-const scene=document.createElement('div');scene.id='frame-ambient-scene';scene.setAttribute('aria-hidden','true');
-scene.innerHTML='<div class="frame-ambient-moon"></div><div class="frame-ambient-clouds"></div><div class="frame-ambient-horizon"></div><div class="frame-ambient-foreground"></div><div class="frame-ambient-particles"></div>';
-document.body.prepend(scene);
-const switcher=document.createElement('button');switcher.type='button';switcher.id='frame-world-mini-switch';switcher.title='Change the anime world';switcher.setAttribute('aria-label','Change anime world');
-const top=document.querySelector('.top');if(top)top.appendChild(switcher);
-else document.body.appendChild(switcher);
-function apply(n){
-current=n;const w=worlds[n];
-document.body.dataset.frameWorld=w.id;
-document.documentElement.style.setProperty('--ambient-sky',w.sky);
-document.documentElement.style.setProperty('--ambient-haze',w.haze);
-document.documentElement.style.setProperty('--ambient-light',w.light);
-document.documentElement.style.setProperty('--ambient-building',w.building);
-switcher.textContent='✦ '+w.label+' ↻';
-scene.querySelector('.frame-ambient-particles').innerHTML=Array.from({length:11},(_,i)=>'<span style="--x:'+((i*31+13)%96)+'%;--y:'+((i*23+9)%83)+'%;--delay:-'+(i%6)+'s">'+w.particle+'</span>').join('');
-}
-function randomize(){let n=Math.floor(Math.random()*worlds.length);if(n===current)n=(n+1)%worlds.length;apply(n)}
-switcher.addEventListener('click',randomize);
-randomize();
-const mascot=document.createElement('div');mascot.className='frame-ambient-companion';mascot.setAttribute('aria-hidden','true');
-mascot.innerHTML='<svg viewBox="0 0 100 135" xmlns="http://www.w3.org/2000/svg"><path d="M24 104q26-16 53 0l9 28H16Z" fill="var(--ambient-haze)" stroke="#17132a" stroke-width="3"/><path d="M31 105 12 128m62-23 15 23" stroke="var(--ambient-haze)" stroke-width="13" stroke-linecap="round"/><path d="M29 72q-7-42 22-48 32 3 24 49l-8 23q-15 16-29 0Z" fill="#f3d5c6"/><path d="M24 75Q8 19 50 15q43-3 36 59L73 54 65 37Q49 59 27 54Z" fill="#211b36"/><path d="M34 76h8m18 0h8" stroke="#2a223c" stroke-width="3" stroke-linecap="round"/><path d="M44 92q8 5 15 0" stroke="#b47d88" fill="none" stroke-width="2"/><path d="m38 106 13 12 13-12" fill="#eee6f9"/></svg>';
-home.appendChild(mascot);
-const observer=new MutationObserver(()=>{if(!home.contains(mascot))home.appendChild(mascot)});
-observer.observe(home,{childList:true});
-document.getElementById('frame-world-launcher')?.remove();
-})();
 </script><script id="frame-media-recovery-60">
 (()=>{
 'use strict';
@@ -1972,4 +1972,11 @@ holder.appendChild(span);
 document.addEventListener('error',e=>{const img=e.target;if(img?.tagName!=='IMG')return;fallback(img)},true);
 document.querySelectorAll('img').forEach(img=>{if(img.complete&&img.naturalWidth===0)fallback(img)});
 })();
-</script></body></html>
+</script><script id="frame-worlds-63">(()=>{
+const worlds=[['sakura','Sakura dusk','#322039','#a75e89','#f4b4d2'],['neon','Neon city','#0d1b37','#4b58a3','#a9caff'],['forest','Spirit forest','#0b2828','#427966','#a6eac6'],['astral','Astral sky','#211a40','#6153a0','#d9c3ff']];
+let last=-1;
+const sky=document.createElement('div');sky.id='frame-world-backdrop';sky.setAttribute('aria-hidden','true');sky.innerHTML='<div class="frame-world-orb"></div><div class="frame-world-buildings"></div><div class="frame-world-stars"></div>';document.body.prepend(sky);
+window.frameCycleWorld=()=>{let i=Math.floor(Math.random()*worlds.length);if(i===last)i=(i+1)%worlds.length;last=i;const w=worlds[i];document.body.dataset.frameWorld=w[0];document.documentElement.style.setProperty('--world-dark',w[2]);document.documentElement.style.setProperty('--world-light',w[3]);document.documentElement.style.setProperty('--world-accent',w[4]);const label=document.getElementById('frame-world-label');if(label)label.textContent=w[1]};
+const home=document.getElementById('frame-home');if(home)new MutationObserver(()=>{const label=document.getElementById('frame-world-label');if(label&&last>=0)label.textContent=worlds[last][1]}).observe(home,{childList:true});
+window.frameCycleWorld();
+})();</script></body></html>
