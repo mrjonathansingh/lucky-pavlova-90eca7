@@ -746,8 +746,18 @@ button:disabled{cursor:not-allowed;opacity:.55}
 body.frame-home-mode #frame-world-launcher{display:none}
 @media(min-width:1100px){#frame-world-launcher{bottom:24px;right:24px}body.frame-home-mode #frame-world-launcher{display:block}}
 @media(max-width:700px){.frame-world-portal{margin-top:0!important}.frame-world-copy{padding-bottom:155px}.frame-world-travel{font-size:12px;min-height:44px}}
+
+/* FRAME 60 — resilient media states */
+.frame-guide-episode-image,.frame-episode-thumb,.frame-series-art,.frame-season-tile,.frame-home-tile,.frame-home-hero,.detail-head,.frame-feature{position:relative}
+.frame-image-fallback{position:absolute;inset:0;display:grid;place-items:center;color:#c8b2f5;font-size:27px;font-weight:900;background:linear-gradient(145deg,#30253d,#15131d);pointer-events:none}
+.frame-guide-episode-image .frame-image-fallback{font-size:20px}
+.frame-season-tile .frame-image-fallback{height:75%;bottom:auto;border-radius:10px}
+.frame-episode-thumb{display:flex!important;align-items:center;justify-content:center;width:92px;height:64px;background:#252031;border-radius:10px;overflow:hidden}
+.frame-episode-thumb img{display:block!important;width:100%;height:100%;object-fit:cover}
+.frame-episode-thumb-empty{font-size:19px;color:#bfa8e8;font-weight:900}
+@media(max-width:390px){.frame-episode-thumb{width:66px;height:55px}}
 </style></head><body>
-<div class="app"><header class="top"><div class="logo">FRAME<i>.</i><span class="frame-build">YOUR ANIME, FIRST · 59</span></div><small>YOUR ANIME SPACE</small></header><section class="hero"><div class="eyebrow">Explore • Save • Watch</div><h1>Find your next<br>obsession.</h1><p>Discover anime you love. Keep your watchlist simple.</p></section>
+<div class="app"><header class="top"><div class="logo">FRAME<i>.</i><span class="frame-build">YOUR ANIME, FIRST · 60</span></div><small>YOUR ANIME SPACE</small></header><section class="hero"><div class="eyebrow">Explore • Save • Watch</div><h1>Find your next<br>obsession.</h1><p>Discover anime you love. Keep your watchlist simple.</p></section>
 <label class="search"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m16 16 5 5"/></svg><input id="query" placeholder="Search any anime..." autocomplete="off" enterkeyhint="search"><button id="clear" class="hidden" type="button">Clear</button></label>
 <div class="tabs" id="tabs"><button data-view="discover" class="on">Discover</button><button data-view="popular">Popular</button><button data-view="crunchyroll">Crunchyroll picks</button><button data-view="library">My list <span id="count">0</span></button></div>
 <section id="frame-home" class="frame-home"></section><section id="discover"><div class="heading"><h2 id="title">Trending anime</h2><span id="subtitle">Currently airing</span></div><div class="grid" id="results"></div><button id="more" class="more hidden">Load more anime</button><div id="notice" class="message hidden"></div></section>
@@ -938,7 +948,7 @@ const guide=$('episode-guide');
 function draw(note){
 if(!alive())return;
 guide.innerHTML='<p class="section-note">'+esc(note)+'</p><p id="frame-tmdb-status" class="section-note">'+esc(tmdbStatus)+'</p>'+tmdbOptions()+'<div class="frame-guide-episode-list">'+episodes.map(ep=>{
-const n=Number(ep.number),image=ep.still||poster,description=cleanTitle(ep.description||'');
+const n=Number(ep.number),image=ep.still||'',description=cleanTitle(ep.description||'');
 return '<article class="frame-guide-episode"><div class="frame-guide-episode-image">'+(image?'<img src="'+esc(image)+'" alt="" loading="lazy" referrerpolicy="no-referrer">':'<span>'+n+'</span>')+'</div><div class="frame-guide-episode-content"><small>EPISODE '+n+(ep.filler?' · FILLER':'')+'</small><h4>'+esc(ep.title&&ep.title!=='Episode '+n?ep.title:'Episode '+n)+'</h4>'+(description?'<p class="frame-episode-summary">'+esc(description)+'</p>'+(description.length>190?'<button type="button" class="frame-summary-toggle" data-summary-toggle>Read more ↓</button>':''):'')+(ep.url?'<a href="'+esc(ep.url)+'" target="_blank" rel="noopener noreferrer">Episode source ↗</a>':'')+(m.idMal?'<button type="button" data-guide-detail="'+n+'">Show episode details ↗</button>':'<span class="frame-guide-no-details">Detailed summaries not supplied by this catalog</span>')+'<div class="frame-guide-detail" data-guide-slot="'+n+'"></div></div></article>';
 }).join('')+'</div>'+((episodeTotal>pageSize||episodePage>1)?'<nav class="frame-episode-pages"><button type="button" data-episode-page="'+(episodePage-1)+'" '+(episodePage===1?'disabled':'')+'>← Previous 50</button><span>Episodes '+((episodePage-1)*pageSize+1)+'–'+Math.min(episodePage*pageSize,episodeTotal||episodePage*pageSize)+(episodeTotal?' of '+episodeTotal:'')+'</span><button type="button" data-episode-page="'+(episodePage+1)+'" '+(episodeTotal&&episodePage*pageSize>=episodeTotal?'disabled':'')+'>Next 50 →</button></nav>':'');
 }
@@ -1302,7 +1312,17 @@ if(match){malId=Number(match.mal_id)||null;updateTotal(Number(match.episodes)||0
 }catch{}
 }
 if(!stillHere())return;
-if(malId){failed=!(await fetchPage(Math.floor((start-1)/100)+1))}
+if(malId){
+failed=!(await fetchPage(Math.floor((start-1)/100)+1));
+if(failed||!total){
+try{
+const details=await jikanJSON('https://api.jikan.moe/v4/anime/'+malId);
+if(!stillHere())return;
+const official=Number(details?.data?.episodes)||0;
+if(official>0){updateTotal(official);persist();failed=false}
+}catch(e){console.warn('FRAME episode count fallback failed',e)}
+}
+}
 
 if(!stillHere())return;
 // Never present the watched count as the official episode total.
@@ -1849,5 +1869,20 @@ launcher.addEventListener('click',()=>{
   requestAnimationFrame(()=>{root.scrollIntoView({behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});});
 });
 window.addEventListener('pageshow',mount);
+})();
+</script><script id="frame-media-recovery-60">
+(()=>{
+'use strict';
+const fallback=(img)=>{
+const holder=img.closest('.cover,.frame-guide-episode-image,.frame-episode-thumb,.frame-series-art,.frame-season-tile,.frame-home-tile,.frame-home-hero,.detail-head,.frame-feature');
+img.style.display='none';
+if(holder&&!holder.querySelector('.frame-image-fallback')){
+const span=document.createElement('span');span.className='frame-image-fallback';
+span.setAttribute('aria-label','Artwork unavailable');span.textContent='✦';
+holder.appendChild(span);
+}
+};
+document.addEventListener('error',e=>{const img=e.target;if(img?.tagName!=='IMG')return;fallback(img)},true);
+document.querySelectorAll('img').forEach(img=>{if(img.complete&&img.naturalWidth===0)fallback(img)});
 })();
 </script></body></html>
