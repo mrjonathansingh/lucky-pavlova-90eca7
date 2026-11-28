@@ -794,8 +794,59 @@ body.frame-home-mode{background:radial-gradient(ellipse 70% 520px at 60% -160px,
  .frame-world-architecture{transform:translateX(-40px)}
 }
 @media(prefers-reduced-motion:reduce){.frame-world-traveler,.frame-world-weather,.frame-world-lights{animation:none!important}}
+
+/* FRAME 62 / environment-first composition — no world banner */
+#frame-home .frame-world-stage,#frame-home .frame-world-portal,#frame-home .frame-home-intro{display:none!important}
+#frame-world-launcher{display:none!important}
+:root{--ambient-sky:#14192b;--ambient-haze:#574a90;--ambient-light:#d0b5ff;--ambient-building:#15172b}
+body,body.frame-home-mode{background:#0b0b11!important}
+#frame-ambient-scene{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;background:radial-gradient(ellipse 90% 50% at 75% 12%,var(--ambient-haze) 0%,transparent 80%),linear-gradient(160deg,var(--ambient-sky) 0%,#0b0b11 78%);opacity:.83}
+#frame-ambient-scene:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#09090f20 0%,#09090f55 35%,#09090feb 82%);pointer-events:none}
+.frame-ambient-moon{position:absolute;right:8%;top:10%;width:clamp(100px,16vw,240px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 40% 35%,#fff9f0,var(--ambient-light));box-shadow:0 0 120px 28px var(--ambient-haze);opacity:.32;animation:frameAmbientMoon 12s ease-in-out infinite}
+.frame-ambient-clouds{position:absolute;inset:0;background:radial-gradient(ellipse 30% 7% at 15% 18%,#fff2 0%,transparent 100%),radial-gradient(ellipse 35% 9% at 80% 25%,#fff2 0%,transparent 100%);filter:blur(20px);animation:frameAmbientCloud 24s ease-in-out infinite alternate}
+.frame-ambient-horizon{position:absolute;left:-5%;right:-5%;top:24%;height:39%;background:var(--ambient-building);clip-path:polygon(0 80%,7% 80%,7% 48%,12% 48%,12% 66%,18% 66%,18% 33%,25% 33%,25% 70%,32% 70%,32% 43%,38% 43%,38% 77%,45% 77%,45% 25%,53% 25%,53% 64%,60% 64%,60% 45%,67% 45%,67% 72%,75% 72%,75% 29%,83% 29%,83% 58%,91% 58%,91% 40%,100% 40%,100% 100%,0 100%);opacity:.5}
+.frame-ambient-foreground{position:absolute;inset:auto -10% 0;height:42%;background:linear-gradient(180deg,transparent,#08090e 75%);opacity:.95}
+.frame-ambient-particles span{position:absolute;left:var(--x);top:var(--y);color:var(--ambient-light);font-size:14px;opacity:.38;animation:frameAmbientPetal 11s linear infinite;animation-delay:var(--delay)}
+body[data-frame-world="neon"] .frame-ambient-horizon{opacity:.7}
+body[data-frame-world="spirit"] .frame-ambient-horizon{clip-path:polygon(0 80%,9% 60%,15% 85%,24% 32%,33% 88%,43% 48%,54% 90%,63% 25%,72% 84%,83% 40%,94% 78%,100% 50%,100% 100%,0 100%)}
+body[data-frame-world="sakura"] .frame-ambient-moon{opacity:.42}
+body[data-frame-world="astral"] .frame-ambient-particles span{opacity:.65}
+.app,.bottom,#details{position:relative;z-index:1}
+#frame-world-mini-switch{border:1px solid #ffffff35;background:#1b1828cc;color:#e9d8ff;border-radius:999px;padding:10px 13px;font-size:11px;font-weight:800;white-space:nowrap;backdrop-filter:blur(12px);box-shadow:0 6px 20px #0005}
+#frame-world-mini-switch:hover{background:#332844}
+.top{flex-wrap:wrap}
+#frame-home{position:relative;padding-top:0!important}
+#frame-home>.frame-feature{margin-top:4px!important}
+#frame-home>.frame-home-metrics{backdrop-filter:blur(12px)}
+#frame-home .frame-feature{min-height:clamp(310px,48vw,470px);border:1px solid #ffffff35!important;box-shadow:0 24px 70px #0009}
+#frame-home .frame-feature-shade{background:linear-gradient(90deg,#0a0916ed,#0b0919b0 48%,#0b091940)!important}
+#frame-home .frame-section-head{position:relative}
+#frame-home .frame-home-tile img{box-shadow:0 15px 32px #000a}
+.frame-ambient-companion{position:absolute;z-index:2;right:6px;top:clamp(285px,44vw,425px);width:64px;height:90px;pointer-events:none;filter:drop-shadow(0 8px 7px #000a);animation:frameAmbientCompanion 5s ease-in-out infinite}
+.frame-ambient-companion svg{width:100%;height:100%}
+#library,#discover,#frame-search-screen{position:relative;z-index:1}
+#library .series-card,#discover .anime .cover{backdrop-filter:blur(6px)}
+@keyframes frameAmbientPetal{to{transform:translate(-40px,110px) rotate(90deg);opacity:0}}
+@keyframes frameAmbientMoon{50%{transform:translateY(15px)}}
+@keyframes frameAmbientCloud{to{transform:translateX(65px)}}
+@keyframes frameAmbientCompanion{50%{transform:translateY(-6px)}}
+@media(min-width:1100px){#frame-world-mini-switch{margin-left:auto}.frame-ambient-companion{width:78px;height:105px;right:30px}}
+@media(max-width:700px){
+ .top{gap:7px!important}
+ .top .logo{font-size:27px!important}
+ .top small{font-size:8px!important}
+ #frame-world-mini-switch{font-size:10px;padding:8px 11px;margin-left:auto}
+ #frame-home>.frame-feature{margin-top:0!important}
+ #frame-home .frame-feature{min-height:clamp(320px,75vw,400px)}
+ #frame-home .frame-feature-content{padding-bottom:25px}
+ #frame-home .frame-feature-shade{background:linear-gradient(0deg,#080713f5,#08071390 60%,#08071320)!important}
+ .frame-ambient-companion{top:clamp(290px,74vw,390px);width:48px;height:66px;right:4px}
+ .frame-ambient-moon{top:13%;right:-7%}
+ .frame-ambient-horizon{top:17%}
+}
+@media(prefers-reduced-motion:reduce){.frame-ambient-moon,.frame-ambient-clouds,.frame-ambient-particles span,.frame-ambient-companion{animation:none!important}}
 </style></head><body>
-<div class="app"><header class="top"><div class="logo">FRAME<i>.</i><span class="frame-build">YOUR ANIME, FIRST · 61</span></div><small>YOUR ANIME SPACE</small></header><section class="hero"><div class="eyebrow">Explore • Save • Watch</div><h1>Find your next<br>obsession.</h1><p>Discover anime you love. Keep your watchlist simple.</p></section>
+<div class="app"><header class="top"><div class="logo">FRAME<i>.</i><span class="frame-build">YOUR ANIME, FIRST · 62</span></div><small>YOUR ANIME SPACE</small></header><section class="hero"><div class="eyebrow">Explore • Save • Watch</div><h1>Find your next<br>obsession.</h1><p>Discover anime you love. Keep your watchlist simple.</p></section>
 <label class="search"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m16 16 5 5"/></svg><input id="query" placeholder="Search any anime..." autocomplete="off" enterkeyhint="search"><button id="clear" class="hidden" type="button">Clear</button></label>
 <div class="tabs" id="tabs"><button data-view="discover" class="on">Discover</button><button data-view="popular">Popular</button><button data-view="crunchyroll">Crunchyroll picks</button><button data-view="library">My list <span id="count">0</span></button></div>
 <section id="frame-home" class="frame-home"></section><section id="discover"><div class="heading"><h2 id="title">Trending anime</h2><span id="subtitle">Currently airing</span></div><div class="grid" id="results"></div><button id="more" class="more hidden">Load more anime</button><div id="notice" class="message hidden"></div></section>
@@ -1868,40 +1919,43 @@ new MutationObserver(mutations=>{if(mutations.some(m=>[...m.addedNodes].some(n=>
 window.addEventListener('storage',e=>{if(e.key===META||e.key===KEY)schedule()});
 schedule();
 })();
-</script><script id="frame-worlds-61">
+</script><script id="frame-ambient-worlds-62">
 (()=>{
 'use strict';
-const home=document.getElementById('frame-home');if(!home)return;
+const home=document.getElementById('frame-home');
+if(!home)return;
 const worlds=[
-{id:'sakura',name:'Sakura Afterglow',line:'Every story begins somewhere.',hint:'A quiet evening in the blossom district',sky:'#362344',glow:'#f9a3ba',far:'#69506e',near:'#35233e',spark:'✿',accent:'#f6b5d0'},
-{id:'neon',name:'Neon Reverie',line:'Find your next universe.',hint:'The city never stops dreaming',sky:'#0a2041',glow:'#7c8eff',far:'#273e74',near:'#101d40',spark:'✦',accent:'#a4bbff'},
-{id:'spirit',name:'Spiritbound',line:'Follow the lights beyond.',hint:'Some paths only appear at night',sky:'#0b3034',glow:'#9ce9cb',far:'#356b65',near:'#163d3b',spark:'✧',accent:'#9ce9cb'},
-{id:'cosmos',name:'Astral Passage',line:'A thousand worlds await.',hint:'Your journey is only beginning',sky:'#1c173f',glow:'#dbb0ff',far:'#534681',near:'#262044',spark:'✧',accent:'#d6b5ff'}
+{id:'sakura',label:'Sakura dusk',sky:'#261b37',haze:'#a65e89',light:'#f6b6d3',building:'#24192f',particle:'✿'},
+{id:'neon',label:'Neon night',sky:'#101831',haze:'#4b4ba6',light:'#92c9ff',building:'#10172c',particle:'✦'},
+{id:'spirit',label:'Spirit forest',sky:'#0e262b',haze:'#427c6c',light:'#9de7c9',building:'#0e2829',particle:'✧'},
+{id:'astral',label:'Astral sky',sky:'#1d1737',haze:'#6553a3',light:'#d4b6ff',building:'#1b1730',particle:'✧'}
 ];
-let index=-1;
-const svg='<svg class="frame-world-landscape" viewBox="0 0 1200 480" preserveAspectRatio="xMidYMid slice" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="fwsky" x2="0" y2="1"><stop stop-color="var(--fw-sky)"/><stop offset="1" stop-color="var(--fw-far)"/></linearGradient><radialGradient id="fwglow"><stop stop-color="var(--fw-glow)" stop-opacity=".65"/><stop offset="1" stop-color="var(--fw-glow)" stop-opacity="0"/></radialGradient></defs><rect width="1200" height="480" fill="url(#fwsky)"/><circle cx="940" cy="138" r="250" fill="url(#fwglow)"/><circle cx="947" cy="118" r="59" fill="#fff3e7" opacity=".88"/><path d="M0 315 110 240 200 293 360 175 525 302 700 216 840 305 990 210 1200 302V480H0Z" fill="var(--fw-far)" opacity=".65"/><path d="M0 385 125 305 220 360 390 250 525 345 700 275 860 360 1040 260 1200 342V480H0Z" fill="var(--fw-near)"/><path d="M0 435Q220 360 390 420T780 403T1200 395V480H0Z" fill="#0a101f" opacity=".55"/><g class="frame-world-lights" fill="var(--fw-glow)"><circle cx="220" cy="218" r="3"/><circle cx="325" cy="125" r="2"/><circle cx="450" cy="202" r="3"/><circle cx="805" cy="115" r="2"/><circle cx="1060" cy="275" r="3"/><circle cx="1120" cy="90" r="2"/></g><g class="frame-world-architecture" fill="#0b1329" opacity=".65"><path d="M650 385v-100l40-28 40 28v100Zm130 0V270h45v115Zm65 0V230h50v155Zm65 0V300h65v85Zm90 0V250h50v135Z"/><path d="M640 290h100l-50-38ZM770 273h65l-33-30Z"/></g><g class="frame-world-window" fill="var(--fw-glow)" opacity=".75"><rect x="670" y="310" width="7" height="13"/><rect x="702" y="310" width="7" height="13"/><rect x="793" y="296" width="7" height="12"/><rect x="860" y="258" width="7" height="12"/><rect x="860" y="289" width="7" height="12"/><rect x="926" y="320" width="7" height="12"/></g></svg>';
-const traveler='<svg class="frame-world-traveler" viewBox="0 0 170 260" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><path d="M45 251 52 191 111 191 128 251h-27l-10-41-14 41Z" fill="#14152c"/><path d="M35 139q50-32 98 2l21 82-43-14-23-41-26 41-52 15Z" fill="var(--fw-accent)" stroke="#141326" stroke-width="4"/><path d="M42 140 14 195l23 8 32-54M128 142l25 54-22 7-27-52" fill="var(--fw-accent)" stroke="#141326" stroke-width="4"/><path d="M52 73q-4-43 34-47 41 2 38 46l-5 32q-13 31-36 32-26-4-34-33Z" fill="#f2cfb8"/><path d="M44 91Q21 19 80 14q66-7 53 78l-15-22-12-25-26 19-30-2Z" fill="#1b1a34"/><path d="M52 48q15-35 57-26" stroke="#34314d" stroke-width="13" fill="none" stroke-linecap="round"/><path d="M67 93h9m22 0h9" stroke="#292137" stroke-width="4" stroke-linecap="round"/><path d="M79 114q8 5 16-1" stroke="#bd7c87" stroke-width="2" fill="none"/><path d="M69 137 86 151 104 137" fill="#f9f3f7" stroke="#27233a" stroke-width="3"/><path d="M45 144 19 219 5 225 43 237 74 181" fill="#fff" opacity=".09"/></svg>';
-const shell=document.createElement('section');shell.className='frame-world-stage';shell.setAttribute('aria-label','Anime-inspired world');
-shell.innerHTML=svg+'<div class="frame-world-weather" aria-hidden="true"></div><div class="frame-world-content"><div class="frame-world-overline"><span class="frame-world-dot"></span> FRAME / WORLD 01</div><h1 class="frame-world-heading"></h1><p class="frame-world-line"></p><div class="frame-world-actions"><button type="button" class="frame-world-switch">✦ Explore another world</button><span class="frame-world-hint"></span></div></div>'+traveler+'<div class="frame-world-bottom">YOUR ANIME UNIVERSE <span>✦</span> KEEP EXPLORING</div>';
-function travel(){
-let n=Math.floor(Math.random()*worlds.length);if(n===index)n=(n+1)%worlds.length;index=n;
-const w=worlds[n];shell.dataset.world=w.id;
-for(const [k,v] of Object.entries({'--fw-sky':w.sky,'--fw-glow':w.glow,'--fw-far':w.far,'--fw-near':w.near,'--fw-accent':w.accent}))document.documentElement.style.setProperty(k,v);
-shell.querySelector('.frame-world-overline').lastChild.textContent=' FRAME / WORLD '+String(n+1).padStart(2,'0');
-shell.querySelector('.frame-world-heading').textContent=w.name;
-shell.querySelector('.frame-world-line').textContent=w.line;
-shell.querySelector('.frame-world-hint').textContent=w.hint;
-shell.querySelector('.frame-world-weather').textContent=Array.from({length:18},(_,i)=>w.spark).join(' ');
+let current=-1;
+const scene=document.createElement('div');scene.id='frame-ambient-scene';scene.setAttribute('aria-hidden','true');
+scene.innerHTML='<div class="frame-ambient-moon"></div><div class="frame-ambient-clouds"></div><div class="frame-ambient-horizon"></div><div class="frame-ambient-foreground"></div><div class="frame-ambient-particles"></div>';
+document.body.prepend(scene);
+const switcher=document.createElement('button');switcher.type='button';switcher.id='frame-world-mini-switch';switcher.title='Change the anime world';switcher.setAttribute('aria-label','Change anime world');
+const top=document.querySelector('.top');if(top)top.appendChild(switcher);
+else document.body.appendChild(switcher);
+function apply(n){
+current=n;const w=worlds[n];
+document.body.dataset.frameWorld=w.id;
+document.documentElement.style.setProperty('--ambient-sky',w.sky);
+document.documentElement.style.setProperty('--ambient-haze',w.haze);
+document.documentElement.style.setProperty('--ambient-light',w.light);
+document.documentElement.style.setProperty('--ambient-building',w.building);
+switcher.textContent='✦ '+w.label+' ↻';
+scene.querySelector('.frame-ambient-particles').innerHTML=Array.from({length:11},(_,i)=>'<span style="--x:'+((i*31+13)%96)+'%;--y:'+((i*23+9)%83)+'%;--delay:-'+(i%6)+'s">'+w.particle+'</span>').join('');
 }
-function mount(){
-if(!home.contains(shell))home.prepend(shell);
-const intro=home.querySelector('.frame-home-intro');if(intro)intro.hidden=true;
-}
-shell.querySelector('.frame-world-switch').addEventListener('click',travel);
-const observer=new MutationObserver(mutations=>{if(mutations.some(m=>m.target===home&&!home.contains(shell)))mount()});
+function randomize(){let n=Math.floor(Math.random()*worlds.length);if(n===current)n=(n+1)%worlds.length;apply(n)}
+switcher.addEventListener('click',randomize);
+randomize();
+const mascot=document.createElement('div');mascot.className='frame-ambient-companion';mascot.setAttribute('aria-hidden','true');
+mascot.innerHTML='<svg viewBox="0 0 100 135" xmlns="http://www.w3.org/2000/svg"><path d="M24 104q26-16 53 0l9 28H16Z" fill="var(--ambient-haze)" stroke="#17132a" stroke-width="3"/><path d="M31 105 12 128m62-23 15 23" stroke="var(--ambient-haze)" stroke-width="13" stroke-linecap="round"/><path d="M29 72q-7-42 22-48 32 3 24 49l-8 23q-15 16-29 0Z" fill="#f3d5c6"/><path d="M24 75Q8 19 50 15q43-3 36 59L73 54 65 37Q49 59 27 54Z" fill="#211b36"/><path d="M34 76h8m18 0h8" stroke="#2a223c" stroke-width="3" stroke-linecap="round"/><path d="M44 92q8 5 15 0" stroke="#b47d88" fill="none" stroke-width="2"/><path d="m38 106 13 12 13-12" fill="#eee6f9"/></svg>';
+home.appendChild(mascot);
+const observer=new MutationObserver(()=>{if(!home.contains(mascot))home.appendChild(mascot)});
 observer.observe(home,{childList:true});
-travel();mount();
-const launch=document.getElementById('frame-world-launcher');if(launch){launch.textContent='✦ Change world';launch.addEventListener('click',()=>{if(document.body.classList.contains('frame-home-mode'))travel()})}
+document.getElementById('frame-world-launcher')?.remove();
 })();
 </script><script id="frame-media-recovery-60">
 (()=>{
