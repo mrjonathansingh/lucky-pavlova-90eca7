@@ -391,9 +391,16 @@ const group=groups().find(g=>g.key===key);if(!group)return;
 const first=group.items[0],requestKey=key;
 const info=el('detail-body').querySelector('.frame-series-header p');if(info)info.textContent='Finding all available seasons…';
 try{
-const aniId=String(first.id).startsWith('ani-')?Number(String(first.id).slice(4)):await malToAni(first.id);
-if(!aniId)throw Error('No anime identifier');
-const seasons=await collectSeasons(aniId);if(!seasons.length)throw Error('No related seasons');
+const discovered=new Map();
+for(const entry of group.items.slice(0,5)){
+try{
+const aniId=String(entry.id).startsWith('ani-')?Number(String(entry.id).slice(4)):await malToAni(entry.id);
+if(!aniId)continue;
+for(const season of await collectSeasons(aniId))discovered.set(season.id,season);
+}catch(e){console.warn('FRAME season discovery failed for',entry.title,e)}
+}
+const seasons=[...discovered.values()].sort(seasonOrder);
+if(!seasons.length)throw Error('No related seasons');
 const canonical=seasons[0].title.english||seasons[0].title.romaji||first.seriesName||base(first.title);
 let added=0;
 for(const m of seasons){
@@ -403,7 +410,7 @@ if(existing){existing.seriesKey=requestKey;existing.seriesName=canonical;existin
 library.push({id:sid,seriesKey:requestKey,seriesName:canonical,startYear:m.startDate?.year||m.seasonYear||0,title:m.title.english||m.title.romaji||canonical,poster:m.coverImage?.large||'',total:m.episodes??null,watched:0,status:'Plan to Watch',type:m.format||'TV',synopsis:cleanTitle(m.description||'')});added++;
 }
 save();renderLibrary();
-if(activeKey===requestKey&&!el('details').classList.contains('hidden')&&added){renderSeries();loadSeriesEpisodes();showToast(added+' more seasons found')}
+if(activeKey===requestKey&&!el('details').classList.contains('hidden')){renderSeries();loadSeriesEpisodes();showToast(added?added+' more seasons found':'Checked connected seasons · none missing in catalog')}
 }catch{
 if(activeKey===requestKey){const info=el('detail-body').querySelector('.frame-series-header p');if(info)info.textContent=group.items.length+' saved · Could not load more seasons right now'}
 }
