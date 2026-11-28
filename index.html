@@ -1210,4 +1210,84 @@ observer.observe(saved,{childList:true});
 const view=new MutationObserver(()=>{if(!lib.classList.contains('hidden'))update()});view.observe(lib,{attributes:true,attributeFilter:['class']});
 update();
 })();
+</script><style id="frame-refinement-51">
+:root{--frame-accent:#b9a0ff;--frame-border:#ffffff14}
+body{background:radial-gradient(ellipse 75% 38% at 55% -10%,#241735 0%,transparent 80%),#09090e}
+.app{max-width:1160px}
+.top{border-bottom:1px solid #ffffff10;padding:19px 0}
+.logo{letter-spacing:-1.6px}
+#library .heading.library-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:20px 0}
+#library .heading h2{font-size:clamp(25px,5vw,35px);letter-spacing:-1.1px}
+#frame-library-command{gap:17px!important}
+.frame-command-stats{grid-template-columns:repeat(3,minmax(0,1fr))}
+.frame-command-stat{background:linear-gradient(145deg,#211b2d,#131219)!important;border:1px solid #ffffff19!important;border-radius:18px!important;padding:19px 8px!important}
+.frame-command-stat strong{font-size:clamp(24px,5vw,32px)!important;letter-spacing:-1px}
+.frame-command-stat span{font-size:11px!important}
+.frame-command-panel{background:linear-gradient(145deg,#191620,#111117)!important;border:1px solid #ffffff18!important;border-radius:20px!important;padding:19px!important}
+.frame-command-panel h3{font-size:17px!important;letter-spacing:-.4px}
+.frame-command-item{padding:10px 0;border-bottom:1px solid #ffffff0e}
+.frame-command-item:last-child{border:0}
+.frame-command-controls select{border-radius:12px!important;min-height:44px}
+#saved{gap:16px}
+#saved .anime{border-radius:19px!important;overflow:hidden;border:1px solid #ffffff1c!important;background:#17151d!important}
+#saved .anime .cover{border-radius:12px!important;overflow:hidden}
+#saved .anime img{object-fit:cover}
+.frame-recap{background:linear-gradient(125deg,#302047,#181322 62%,#14131a);border:1px solid #7c5da750;border-radius:23px;padding:20px;position:relative;overflow:hidden}
+.frame-recap:before{content:"";position:absolute;width:180px;height:180px;border-radius:50%;right:-90px;top:-90px;background:#c5a5ff18;pointer-events:none}
+.frame-recap .frame-overline{font-size:10px;font-weight:800;letter-spacing:2px;color:#c8b0f7}
+.frame-recap h3{font-size:23px;letter-spacing:-.8px;margin:7px 0 3px}
+.frame-recap p{font-size:12px;color:#bdb1cd;margin:0 0 16px}
+.frame-recap-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.frame-recap-grid div{background:#09070f65;border:1px solid #ffffff12;border-radius:14px;padding:15px}
+.frame-recap-grid strong{font-size:clamp(24px,6vw,33px);display:block;line-height:1.2;color:#fff}
+.frame-recap-grid small{font-size:11px;color:#b8acc9}
+.frame-recap-foot{font-size:11px;color:#b8acc9;line-height:1.55;margin-top:13px}
+.frame-backup-card{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;background:#15131c;border:1px solid #ffffff20;border-radius:18px;padding:17px}
+.frame-backup-card strong{display:block;font-size:14px}.frame-backup-card small{display:block;color:#a9a1b4;font-size:11px;margin-top:4px;max-width:310px}
+.frame-backup-actions{display:flex;gap:8px;flex-wrap:wrap}
+.frame-backup-actions button,.frame-backup-actions label{background:#2d2540;border:1px solid #6d598d;color:#e9dcff;border-radius:11px;padding:10px 13px;font-size:12px;font-weight:750;cursor:pointer}
+.frame-backup-actions input{display:none}
+.frame-episode-thumb{background:#1e1c29!important}
+.frame-episode-thumb-empty{color:#b5a3d7!important}
+.frame-season-tile{min-width:135px}
+.frame-season-strip{overflow-x:auto;scroll-snap-type:x proximity;overscroll-behavior-x:contain}
+.frame-season-tile{scroll-snap-align:start}
+@media(max-width:450px){.frame-recap{padding:16px}.frame-backup-card{align-items:stretch}.frame-backup-actions>*{flex:1;text-align:center}}
+</style>
+<script id="frame-refinement-51-js">
+(()=>{
+'use strict';
+const KEY='frame_fresh_library_v1',lib=document.getElementById('library'),command=document.getElementById('frame-library-command');
+if(!lib||!command)return;
+const read=()=>{try{const x=JSON.parse(localStorage.getItem(KEY)||'[]');return Array.isArray(x)?x:[]}catch{return []}};
+const recap=document.createElement('section');recap.className='frame-recap';recap.setAttribute('aria-label','Your anime watching recap');
+recap.innerHTML='<div class="frame-overline">YOUR ANIME RECAP</div><h3>Every episode counts.</h3><p>Your progress, all in one place.</p><div class="frame-recap-grid"><div><strong id="frame-recap-episodes">0</strong><small>Episodes watched</small></div><div><strong id="frame-recap-hours">0h</strong><small>Estimated watch time</small></div><div><strong id="frame-recap-completed">0</strong><small>Completed titles</small></div><div><strong id="frame-recap-series">0</strong><small>Anime in your library</small></div></div><div class="frame-recap-foot" id="frame-recap-note">Watch time uses an estimated 24 minutes per episode. No viewing history is invented.</div>';
+command.insertBefore(recap,command.firstChild);
+const backup=document.createElement('section');backup.className='frame-backup-card';
+backup.innerHTML='<div><strong>Keep your anime safe</strong><small>Download your saved anime and progress as a JSON backup. Restore merges missing titles without deleting existing ones.</small></div><div class="frame-backup-actions"><button type="button" id="frame-backup-quick">↓ Backup</button><label for="frame-restore-quick">↑ Restore<input id="frame-restore-quick" type="file" accept=".json,application/json"></label></div>';
+recap.after(backup);
+const watched=x=>Math.max(0,Math.floor(Number(x.watched)||0));
+function refresh(){
+if(lib.classList.contains('hidden'))return;
+const data=read(),count=data.reduce((n,x)=>n+watched(x),0),completed=data.filter(x=>x.status==='Completed').length;
+document.getElementById('frame-recap-episodes').textContent=count.toLocaleString();
+document.getElementById('frame-recap-hours').textContent=(count*24/60).toLocaleString(undefined,{maximumFractionDigits:1})+'h';
+document.getElementById('frame-recap-completed').textContent=completed.toLocaleString();
+document.getElementById('frame-recap-series').textContent=data.length.toLocaleString();
+}
+document.getElementById('frame-backup-quick').addEventListener('click',()=>document.getElementById('export-frame')?.click());
+document.getElementById('frame-restore-quick').addEventListener('change',async e=>{
+const file=e.target.files?.[0];if(!file)return;
+const original=document.getElementById('import-frame');if(!original){alert('Restore is unavailable.');return}
+try{const transfer=new DataTransfer();transfer.items.add(file);original.files=transfer.files;original.dispatchEvent(new Event('change',{bubbles:true}))}catch{alert('Please use Restore my list at the bottom of FRAME.')}
+e.target.value='';
+});
+const watch=new MutationObserver(()=>{if(!lib.classList.contains('hidden'))refresh()});
+watch.observe(lib,{attributes:true,attributeFilter:['class']});
+window.addEventListener('storage',e=>{if(e.key===KEY)refresh()});
+document.getElementById('saved')?.addEventListener('click',()=>setTimeout(refresh,120));
+document.getElementById('detail-body')?.addEventListener('change',()=>setTimeout(refresh,150));
+document.getElementById('detail-body')?.addEventListener('click',()=>setTimeout(refresh,150));
+refresh();
+})();
 </script></body></html>
