@@ -76,7 +76,7 @@ $('more').addEventListener('click',async()=>{if(loadingMore)return;loadingMore=t
 $('close-details').addEventListener('click',()=>{$('details').classList.add('hidden');document.body.style.overflow=''});
 async function openDetails(id){
 const a=catalog.find(x=>String(x.mal_id)===id)||library.find(x=>String(x.id)===id);if(!a)return;
-$('details').classList.remove('hidden');document.body.style.overflow='hidden';
+$('details').classList.remove('hidden');/* Modal scrolls independently; never lock the entire page. */
 const title=a.title_english||a.title,poster=img(a);
 $('detail-body').innerHTML='<div class="detail-head">'+(poster?'<img src="'+esc(poster)+'" alt="">':'')+'<div><h2>'+esc(title)+'</h2><p>'+esc(a.type||'Anime')+' · '+esc(a.episodes??a.total??'?')+' episodes</p><button class="detail-add" id="detail-save">Save to my list</button></div></div><h3>About this anime</h3><p id="synopsis">'+esc(a.synopsis||'Loading description…')+'</p><h3>Episode guide</h3><div id="episode-guide">Loading episode information…</div>';
 $('detail-save').onclick=async()=>{
@@ -143,7 +143,7 @@ return seasons.sort(seasonOrder);
 let detailGeneration=0;
 openDetails=async function(id){
 const generation=++detailGeneration,a=catalog.find(x=>String(x.mal_id)===id)||library.find(x=>String(x.id)===id);if(!a)return;
-$('details').classList.remove('hidden');document.body.style.overflow='hidden';
+$('details').classList.remove('hidden');/* Modal scrolls independently; never lock the entire page. */
 const title=a.title_english||a.title,poster=img(a);
 $('detail-body').innerHTML='<div class="detail-head">'+(poster?'<img src="'+esc(poster)+'" alt="">':'')+'<div><h2>'+esc(title)+'</h2><p>Series overview</p><button class="detail-add" id="detail-save">Save to my list</button></div></div><h3>About</h3><p id="synopsis">'+esc(cleanTitle(a.synopsis)||'Loading description…')+'</p><h3>Seasons</h3><div id="season-list" class="season-loading">Finding seasons…</div><h3 id="episode-heading">Episodes</h3><div id="episode-guide" class="section-note">Choose a season to see its episodes.</div>';
 $('detail-save').onclick=()=>{if(library.some(x=>String(x.id)===id)){showToast('Already saved');return}library.unshift({id,title,poster,total:a.episodes??a.total??null,watched:0,status:'Plan to Watch',type:a.type||'Anime',synopsis:a.synopsis||''});save();showToast('Saved to your list')};
@@ -370,8 +370,8 @@ let activeKey=null,activeSeasonId=null,seriesRequest=0;
 const sortedGroup=()=>{const g=groups().find(g=>g.key===activeKey);return g?[...g.items].sort((x,y)=>(x.startYear||0)-(y.startYear||0)||String(x.title).localeCompare(String(y.title),undefined,{numeric:true})):[]};
 function openSeries(key){
 const g=groups().find(x=>x.key===key);if(!g)return;activeKey=key;activeSeasonId=String([...g.items].sort((x,y)=>(x.startYear||0)-(y.startYear||0))[0].id);seriesRequest++;
-el('details').classList.remove('hidden');document.body.style.overflow='hidden';
-renderSeries();loadSeriesEpisodes();
+el('details').classList.remove('hidden');/* Modal scrolls independently; never lock the entire page. */
+try{renderSeries();loadSeriesEpisodes();}catch(error){console.error('FRAME saved anime open failed',error);el('detail-body').innerHTML='<div class="frame-open-error"><h2>Could not open this anime</h2><p>Your saved progress is safe. Close this panel and try again.</p><button type="button" data-close-error>Back to my list</button></div>';}
 }
 const seasonDiscoveryCandidates=new Map();
 async function expandSavedSeries(key,searchText=''){
@@ -604,6 +604,7 @@ save();renderLibrary();showToast('Removed from your list');
 el('saved').addEventListener('click',e=>{const b=e.target.closest('[data-action="open-series"]');if(!b)return;e.stopImmediatePropagation();openSeries(b.closest('[data-group]').dataset.group)},true);
 el('detail-body').addEventListener('submit',e=>{const form=e.target.closest('[data-franchise-search]');if(!form)return;e.preventDefault();expandSavedSeries(activeKey,new FormData(form).get('search'))});
 el('detail-body').addEventListener('click',e=>{
+if(e.target.closest('[data-close-error]')){el('close-details').click();return}
 const add=e.target.closest('[data-add-discovered]');if(add){addDiscoveredSeason(add.dataset.addDiscovered);return}const retry=e.target.closest('[data-retry-discovery]');if(retry){expandSavedSeries(activeKey);return}const find=e.target.closest('[data-find-seasons]');if(find){const panel=el('frame-season-discovery');panel.hidden=false;find.disabled=true;find.textContent='Searching…';expandSavedSeries(activeKey).finally(()=>{if(find.isConnected){find.disabled=false;find.textContent='Find missing seasons'}});return}
 const tab=e.target.closest('[data-series-tab]');if(tab){const details=tab.dataset.seriesTab==='details';el('frame-season-description').hidden=!details;el('frame-episode-results').hidden=details;el('detail-body').querySelector('.frame-episode-title').hidden=details;el('detail-body').querySelectorAll('[data-series-tab]').forEach(b=>b.classList.toggle('active',b===tab));return}
 const season=e.target.closest('[data-select-season]');if(season){activeSeasonId=season.dataset.selectSeason;renderSeries();loadSeriesEpisodes();return}
