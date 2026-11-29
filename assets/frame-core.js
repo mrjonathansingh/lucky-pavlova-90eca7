@@ -436,9 +436,14 @@ const path=url.replace(/^https:\/\/api\.jikan\.moe\/v4/,'');
 const candidates=path!==url?['https://api.tenrai.org/v1'+path,url]:[url];
 let issues=[];
 for(const endpoint of candidates){
-const c=new AbortController(),timeout=setTimeout(()=>c.abort(),4300);
+const c=new AbortController(),timeout=setTimeout(()=>c.abort(),7000);
 try{
-const r=await fetch(endpoint,{signal:c.signal,cache:'no-store'});
+let r=await fetch(endpoint,{signal:c.signal,cache:'no-store'});
+if(r.status===429||r.status>=500){
+const retryAfter=Math.min(2500,Math.max(600,Number(r.headers.get('Retry-After')||0)*1000||950));
+await new Promise(resolve=>setTimeout(resolve,retryAfter));
+r=await fetch(endpoint,{signal:c.signal,cache:'no-store'});
+}
 if(r.ok){
 const result=await r.json();
 if(result&&Array.isArray(result.data)||result&&result.data&&typeof result.data==='object'){
@@ -488,7 +493,7 @@ persist();return true;
 function render(){
 if(!stillHere())return;
 const last=Math.min(start+49,total||Math.max(...map.keys(),0),99999);
-const displayLast=Math.min(start+49,verifiedTotal||Math.max(...map.keys(),0));
+const displayLast=Math.min(start+49,verifiedTotal||Math.max(...map.keys(),0),total||99999);
 const hasAny=displayLast>=start;
 let html='<div class="frame-episode-pager"><label>Go to episode <input type="number" min="1" max="'+(total||99999)+'" value="'+start+'" inputmode="numeric" data-episode-page-input></label><button type="button" data-episode-page-go>Go</button></div>';
 if(!hasAny){
@@ -521,7 +526,7 @@ target.querySelector('[data-retry-episodes]')?.addEventListener('click',()=>{epi
 }
 render();
 if(!map.size)target.insertAdjacentHTML('beforeend','<p class="frame-episode-loading" data-episode-fetch-status>Fetching official episode names in the background…</p>');
-if(!total){
+if(!total||!malId){
 (async()=>{
 try{
 const query=String(a.id).startsWith('ani-')?'query($id:Int){Media(id:$id,type:ANIME){episodes idMal}}':'query($idMal:Int){Media(idMal:$idMal,type:ANIME){episodes idMal}}';
