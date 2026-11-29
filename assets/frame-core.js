@@ -326,10 +326,55 @@ const base=t=>String(t||'').replace(/\s*[:\-–]?\s*(?:season|series|part)\s*\d+
 const groups=()=>{const m=new Map();for(const a of library){const key=a.seriesKey||base(a.title).toLowerCase()||String(a.id);if(!m.has(key))m.set(key,[]);m.get(key).push(a)}return [...m.entries()].map(([key,items])=>({key,items}))};
 const oldRender=renderLibrary;
 renderLibrary=function(){
-const filter=el('filter').value,all=groups(),shown=all.filter(g=>filter==='All'||g.items.some(a=>a.status===filter));
-el('saved').innerHTML=shown.map(g=>{
-const a=g.items[0],title=a.seriesName||base(a.title)||a.title,poster=g.items.find(x=>x.poster)?.poster||'',n=g.items.length;
-return '<article class="anime series-card" data-group="'+safe(g.key)+'"><div class="cover" data-action="open-series">'+(poster?'<img loading="lazy" src="'+safe(poster)+'" alt="">':'')+'</div><h3 data-action="open-series">'+safe(title)+'</h3><p class="series-count">'+n+' saved '+(n===1?'season':'seasons')+'</p><div class="frame-collection-meter"><div class="frame-collection-meter-fill '+(g.items.every(x=>x.status==='Completed'&&Number(x.total)>0&&Number(x.watched)>=Number(x.total))?'is-green':'is-purple')+'" style="width:'+(g.items.reduce((n,x)=>n+Math.min(Math.max(0,Number(x.watched)||0),Math.max(0,Number(x.total)||0)),0)/Math.max(1,g.items.reduce((n,x)=>n+Math.max(0,Number(x.total)||0),0))*100).toFixed(1)+'%"></div></div><div class="frame-collection-meter-label">'+g.items.reduce((n,x)=>n+Math.max(0,Number(x.watched)||0),0)+' episodes watched · '+(g.items.every(x=>x.status==='Completed'&&Number(x.total)>0&&Number(x.watched)>=Number(x.total))?'All saved seasons completed':'More episodes or seasons to watch')+'</div><div class="frame-collection-actions"><button class="series-open" data-action="open-series">View seasons & episodes</button><button class="frame-remove-collection" type="button" data-remove-group aria-label="Remove this anime from my list">Remove</button></div></article>';
+const filter=el('filter').value,all=groups();
+const categories=['Watching','Plan to Watch','Completed','On Hold','Dropped'];
+const sectionFor=g=>{
+const values=g.items.map(x=>x.status||'Plan to Watch');
+if(values.every(x=>x==='Completed'))return 'Completed';
+if(values.includes('Watching'))return 'Watching';
+if(values.includes('Plan to Watch'))return 'Plan to Watch';
+if(values.includes('On Hold'))return 'On Hold';
+if(values.includes('Completed'))return 'Completed';
+if(values.includes('Dropped'))return 'Dropped';
+return 'Plan to Watch';
+};
+const shown=all.filter(g=>filter==='All'||g.items.some(a=>a.status===filter));
+const buckets=new Map(categories.map(key=>[key,[]]));
+for(const group of shown){
+const key=filter==='All'?sectionFor(group):filter;
+if(!buckets.has(key))buckets.set(key,[]);
+buckets.get(key).push(group);
+}
+const titleOf=g=>g.items[0].seriesName||base(g.items[0].title)||g.items[0].title;
+const renderCard=(g,status)=>{
+const a=g.items[0],title=titleOf(g),poster=g.items.find(x=>x.poster)?.poster||'',n=g.items.length;
+const watched=g.items.reduce((sum,x)=>sum+Math.max(0,Number(x.watched)||0),0);
+const total=g.items.reduce((sum,x)=>sum+Math.max(0,Number(x.total)||0),0);
+const verifiedWatched=g.items.reduce((sum,x)=>sum+Math.min(Math.max(0,Number(x.watched)||0),Math.max(0,Number(x.total)||0)),0);
+const complete=g.items.every(x=>x.status==='Completed');
+const percentage=total?Math.min(100,(verifiedWatched/total)*100):0;
+const statusClass=status.toLowerCase().replace(/\s+/g,'-');
+const progressCopy=complete?'All saved seasons completed':(watched+' episodes watched'+(total?' · '+Math.max(0,total-watched)+' remaining':' · Progress saved'));
+return '<article class="anime series-card frame96-library-card" data-group="'+safe(g.key)+'" data-frame96-status="'+safe(statusClass)+'">'+
+'<div class="cover" data-action="open-series">'+(poster?'<img loading="lazy" src="'+safe(poster)+'" alt="">':'')+'</div>'+
+'<div class="frame96-card-info">'+
+'<h3 data-action="open-series">'+safe(title)+'</h3>'+
+'<p class="series-count">'+n+' saved '+(n===1?'season':'seasons')+'</p>'+
+'<span class="frame96-status-chip '+safe(statusClass)+'">'+safe(status)+'</span>'+
+'<div class="frame-collection-meter"><div class="frame-collection-meter-fill '+(complete?'is-green':'is-purple')+'" style="width:'+percentage.toFixed(1)+'%"></div></div>'+
+'<div class="frame-collection-meter-label">'+progressCopy+'</div>'+
+'<div class="frame-collection-actions"><button class="series-open" data-action="open-series">Seasons & episodes ↗</button><button class="frame-remove-collection" type="button" data-remove-group aria-label="Remove this anime from my list">Remove</button></div>'+
+'</div></article>';
+};
+const descriptions={'Watching':'Currently in progress','Plan to Watch':'Saved for later','Completed':'Finished stories','On Hold':'Paused for now','Dropped':'Stopped watching'};
+const order=filter==='All'?categories:[filter];
+el('saved').innerHTML=order.map(status=>{
+const items=(buckets.get(status)||[]).sort((a,b)=>titleOf(a).localeCompare(titleOf(b),undefined,{sensitivity:'base'}));
+if(!items.length)return '';
+return '<div class="frame96-group-heading" data-frame96-group-heading="'+safe(status)+'">'+
+'<div><small>'+safe(descriptions[status]||'Your collection')+'</small><strong>'+safe(status)+'</strong></div>'+
+'<span class="frame96-group-count">'+items.length+' '+(items.length===1?'anime':'anime')+'</span></div>'+
+items.map(g=>renderCard(g,status)).join('');
 }).join('');
 el('empty').classList.toggle('hidden',!!shown.length);save();
 };
