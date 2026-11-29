@@ -1,0 +1,591 @@
+
+(()=>{'use strict';
+const KEY='frame_fresh_library_v1';const $=id=>document.getElementById(id);const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let library=[],view='discover',query='',timer=null,controller=null,token=0,catalog=[];
+try{const a=JSON.parse(localStorage.getItem(KEY)||'[]');if(Array.isArray(a))library=a}catch{}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(library))}catch{showToast('Storage unavailable')} $('count').textContent=library.length}
+function showToast(s){const el=$('toast');el.textContent=s;el.classList.remove('hidden');clearTimeout(showToast.t);showToast.t=setTimeout(()=>el.classList.add('hidden'),2000)}
+function img(a){return a.images?.webp?.large_image_url||a.images?.webp?.image_url||a.images?.jpg?.large_image_url||a.images?.jpg?.image_url||a.poster||''}
+function card(a,saved=false){const id=String(a.mal_id??a.id),present=library.some(x=>String(x.id)===id);const title=a.title_english||a.title||'Untitled',poster=img(a),episodes=a.episodes??a.total;
+return '<article class="anime" data-id="'+esc(id)+'"><div class="cover" data-action="details">'+(poster?'<img loading="lazy" referrerpolicy="no-referrer" src="'+esc(poster)+'" alt="'+esc(title)+'" onerror="this.style.display=\'none\'">':'')+'<button class="add '+(present?'saved':'')+'" data-action="'+(saved?'remove':'add')+'" aria-label="'+(saved?'Remove':'Add')+' '+esc(title)+'">'+(saved?'×':present?'✓':'+')+'</button></div><h3 data-action="details">'+esc(title)+'</h3><p>'+esc(a.type||'Anime')+' · '+(episodes==null?'Episode count pending':esc(episodes)+' episodes')+'</p>'+(saved?'<select class="status" data-action="status" aria-label="Watch status"><option'+(a.status==='Plan to Watch'?' selected':'')+'>Plan to Watch</option><option'+(a.status==='Watching'?' selected':'')+'>Watching</option><option'+(a.status==='Completed'?' selected':'')+'>Completed</option><option'+(a.status==='On Hold'?' selected':'')+'>On Hold</option></select><div class="progress"><button data-action="minus" aria-label="Previous episode">−</button><span>'+Number(a.watched||0)+' / '+esc(episodes??'—')+'</span><button data-action="plus" aria-label="Next episode">+</button></div><input class="episode-input" type="number" min="0" max="99999" inputmode="numeric" value="'+Number(a.watched||0)+'" data-action="jump" aria-label="Set watched episode number">':'')+'</article>'}
+function renderLibrary(){const f=$('filter').value,items=library.filter(a=>f==='All'||a.status===f);$('saved').innerHTML=items.map(a=>card(a,true)).join('');$('empty').classList.toggle('hidden',!!items.length);save()}
+function setView(v){view=v==='library'?'library':v==='popular'?'popular':v==='crunchyroll'?'crunchyroll':'discover';$('discover').classList.toggle('hidden',view==='library');$('library').classList.toggle('hidden',view!=='library');document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('on',b.dataset.view===view));document.querySelectorAll('[data-nav]').forEach(b=>b.classList.toggle('on',b.dataset.nav===(view==='library'?'library':'discover')));if(view==='library'){renderLibrary();return}if(!query)load(view);else search(query)}
+function notice(msg,retry=false){$('notice').classList.remove('hidden');$('notice').innerHTML=esc(msg)+(retry?'<div><button id="retry" type="button">Try again</button></div>':'');$('retry')?.addEventListener('click',()=>query?search(query):load(view))}
+const episodeCountCache=new Map();
+async function fillMissingCounts(items){
+const missing=[]; // Defer count enrichment: avoid competing with episode requests.
+let next=0;
+async function worker(){
+while(next<missing.length){
+const a=missing[next++],id=String(a.mal_id??a.id);
+try{
+let count=episodeCountCache.get(id);
+if(count===undefined){
+if(id.startsWith('ani-')){
+const result=await aniQuery('query($id:Int){Media(id:$id,type:ANIME){episodes idMal}}',{id:Number(id.slice(4))});
+count=result?.Media?.episodes??null;
+}else{
+const r=await fetch('https://api.jikan.moe/v4/anime/'+encodeURIComponent(id)+'/full',{cache:'no-store'});
+if(!r.ok)continue;
+const data=await r.json();count=data?.data?.episodes??null;
+}
+episodeCountCache.set(id,count);
+}
+if(count!=null&&Number(count)>0){
+a.episodes=Number(count);
+const cardNode=[...document.querySelectorAll('#results .anime[data-id]')].find(node=>node.dataset.id===id);
+if(cardNode){const p=cardNode.querySelector('p');if(p)p.textContent=(a.type||'Anime')+' · '+count+' episodes'}
+}
+}catch{}
+}
+}
+await Promise.all([worker(),worker()]);
+}
+function show(items){catalog=items;$('results').innerHTML=items.map(a=>card(a)).join('');$('notice').classList.toggle('hidden',!!items.length);if(!items.length)notice('No anime found. Try a different title.');else fillMissingCounts(items)}
+async function request(url){if(controller)controller.abort();controller=new AbortController();const c=controller,t=setTimeout(()=>c.abort(),5000);try{const r=await fetch(url,{signal:c.signal,cache:'no-store'});if(!r.ok)throw Error('Catalog busy');const data=await r.json();return Array.isArray(data.data)?data.data:[]}finally{clearTimeout(t)}}
+async function fallback(mode,q){const vars=q?{search:q,perPage:24}:{sort:mode==='popular'?'POPULARITY_DESC':'TRENDING_DESC',perPage:24};const fields='id title{romaji english} coverImage{extraLarge large} episodes format';const queryText=q?'query($search:String,$perPage:Int){Page(page:1,perPage:$perPage){media(type:ANIME,search:$search){'+fields+'}}}':'query($sort:[MediaSort],$perPage:Int){Page(page:1,perPage:$perPage){media(type:ANIME,sort:$sort){'+fields+'}}}';const abort=new AbortController(),t=setTimeout(()=>abort.abort(),6500);try{const r=await fetch('https://graphql.anilist.co',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({query:queryText,variables:vars}),signal:abort.signal});if(!r.ok)throw Error('Anime services unavailable');const j=await r.json();return(j.data?.Page?.media||[]).map(a=>({mal_id:'ani-'+a.id,title:a.title.english||a.title.romaji,images:{webp:{large_image_url:a.coverImage.extraLarge||a.coverImage.large}},episodes:a.episodes,type:a.format}))}finally{clearTimeout(t)}}
+async function getAnime(url,mode,q){try{return await request(url)}catch(e){return await fallback(mode,q)}}
+async function load(mode){const id=++token;$('title').textContent=mode==='popular'?'Popular anime':mode==='crunchyroll'?'Crunchyroll picks':'Trending anime';$('subtitle').textContent=mode==='popular'?'All-time favorites':mode==='crunchyroll'?'Popular titles · check local availability':'Currently airing';$('results').innerHTML='';notice('Loading anime posters…');try{const url=mode==='popular'?'https://api.jikan.moe/v4/top/anime?limit=24&sfw=true':'https://api.jikan.moe/v4/top/anime?filter=airing&limit=24&sfw=true';const data=await getAnime(url,mode,null);if(id!==token)return;show(data)}catch(e){if(id!==token||e.name==='AbortError')return;notice(e.message||'Unable to load anime.',true)}}
+async function search(q){const id=++token;view='discover';$('discover').classList.remove('hidden');$('library').classList.add('hidden');$('title').textContent='Search results';$('subtitle').textContent='Anime catalog';$('results').innerHTML='';notice('Searching…');try{const data=await getAnime('https://api.jikan.moe/v4/anime?'+new URLSearchParams({q,limit:24,sfw:true}),'discover',q);if(id!==token)return;show(data)}catch(e){if(id!==token||e.name==='AbortError')return;notice(e.message||'Search unavailable.',true)}}
+$('query').addEventListener('input',e=>{query=e.target.value.trim();$('clear').classList.toggle('hidden',!query);clearTimeout(timer);if(controller)controller.abort();token++;if(!query){setView('discover');return}if(query.length<2){notice('Type at least two letters to search.');$('results').innerHTML='';return}timer=setTimeout(()=>search(query),400)});
+$('clear').addEventListener('click',()=>{$('query').value='';$('query').dispatchEvent(new Event('input'));$('query').focus()});
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('[data-view]');if(b){query='';$('query').value='';$('clear').classList.add('hidden');setView(b.dataset.view)}});
+document.querySelector('.bottom').addEventListener('click',e=>{const b=e.target.closest('[data-nav]');if(!b)return;if(b.dataset.nav==='search'){setView('discover');$('query').focus();window.scrollTo({top:0,behavior:'auto'})}else{query='';$('query').value='';$('clear').classList.add('hidden');setView(b.dataset.nav);window.scrollTo({top:0,behavior:'auto'})}});
+$('results').addEventListener('click',e=>{const b=e.target.closest('[data-action="add"]');if(!b)return;const a=catalog.find(x=>String(x.mal_id)===b.closest('[data-id]').dataset.id);if(!a)return;if(library.some(x=>String(x.id)===String(a.mal_id))){showToast('Already in your list');return}library.unshift({id:String(a.mal_id),title:a.title_english||a.title,poster:img(a),total:a.episodes??null,watched:0,status:'Plan to Watch',type:a.type||'Anime'});save();b.classList.add('saved');b.textContent='✓';showToast('Added to your list')});
+$('saved').addEventListener('click',e=>{const b=e.target.closest('[data-action]');if(!b)return;const id=b.closest('[data-id]')?.dataset.id,a=library.find(x=>x.id===id);if(!a)return;const act=b.dataset.action;if(act==='remove'){library=library.filter(x=>x.id!==id);showToast('Removed from list')}if(act==='plus'){if(a.total==null||a.watched<a.total)a.watched++;if(a.total!=null&&a.watched>=a.total)a.status='Completed';else if(a.status==='Plan to Watch')a.status='Watching'}if(act==='minus'){a.watched=Math.max(0,a.watched-1);if(a.status==='Completed')a.status='Watching'}renderLibrary()});
+$('saved').addEventListener('change',e=>{if(e.target.dataset.action!=='status')return;const a=library.find(x=>x.id===e.target.closest('[data-id]').dataset.id);if(a){a.status=e.target.value;renderLibrary()}});
+
+let page=1,modeForMore='discover',loadingMore=false;
+const cached=new Map();
+const oldShow=show;
+show=function(items){oldShow(items);$('more').classList.toggle('hidden',!items.length)};
+const oldFallback=fallback;
+fallback=async function(mode,q,p=1){
+const vars=q?{search:q,perPage:30,page:p}:{sort:mode==='popular'?'POPULARITY_DESC':mode==='crunchyroll'?'POPULARITY_DESC':'TRENDING_DESC',perPage:30,page:p};
+const fields='id title{romaji english} description(asHtml:false) coverImage{extraLarge large} episodes format genres averageScore streamingEpisodes{site url}';
+const queryText=q?'query($search:String,$perPage:Int,$page:Int){Page(page:$page,perPage:$perPage){media(type:ANIME,search:$search,isAdult:false){'+fields+'}}}':'query($sort:[MediaSort],$perPage:Int,$page:Int){Page(page:$page,perPage:$perPage){media(type:ANIME,sort:$sort,isAdult:false){'+fields+'}}}';
+const c=new AbortController(),t=setTimeout(()=>c.abort(),7000);
+try{const r=await fetch('https://graphql.anilist.co',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({query:queryText,variables:vars}),signal:c.signal});if(!r.ok)throw Error('AniList unavailable');const j=await r.json();if(j.errors)throw Error('AniList error');return(j.data?.Page?.media||[]).map(a=>({mal_id:'ani-'+a.id,title:a.title.english||a.title.romaji,images:{webp:{large_image_url:a.coverImage.extraLarge||a.coverImage.large}},episodes:a.episodes,type:a.format,synopsis:a.description,genres:a.genres,score:a.averageScore,streamingEpisodes:a.streamingEpisodes}))}finally{clearTimeout(t)}
+};
+getAnime=async function(url,mode,q,p=1){const key=mode+'|'+(q||'')+'|'+p;if(cached.has(key))return cached.get(key);let items;try{items=await fallback(mode,q,p)}catch(e){if(p===1){items=await request(url)}else throw e}cached.set(key,items);return items};
+const oldLoad=load;
+load=async function(mode){page=1;modeForMore=mode;const id=++token;$('title').textContent=mode==='popular'?'Popular anime':mode==='crunchyroll'?'Crunchyroll picks':'Trending anime';$('subtitle').textContent=mode==='crunchyroll'?'Discover favorites · streaming varies by region':mode==='popular'?'All-time favorites':'Currently trending';$('results').innerHTML='';$('more').classList.add('hidden');notice('Loading anime posters…');try{const url='https://api.jikan.moe/v4/top/anime?limit=25&sfw=true';const data=await getAnime(url,mode,null,1);if(id!==token)return;show(data)}catch(e){if(id!==token)return;notice('Anime catalog unavailable. Try again.',true)}};
+const oldSearch=search;
+search=async function(q){page=1;modeForMore='search';const id=++token;view='discover';$('discover').classList.remove('hidden');$('library').classList.add('hidden');$('title').textContent='Search results';$('subtitle').textContent='Anime catalog';$('results').innerHTML='';$('more').classList.add('hidden');notice('Searching…');try{const data=await getAnime('https://api.jikan.moe/v4/anime?'+new URLSearchParams({q,limit:25,sfw:true}),'search',q,1);if(id!==token)return;show(data)}catch(e){if(id!==token)return;notice('Search unavailable. Try again.',true)}};
+$('more').addEventListener('click',async()=>{if(loadingMore)return;loadingMore=true;$('more').disabled=true;$('more').textContent='Loading…';const next=page+1;try{const q=modeForMore==='search'?query:null;const items=await getAnime('https://api.jikan.moe/v4/top/anime?limit=25&sfw=true&page='+next,modeForMore,q,next);page=next;delete $('more').dataset.pageError;catalog.push(...items);$('results').insertAdjacentHTML('beforeend',items.map(a=>card(a)).join(''));$('more').classList.toggle('hidden',items.length===0)}catch{showToast('Could not load more anime');$('more').dataset.pageError='1'}finally{loadingMore=false;$('more').disabled=false;$('more').textContent='Load more anime'}});
+$('close-details').addEventListener('click',()=>{$('details').classList.add('hidden');document.body.style.overflow=''});
+async function openDetails(id){
+const a=catalog.find(x=>String(x.mal_id)===id)||library.find(x=>String(x.id)===id);if(!a)return;
+$('details').classList.remove('hidden');document.body.style.overflow='hidden';
+const title=a.title_english||a.title,poster=img(a);
+$('detail-body').innerHTML='<div class="detail-head">'+(poster?'<img src="'+esc(poster)+'" alt="">':'')+'<div><h2>'+esc(title)+'</h2><p>'+esc(a.type||'Anime')+' · '+esc(a.episodes??a.total??'?')+' episodes</p><button class="detail-add" id="detail-save">Save to my list</button></div></div><h3>About this anime</h3><p id="synopsis">'+esc(a.synopsis||'Loading description…')+'</p><h3>Episode guide</h3><div id="episode-guide">Loading episode information…</div>';
+$('detail-save').onclick=async()=>{
+const btn=$('detail-save');btn.disabled=true;btn.textContent='Saving all seasons…';
+try{
+const aniId=id.startsWith('ani-')?Number(id.slice(4)):await malToAni(id);
+const seasons=aniId?await collectSeasons(aniId):[];
+const seriesName=seasons[0]?.title.english||seasons[0]?.title.romaji||title;
+const seriesKey=base(seriesName).toLowerCase();
+if(!seasons.length)throw Error('No seasons');
+let added=0;
+for(const m of seasons){
+const sid=m.idMal?String(m.idMal):'ani-'+m.id;
+if(library.some(x=>String(x.id)===sid||String(x.id)==='ani-'+m.id))continue;
+library.push({id:sid,seriesKey,seriesName,title:m.title.english||m.title.romaji||title,poster:m.coverImage?.large||poster,total:m.episodes??null,watched:0,status:'Plan to Watch',type:m.format||'TV',synopsis:cleanTitle(m.description||'')});added++;
+}
+save();renderLibrary();showToast(added?added+' seasons added to My List':'All seasons already saved');btn.textContent='All seasons saved';
+}catch{
+if(!library.some(x=>String(x.id)===id)){library.push({id,title,poster,total:a.episodes??a.total??null,watched:0,status:'Plan to Watch',type:a.type||'Anime',synopsis:a.synopsis||''});save();renderLibrary();showToast('Saved this season. Other seasons unavailable right now')}
+else showToast('Already saved');
+btn.textContent='Saved to My List';
+}finally{btn.disabled=false}
+};
+if(a.synopsis){$('synopsis').textContent=a.synopsis.replace(/<[^>]*>/g,'');}
+const ani=id.startsWith('ani-');
+try{if(ani){const numeric=Number(id.slice(4));const q='query($id:Int){Media(id:$id,type:ANIME){description(asHtml:false)episodes streamingEpisodes{title url site}}}';const r=await fetch('https://graphql.anilist.co',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({query:q,variables:{id:numeric}})});const j=await r.json();if($('details').classList.contains('hidden'))return;const m=j.data?.Media;if(m?.description)$('synopsis').textContent=m.description.replace(/<[^>]*>/g,'');$('episode-guide').innerHTML=m?.streamingEpisodes?.length?'<ul class="detail-episodes">'+m.streamingEpisodes.slice(0,25).map(ep=>'<li>'+esc(ep.title||'Episode')+' · <a target="_blank" rel="noopener noreferrer" href="'+esc(ep.url)+'">Watch source</a></li>').join('')+'</ul>':'Episode titles are not available for this anime.'}
+else{const r=await fetch('https://api.jikan.moe/v4/anime/'+encodeURIComponent(id)+'/episodes');const j=await r.json();if($('details').classList.contains('hidden'))return;$('episode-guide').innerHTML=(j.data||[]).length?'<ul class="detail-episodes">'+j.data.slice(0,25).map(ep=>'<li>Episode '+esc(ep.mal_id)+' · '+esc(ep.title||'Untitled')+(ep.filler?' <small>Filler</small>':'')+'</li>').join('')+'</ul>':'Episode titles unavailable.';if(!a.synopsis){const d=await fetch('https://api.jikan.moe/v4/anime/'+encodeURIComponent(id));const j2=await d.json();$('synopsis').textContent=j2.data?.synopsis||'Description unavailable.'}}}catch{$('episode-guide').textContent='Episode guide unavailable right now.'}
+}
+$('results').addEventListener('click',e=>{if(e.target.closest('[data-action="add"]'))return;const el=e.target.closest('[data-action="details"]');if(el)openDetails(el.closest('[data-id]').dataset.id)});
+$('saved').addEventListener('click',e=>{if(e.target.closest('button,select,input'))return;const el=e.target.closest('[data-action="details"]');if(el)openDetails(el.closest('[data-id]').dataset.id)});
+$('saved').addEventListener('change',e=>{if(e.target.dataset.action!=='jump')return;const a=library.find(x=>String(x.id)===e.target.closest('[data-id]').dataset.id);if(!a)return;let n=Math.max(0,Math.min(99999,Math.floor(Number(e.target.value)||0)));if(a.total!=null)n=Math.min(n,a.total);a.watched=n;if(n>0&&a.status==='Plan to Watch')a.status='Watching';if(a.total!=null&&n>=a.total)a.status='Completed';renderLibrary()});
+
+
+/* Franchise browser: show series first, then seasons, then episodes. */
+const franchiseCache=new Map();
+const cleanTitle=t=>String(t||'').replace(/<[^>]*>/g,'').trim();
+const baseTitle=t=>cleanTitle(t).replace(/\s*[:\-]?\s*(?:season|series|part)\s*\d+.*$/i,'').replace(/\s+(?:II|III|IV|V|VI)$/i,'').replace(/\s*\(\d{4}\)\s*$/,'').trim().toLowerCase();
+const originalShow=show;
+show=function(items){
+const seen=new Map(),groups=[];
+for(const a of items){const key=baseTitle(a.title_english||a.title)||String(a.mal_id);if(seen.has(key)){seen.get(key)._seasonCount=(seen.get(key)._seasonCount||1)+1;continue}const item={...a,_seasonCount:1};seen.set(key,item);groups.push(item)}
+catalog=items;$('results').innerHTML=groups.map(a=>card(a).replace('</article>',(a._seasonCount>1?'<span class="group-count">'+a._seasonCount+' related entries · open seasons</span>':'')+'</article>')).join('');
+$('notice').classList.toggle('hidden',!!groups.length);if(!groups.length)notice('No anime found. Try a different title.');$('more').classList.toggle('hidden',!groups.length);
+};
+const oldMore=$('more');const freshMore=oldMore.cloneNode(true);oldMore.replaceWith(freshMore);freshMore.addEventListener('click',async()=>{if(loadingMore)return;loadingMore=true;freshMore.disabled=true;freshMore.textContent='Loading…';try{const next=page+1,q=modeForMore==='search'?query:null,items=await getAnime('https://api.jikan.moe/v4/top/anime?limit=25&sfw=true&page='+next,modeForMore,q,next);page=next;catalog.push(...items);show(catalog);if(!items.length)freshMore.classList.add('hidden')}catch{showToast('Unable to load more right now')}finally{loadingMore=false;freshMore.disabled=false;freshMore.textContent='Load more anime'}});
+async function aniQuery(query,variables){const c=new AbortController(),timer=setTimeout(()=>c.abort(),8000);try{const r=await fetch('https://graphql.anilist.co',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({query,variables}),signal:c.signal});if(!r.ok)throw Error('Catalog unavailable');const j=await r.json();if(j.errors?.length)throw Error('Catalog error');return j.data}finally{clearTimeout(timer)}}
+const seasonFields='id idMal title{english romaji} coverImage{large} description(asHtml:false) episodes format seasonYear startDate{year month day} relations{edges{relationType node{id type format}}} streamingEpisodes{title url site}';
+async function aniSeason(id){if(franchiseCache.has(id))return franchiseCache.get(id);const data=await aniQuery('query($id:Int){Media(id:$id,type:ANIME){'+seasonFields+'}}',{id});const m=data?.Media;if(m)franchiseCache.set(id,m);return m}
+async function malToAni(malId){const data=await aniQuery('query($idMal:Int){Media(idMal:$idMal,type:ANIME){id}}',{idMal:Number(malId)});return data?.Media?.id}
+function seasonOrder(a,b){const ay=a.startDate?.year||a.seasonYear||9999,by=b.startDate?.year||b.seasonYear||9999;return ay-by||(a.startDate?.month||0)-(b.startDate?.month||0)||(a.id-b.id)}
+async function collectSeasons(startId){
+const visited=new Set(),seasons=[],queue=[startId];
+while(queue.length&&visited.size<30){
+const batch=queue.splice(0,5).filter(id=>!visited.has(id));batch.forEach(id=>visited.add(id));
+const results=await Promise.allSettled(batch.map(id=>aniSeason(id)));
+for(const result of results){if(result.status!=='fulfilled'||!result.value)continue;
+const m=result.value;if(!['MOVIE','SPECIAL','MUSIC','OVA'].includes(m.format))seasons.push(m);
+for(const edge of m.relations?.edges||[]){if(['PREQUEL','SEQUEL'].includes(edge.relationType)&&edge.node?.type==='ANIME'&&!visited.has(edge.node.id)&&!queue.includes(edge.node.id))queue.push(edge.node.id)}
+}
+}
+if(!seasons.length)throw Error('Unable to load seasons');
+return seasons.sort(seasonOrder);
+}
+let detailGeneration=0;
+openDetails=async function(id){
+const generation=++detailGeneration,a=catalog.find(x=>String(x.mal_id)===id)||library.find(x=>String(x.id)===id);if(!a)return;
+$('details').classList.remove('hidden');document.body.style.overflow='hidden';
+const title=a.title_english||a.title,poster=img(a);
+$('detail-body').innerHTML='<div class="detail-head">'+(poster?'<img src="'+esc(poster)+'" alt="">':'')+'<div><h2>'+esc(title)+'</h2><p>Series overview</p><button class="detail-add" id="detail-save">Save to my list</button></div></div><h3>About</h3><p id="synopsis">'+esc(cleanTitle(a.synopsis)||'Loading description…')+'</p><h3>Seasons</h3><div id="season-list" class="season-loading">Finding seasons…</div><h3 id="episode-heading">Episodes</h3><div id="episode-guide" class="section-note">Choose a season to see its episodes.</div>';
+$('detail-save').onclick=()=>{if(library.some(x=>String(x.id)===id)){showToast('Already saved');return}library.unshift({id,title,poster,total:a.episodes??a.total??null,watched:0,status:'Plan to Watch',type:a.type||'Anime',synopsis:a.synopsis||''});save();showToast('Saved to your list')};
+try{
+const fallbackSeason={id:id.startsWith('ani-')?Number(id.slice(4)):0,idMal:id.startsWith('ani-')?null:Number(id),title:{english:title,romaji:title},coverImage:{large:poster},description:a.synopsis||'',episodes:Number(a.episodes||a.total)||null,format:a.type||'TV',seasonYear:null,startDate:{year:null},streamingEpisodes:[]};
+let aniId=null,seasons=[];
+try{aniId=id.startsWith('ani-')?Number(id.slice(4)):await malToAni(id)}catch(e){console.warn('AniList season lookup unavailable',e)}
+if(aniId){try{seasons=await collectSeasons(aniId)}catch(e){console.warn('AniList franchise lookup unavailable',e)}}
+if(generation!==detailGeneration||$('details').classList.contains('hidden'))return;
+if(!seasons.length)seasons=[fallbackSeason];
+const usingFallback=seasons.length===1&&seasons[0]===fallbackSeason;
+const root=seasons[0];$('detail-body').querySelector('.detail-head h2').textContent=root.title.english||root.title.romaji||title;
+if(root.description)$('synopsis').textContent=cleanTitle(root.description);
+$('season-list').className='season-list';$('season-list').innerHTML=seasons.map((m,i)=>'<button class="season-choice" data-season="'+m.id+'">'+(m.coverImage?.large?'<img loading="lazy" src="'+esc(m.coverImage.large)+'" alt="">':'')+'<span><strong>'+(seasons.length>1?'Season '+(i+1)+' · ':'')+esc(m.title.english||m.title.romaji)+'</strong><small>'+esc(m.seasonYear||m.startDate?.year||'Year unknown')+' · '+esc(m.episodes??'?')+' episodes</small></span></button>').join('');
+let seasonGuideRequest=0;
+const selectSeason=async(m)=>{
+if(usingFallback){$('season-list').insertAdjacentHTML('beforeend','<p class="section-note">AniList season lookup is temporarily unavailable. Showing this anime directly; TMDB can still provide episode details.</p>')}
+const request=++seasonGuideRequest;
+if(generation!==detailGeneration)return;
+const alive=()=>generation===detailGeneration&&request===seasonGuideRequest&&!$('details').classList.contains('hidden');
+document.querySelectorAll('#season-list .season-choice').forEach(b=>b.classList.toggle('selected',Number(b.dataset.season)===m.id));
+$('episode-heading').textContent=(m.title.english||m.title.romaji)+' · Episodes';
+if(m.description)$('synopsis').textContent=cleanTitle(m.description);
+const count=Number(m.episodes)||0,pageSize=50,limit=Math.min(count||50,pageSize);
+let episodePage=1,episodeTotal=count,episodePages=new Map();
+const poster=m.coverImage?.large||m.coverImage?.extraLarge||'';
+const cacheKey=m.idMal?String(m.idMal):'ani-'+m.id;
+let episodes=[];
+try{
+const cached=JSON.parse(localStorage.getItem('frame_episode_titles_v1')||'{}')[cacheKey];
+if(cached?.episodes?.length)episodes=cached.episodes.filter(ep=>ep.n<=50).map(ep=>({number:ep.n,title:ep.title||'',description:ep.description||'',filler:ep.filler,still:ep.still||''}));
+}catch{}
+if(!episodes.length&&m.streamingEpisodes?.length)episodes=m.streamingEpisodes.slice(0,50).map((ep,i)=>({number:i+1,title:ep.title||'',url:ep.url,description:''}));
+if(!episodes.length)episodes=Array.from({length:limit},(_,i)=>({number:i+1,title:'',description:''}));
+const guide=$('episode-guide');
+function draw(note){
+if(!alive())return;
+guide.innerHTML='<p class="section-note">'+esc(note)+'</p><p id="frame-tmdb-status" class="section-note">'+esc(tmdbStatus)+'</p>'+tmdbOptions()+'<div class="frame-guide-episode-list">'+episodes.map(ep=>{
+const n=Number(ep.number),image=ep.still||'',description=cleanTitle(ep.description||'');
+return '<article class="frame-guide-episode"><div class="frame-guide-episode-image">'+(image?'<img src="'+esc(image)+'" alt="" loading="lazy" referrerpolicy="no-referrer">':'<span>'+n+'</span>')+'</div><div class="frame-guide-episode-content"><small>EPISODE '+n+(ep.filler?' · FILLER':'')+'</small><h4>'+esc(ep.title&&ep.title!=='Episode '+n?ep.title:'Episode '+n)+'</h4>'+(description?'<p class="frame-episode-summary">'+esc(description)+'</p>'+(description.length>190?'<button type="button" class="frame-summary-toggle" data-summary-toggle>Read more ↓</button>':''):'')+(ep.url?'<a href="'+esc(ep.url)+'" target="_blank" rel="noopener noreferrer">Episode source ↗</a>':'')+(m.idMal?'<button type="button" data-guide-detail="'+n+'">Show episode details ↗</button>':'<span class="frame-guide-no-details">Detailed summaries not supplied by this catalog</span>')+'<div class="frame-guide-detail" data-guide-slot="'+n+'"></div></div></article>';
+}).join('')+'</div>'+((episodeTotal>pageSize||episodePage>1)?'<nav class="frame-episode-pages"><button type="button" data-episode-page="'+(episodePage-1)+'" '+(episodePage===1?'disabled':'')+'>← Previous 50</button><span>Episodes '+((episodePage-1)*pageSize+1)+'–'+Math.min(episodePage*pageSize,episodeTotal||episodePage*pageSize)+(episodeTotal?' of '+episodeTotal:'')+'</span><button type="button" data-episode-page="'+(episodePage+1)+'" '+(episodeTotal&&episodePage*pageSize>=episodeTotal?'disabled':'')+'>Next 50 →</button></nav>':'');
+}
+// Render after TMDB state and helper functions have been initialized.
+// TMDB is optional: the credential is entered on this device, never committed to GitHub.
+const FRAME_TMDB_WORKER='https://black-leaf-7ccb.mrjonathansingh.workers.dev';
+const tmdbKey=()=>localStorage.getItem('frame_tmdb_key')||'';
+const tmdbUrl=(route,params={})=>'https://api.themoviedb.org/3/'+route+'?'+new URLSearchParams({...params,api_key:tmdbKey(),language:'en-US'});
+const tmdbGet=async(route,params={})=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),6500);try{const proxy=FRAME_TMDB_WORKER;const url=proxy?proxy.replace(/\/$/,'')+'/'+route+'?'+new URLSearchParams(params):tmdbUrl(route,params);const r=await fetch(url,{signal:c.signal});if(!r.ok)throw Error('TMDB '+r.status);return await r.json()}finally{clearTimeout(t)}};
+const tmdbNorm=x=>String(x||'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+let tmdbSeasons=[],tmdbSeriesId=0,tmdbStatus='TMDB not checked yet';
+const tmdbMessage=message=>{tmdbStatus=message;if(alive()){let node=guide.querySelector('#frame-tmdb-status');if(node)node.textContent=message}};
+const tmdbOptions=()=>tmdbSeasons.length?'<div class="frame-tmdb-choice"><label for="frame-tmdb-season">TMDB season</label><select id="frame-tmdb-season"><option value="">Choose a matching season…</option>'+tmdbSeasons.map(x=>'<option value="'+x.season_number+'">'+esc(x.name||'Season '+x.season_number)+' · '+x.episode_count+' episodes</option>').join('')+'</select></div>':'';
+async function loadTmdbSeason(number){
+if(!tmdbSeriesId||!alive())return;
+tmdbMessage('TMDB: Loading season '+number+'…');
+try{
+const season=await tmdbGet('tv/'+tmdbSeriesId+'/season/'+number);
+if(!alive())return;
+const matched=(season.episodes||[]).filter(ep=>ep.episode_number>0&&ep.episode_number<=50);
+if(!matched.length){tmdbMessage('TMDB: This season has no episode details.');return}
+const byNumber=new Map(episodes.map(ep=>[Number(ep.number),ep]));
+let filled=0;
+for(const ep of matched){
+const old=byNumber.get(ep.episode_number);if(!old)continue;
+if(ep.overview){old.description=ep.overview;filled++}
+if(ep.still_path)old.still='https://image.tmdb.org/t/p/w300'+ep.still_path;
+if(ep.name&&(!old.title||old.title==='Episode '+ep.episode_number))old.title=ep.name;
+if(ep.air_date)old.airDate=ep.air_date;
+}
+draw('TMDB episode information loaded where available.');
+tmdbMessage('TMDB: '+filled+' episode summaries found in '+(season.name||'season '+number)+'.');
+}catch(e){tmdbMessage('TMDB request failed: '+String(e.message||e))}
+}
+async function enrichTmdb(){
+if(!(tmdbKey()||FRAME_TMDB_WORKER)||!alive())return;
+tmdbMessage('TMDB: Searching for this anime…');
+const title=m.title.english||m.title.romaji||'',original=m.title.romaji||title;
+try{
+let found=await tmdbGet('search/tv',{query:title,include_adult:'false'});
+if(!alive())return;
+const wanted=[title,original].map(tmdbNorm);
+let candidates=(found.results||[]).filter(x=>[x.name,x.original_name].map(tmdbNorm).some(n=>wanted.includes(n)));
+if(!candidates.length&&tmdbNorm(original)!==tmdbNorm(title)){
+found=await tmdbGet('search/tv',{query:original,include_adult:'false'});
+candidates=(found.results||[]).filter(x=>[x.name,x.original_name].map(tmdbNorm).some(n=>wanted.includes(n)));
+}
+if(!alive())return;
+if(candidates.length!==1){tmdbMessage(candidates.length?'TMDB: Multiple possible series found; no automatic match.':'TMDB: No exact title match. Existing anime data is still available.');return}
+tmdbSeriesId=candidates[0].id;
+const tv=await tmdbGet('tv/'+tmdbSeriesId);
+if(!alive())return;
+tmdbSeasons=(tv.seasons||[]).filter(x=>x.season_number>0&&x.episode_count>0);
+if(!tmdbSeasons.length){tmdbMessage('TMDB: No TV seasons available for this title.');return}
+const exact=count?tmdbSeasons.filter(x=>x.episode_count===count):[];
+draw('TMDB connected. Choose a season below if it does not match automatically.');
+if(exact.length===1){await loadTmdbSeason(exact[0].season_number)}
+else{tmdbMessage('TMDB: '+tmdbSeasons.length+' seasons found, but none matched uniquely. Select the correct TMDB season to avoid mixing up episodes.')}
+}catch(e){tmdbMessage('TMDB request failed: '+String(e.message||e))}
+}
+draw('Showing available episode information. Select an episode to request its full details.');
+if(tmdbKey()||FRAME_TMDB_WORKER)enrichTmdb();
+if(m.idMal){
+const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),5000);
+try{
+let response=await fetch('https://api.tenrai.org/v1/anime/'+m.idMal+'/episodes?page=1',{signal:controller.signal});
+if(!response.ok)throw Error('Episode index unavailable');
+let json=await response.json();
+if(!alive())return;
+if(Array.isArray(json.data)&&json.data.length){
+const previous=new Map(episodes.map(ep=>[ep.number,ep]));
+episodes=json.data.slice(0,50).map(x=>({number:Number(x.mal_id),title:x.title||previous.get(Number(x.mal_id))?.title||'',description:x.synopsis||'',still:x.images?.jpg?.image_url||x.images?.webp?.image_url||'',filler:x.filler,url:previous.get(Number(x.mal_id))?.url||''}));
+episodePages.set(1,episodes);draw('Official episode titles loaded. Tap “Show episode details” for a full summary when available.');
+}
+}catch{}finally{clearTimeout(timeout)}
+}
+async function showEpisodePage(page){
+if(page<1||(episodeTotal&&((page-1)*pageSize>=episodeTotal))||!alive())return;
+episodePage=page;
+if(episodePages.has(page)){episodes=episodePages.get(page);draw('Showing episodes '+((page-1)*pageSize+1)+' onward.');return}
+const start=(page-1)*pageSize+1;
+episodes=Array.from({length:Math.min(pageSize,Math.max(0,episodeTotal?episodeTotal-start+1:pageSize))},(_,i)=>({number:start+i,title:'',description:''}));
+draw('Loading episode titles for this page…');
+if(!m.idMal)return;
+const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),7500);
+try{
+const response=await fetch('https://api.jikan.moe/v4/anime/'+m.idMal+'/episodes?page='+page,{signal:controller.signal});
+if(!response.ok)throw Error('Episode page unavailable');
+const json=await response.json();
+if(!alive()||episodePage!==page)return;
+if(json.pagination?.items?.total)episodeTotal=Math.max(episodeTotal,Number(json.pagination.items.total));
+if(Array.isArray(json.data)&&json.data.length){
+const previous=new Map(episodes.map(ep=>[ep.number,ep]));
+episodes=json.data.map((x,i)=>({number:Number(x.mal_id)||start+i,title:x.title||previous.get(Number(x.mal_id))?.title||'',description:x.synopsis||'',filler:x.filler,still:previous.get(Number(x.mal_id))?.still||''}));
+episodePages.set(page,episodes);
+draw('Episode '+start+' onward. Tap an episode for details.');
+}else draw('No episode titles returned for this page.');
+}catch{if(alive()&&episodePage===page)draw('Episode numbers available; titles could not be loaded right now.');}
+finally{clearTimeout(timeout)}
+}
+guide.addEventListener('change',e=>{if(e.target.id==='frame-tmdb-season'&&e.target.value)loadTmdbSeason(Number(e.target.value))});
+guide.onclick=async e=>{
+const pageButton=e.target.closest('[data-episode-page]');
+if(pageButton){showEpisodePage(Number(pageButton.dataset.episodePage));return}
+const summaryButton=e.target.closest('[data-summary-toggle]');
+if(summaryButton){const expanded=summaryButton.classList.toggle('expanded');summaryButton.previousElementSibling?.classList.toggle('expanded',expanded);summaryButton.textContent=expanded?'Read less ↑':'Read more ↓';return}
+const config=e.target.closest('[data-tmdb-config]');
+if(config){const value=window.prompt('TMDB API key (saved on this device; not uploaded to GitHub):','');if(value&&/^[a-f0-9]{32}$/i.test(value.trim())){localStorage.setItem('frame_tmdb_key',value.trim());enrichTmdb()}else if(value)window.alert('That does not look like a TMDB v3 API key.');return}
+
+const btn=e.target.closest('[data-guide-detail]');if(!btn||!alive())return;
+const n=Number(btn.dataset.guideDetail),slot=guide.querySelector('[data-guide-slot="'+n+'"]');
+if(!slot||btn.disabled)return;
+btn.disabled=true;btn.textContent='Loading details…';
+const c=new AbortController(),t=setTimeout(()=>c.abort(),6500);
+try{
+let data=null;
+for(const base of ['https://api.tenrai.org/v1','https://api.jikan.moe/v4']){
+try{
+const r=await fetch(base+'/anime/'+m.idMal+'/episodes/'+n,{signal:c.signal});
+if(r.ok){const j=await r.json();if(j.data){data=j.data;break}}
+}catch(e){if(c.signal.aborted)break}
+}
+if(!alive())return;
+const synopsis=cleanTitle(data?.synopsis||'');
+slot.innerHTML=synopsis?'<p>'+esc(synopsis)+'</p>':'<p>There is no verified episode summary available from the connected catalogs.</p>';
+if(data?.title){const title=btn.closest('.frame-guide-episode')?.querySelector('h4');if(title)title.textContent=data.title}
+}catch{if(alive())slot.textContent='Episode details could not be loaded right now.'}
+finally{clearTimeout(t);if(alive()){btn.textContent='Refresh details ↻';btn.disabled=false}}
+};
+};
+$('season-list').addEventListener('click',e=>{const b=e.target.closest('[data-season]');if(b){const m=seasons.find(x=>x.id===Number(b.dataset.season));if(m)selectSeason(m)}});
+await selectSeason(seasons.find(m=>m.id===aniId)||root);
+}catch(e){console.error('FRAME episode guide error:',e);if(generation!==detailGeneration)return;$('season-list').textContent='Season information is unavailable right now. Try again later.';$('episode-guide').textContent='No episode information loaded.'}
+};
+
+$('filter').addEventListener('change',renderLibrary);save();load('discover');
+
+const el=id=>document.getElementById(id);
+const safe=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const base=t=>String(t||'').replace(/\s*[:\-–]?\s*(?:season|series|part)\s*\d+.*$/i,'').replace(/\s+(?:II|III|IV|V|VI)$/i,'').replace(/\s*\(\d{4}\)\s*$/,'').trim();
+const groups=()=>{const m=new Map();for(const a of library){const key=a.seriesKey||base(a.title).toLowerCase()||String(a.id);if(!m.has(key))m.set(key,[]);m.get(key).push(a)}return [...m.entries()].map(([key,items])=>({key,items}))};
+const oldRender=renderLibrary;
+renderLibrary=function(){
+const filter=el('filter').value,all=groups(),shown=all.filter(g=>filter==='All'||g.items.some(a=>a.status===filter));
+el('saved').innerHTML=shown.map(g=>{
+const a=g.items[0],title=a.seriesName||base(a.title)||a.title,poster=g.items.find(x=>x.poster)?.poster||'',n=g.items.length;
+return '<article class="anime series-card" data-group="'+safe(g.key)+'"><div class="cover" data-action="open-series">'+(poster?'<img loading="lazy" src="'+safe(poster)+'" alt="">':'')+'</div><h3 data-action="open-series">'+safe(title)+'</h3><p class="series-count">'+n+' saved '+(n===1?'season':'seasons')+'</p><div class="frame-collection-meter"><div class="frame-collection-meter-fill '+(g.items.every(x=>x.status==='Completed'&&Number(x.total)>0&&Number(x.watched)>=Number(x.total))?'is-green':'is-purple')+'" style="width:'+(g.items.reduce((n,x)=>n+Math.min(Math.max(0,Number(x.watched)||0),Math.max(0,Number(x.total)||0)),0)/Math.max(1,g.items.reduce((n,x)=>n+Math.max(0,Number(x.total)||0),0))*100).toFixed(1)+'%"></div></div><div class="frame-collection-meter-label">'+g.items.reduce((n,x)=>n+Math.max(0,Number(x.watched)||0),0)+' episodes watched · '+(g.items.every(x=>x.status==='Completed'&&Number(x.total)>0&&Number(x.watched)>=Number(x.total))?'All saved seasons completed':'More episodes or seasons to watch')+'</div><div class="frame-collection-actions"><button class="series-open" data-action="open-series">View seasons & episodes</button><button class="frame-remove-collection" type="button" data-remove-group aria-label="Remove this anime from my list">Remove</button></div></article>';
+}).join('');
+el('empty').classList.toggle('hidden',!!shown.length);save();
+};
+
+
+const savingSeries=new Set();
+async function saveEntireAnime(a){
+const id=String(a.mal_id??a.id),title=a.title_english||a.title||'Anime';
+if(savingSeries.has(id))return;savingSeries.add(id);showToast('Finding all seasons…');
+try{
+const aniId=id.startsWith('ani-')?Number(id.slice(4)):await malToAni(id);
+const seasons=aniId?await collectSeasons(aniId):[];
+if(!seasons.length)throw Error('No connected seasons returned');
+const existing=seasons.map(m=>library.find(x=>String(x.id)===String(m.idMal)||String(x.id)==='ani-'+m.id)).filter(Boolean);
+const seriesKey=existing.find(x=>x.seriesKey)?.seriesKey||('series-'+seasons[0].id);
+const seriesName=existing.find(x=>x.seriesName)?.seriesName||seasons[0].title.english||seasons[0].title.romaji||base(title);
+let added=0;
+for(const m of seasons){
+const sid=m.idMal?String(m.idMal):'ani-'+m.id;
+let entry=library.find(x=>String(x.id)===sid||String(x.id)==='ani-'+m.id);
+if(entry){entry.seriesKey=seriesKey;entry.seriesName=seriesName;entry.startYear=m.startDate?.year||m.seasonYear||0;if(entry.total==null&&m.episodes!=null)entry.total=m.episodes;continue}
+library.push({id:sid,seriesKey,seriesName,startYear:m.startDate?.year||m.seasonYear||0,title:m.title.english||m.title.romaji||title,poster:m.coverImage?.large||img(a),total:m.episodes??null,watched:0,status:'Plan to Watch',type:m.format||'TV',synopsis:cleanTitle(m.description||'')});added++;
+}
+save();renderLibrary();showToast(added?added+' seasons saved':'All available seasons saved');
+}catch{
+if(!library.some(x=>String(x.id)===id)){library.push({id,title,poster:img(a),total:a.episodes??a.total??null,watched:0,status:'Plan to Watch',type:a.type||'Anime'});save();renderLibrary()}
+showToast('Saved anime. More seasons checked when opened');
+}finally{savingSeries.delete(id);document.querySelectorAll('#results .add').forEach(b=>{const item=b.closest('[data-id]');if(item&&library.some(x=>String(x.id)===item.dataset.id)){b.classList.add('saved');b.textContent='✓'}})}
+}
+el('results').addEventListener('click',e=>{
+const button=e.target.closest('[data-action="add"]');if(!button)return;
+e.stopImmediatePropagation();e.preventDefault();
+const a=catalog.find(x=>String(x.mal_id)===button.closest('[data-id]').dataset.id);
+if(a)saveEntireAnime(a);
+},true);
+
+let activeKey=null,activeSeasonId=null,seriesRequest=0;
+const sortedGroup=()=>{const g=groups().find(g=>g.key===activeKey);return g?[...g.items].sort((x,y)=>(x.startYear||0)-(y.startYear||0)||String(x.title).localeCompare(String(y.title),undefined,{numeric:true})):[]};
+function openSeries(key){
+const g=groups().find(x=>x.key===key);if(!g)return;activeKey=key;activeSeasonId=String([...g.items].sort((x,y)=>(x.startYear||0)-(y.startYear||0))[0].id);seriesRequest++;
+el('details').classList.remove('hidden');document.body.style.overflow='hidden';
+renderSeries();loadSeriesEpisodes();
+}
+async function expandSavedSeries(key){
+const group=groups().find(g=>g.key===key);if(!group)return;
+const first=group.items[0],requestKey=key;
+const info=el('detail-body').querySelector('.frame-series-header p');if(info)info.textContent='Finding all available seasons…';
+try{
+const discovered=new Map();
+for(const entry of group.items.slice(0,5)){
+try{
+const aniId=String(entry.id).startsWith('ani-')?Number(String(entry.id).slice(4)):await malToAni(entry.id);
+if(!aniId)continue;
+for(const season of await collectSeasons(aniId))discovered.set(season.id,season);
+}catch(e){console.warn('FRAME season discovery failed for',entry.title,e)}
+}
+const seasons=[...discovered.values()].sort(seasonOrder);
+if(!seasons.length)throw Error('No related seasons');
+const canonical=seasons[0].title.english||seasons[0].title.romaji||first.seriesName||base(first.title);
+let added=0;
+for(const m of seasons){
+const sid=m.idMal?String(m.idMal):'ani-'+m.id;
+const existing=library.find(x=>String(x.id)===sid||String(x.id)==='ani-'+m.id);
+if(existing){existing.seriesKey=requestKey;existing.seriesName=canonical;existing.startYear=m.startDate?.year||m.seasonYear||0;continue}
+library.push({id:sid,seriesKey:requestKey,seriesName:canonical,startYear:m.startDate?.year||m.seasonYear||0,title:m.title.english||m.title.romaji||canonical,poster:m.coverImage?.large||'',total:m.episodes??null,watched:0,status:'Plan to Watch',type:m.format||'TV',synopsis:cleanTitle(m.description||'')});added++;
+}
+save();renderLibrary();
+if(activeKey===requestKey&&!el('details').classList.contains('hidden')){renderSeries();loadSeriesEpisodes();showToast(added?added+' more seasons found':'Checked connected seasons · none missing in catalog')}
+}catch{
+if(activeKey===requestKey){const info=el('detail-body').querySelector('.frame-series-header p');if(info)info.textContent=group.items.length+' saved · Could not load more seasons right now'}
+}
+}
+function renderSeries(){
+const items=sortedGroup(),selected=items.find(x=>String(x.id)===activeSeasonId)||items[0];if(!selected)return;
+activeSeasonId=String(selected.id);
+const name=selected.seriesName||base(selected.title)||selected.title,watched=Math.max(0,Number(selected.watched)||0),total=Number(selected.total)||0,pct=total?Math.min(100,Math.round(watched/total*100)):0;
+el('detail-body').innerHTML='<div class="frame-series-header frame-series-cinematic"><div class="frame-series-art">'+(selected.poster?'<img src="'+safe(selected.poster)+'" alt="" referrerpolicy="no-referrer">':'')+'</div><div class="frame-series-overlay"></div><div class="frame-series-content"><div class="frame-kicker">FRAME ORIGINAL TRACKER / YOUR LIBRARY</div><h2>'+safe(name)+'</h2><p>'+items.length+' saved '+(items.length===1?'season':'seasons')+' <span class="frame-series-separator">·</span> '+watched+' episodes watched</p><div class="frame-series-hero-meter"><span style="width:'+pct+'%"></span></div><div class="frame-series-hero-footer"><span>SEASON '+(items.indexOf(selected)+1)+' IN PROGRESS</span><strong>'+pct+'%</strong></div></div></div>'+
+'<div class="frame-season-strip">'+items.map((x,i)=>'<button class="frame-season-tile '+(String(x.id)===activeSeasonId?'active':'')+'" data-select-season="'+safe(x.id)+'">'+(x.poster?'<img src="'+safe(x.poster)+'" loading="lazy" alt="">':'<div class="frame-no-poster"></div>')+'<strong>'+safe(x.title||'Season '+(i+1))+'</strong><small>'+(x.total==null?'Count pending':safe(x.total)+' episodes')+'</small></button>').join('')+'</div><button type="button" class="frame-find-seasons" data-find-seasons>Find missing seasons</button>'+
+'<div class="frame-series-tabs"><button class="active" data-series-tab="episodes">▷ Episodes</button><button data-series-tab="details">Season details</button></div>'+
+'<div class="frame-progress-head"><h3>Season progress</h3><span>'+pct+'%</span></div><div class="frame-progress-bar"><div style="width:'+pct+'%"></div></div>'+
+'<div class="frame-progress-foot"><strong>'+watched+' watched</strong><span>'+(total?Math.max(0,total-watched)+' left':'Total unknown')+'</span></div>'+
+'<div class="frame-season-actions"><label><span>Jump to episode</span><input data-series-edit="watched" inputmode="numeric" type="number" min="0" max="99999" value="'+watched+'"></label><label><span>Status</span><select data-series-edit="status">'+['Plan to Watch','Watching','Completed','On Hold'].map(v=>'<option '+(selected.status===v?'selected':'')+'>'+v+'</option>').join('')+'</select></label></div>'+
+'<div id="frame-season-description" hidden><h3>About this season</h3><p>'+safe(selected.synopsis||'No official description available for this season.')+'</p></div><div class="frame-episode-title"><h3>Episodes</h3><span>'+safe(selected.title)+'</span></div><div id="frame-episode-results" class="frame-episode-results"><p class="frame-episode-loading">Loading episode titles…</p></div>';
+}
+const episodeCache=new Map();
+const EPISODE_STORE='frame_episode_titles_v1';
+try{
+const stored=JSON.parse(localStorage.getItem(EPISODE_STORE)||'{}');
+for(const [id,data] of Object.entries(stored)){
+if(data&&Array.isArray(data.episodes)&&data.episodes.length)episodeCache.set(id,data);
+}
+}catch{}
+function saveEpisodeTitles(){
+try{
+const entries=[...episodeCache.entries()].filter(([,v])=>v?.episodes?.length).slice(-12);
+localStorage.setItem(EPISODE_STORE,JSON.stringify(Object.fromEntries(entries.map(([id,v])=>[id,{malId:v.malId,total:v.total,episodes:v.episodes.slice(-1200)}]))));
+}catch{}
+}
+const episodePageBySeason=new Map();
+const episodeDiagnostics=new Map();
+const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+async function jikanJSON(url){
+const path=url.replace(/^https:\/\/api\.jikan\.moe\/v4/,'');
+const candidates=path!==url?['https://api.tenrai.org/v1'+path,url]:[url];
+let issues=[];
+for(const endpoint of candidates){
+const c=new AbortController(),timeout=setTimeout(()=>c.abort(),4300);
+try{
+const r=await fetch(endpoint,{signal:c.signal,cache:'no-store'});
+if(r.ok){
+const result=await r.json();
+if(result&&Array.isArray(result.data)||result&&result.data&&typeof result.data==='object'){
+episodeDiagnostics.delete(url);return result;
+}
+issues.push((endpoint.includes('tenrai')?'Tenrai':'Jikan')+': invalid response');
+}else{
+issues.push((endpoint.includes('tenrai')?'Tenrai':'Jikan')+': HTTP '+r.status);
+}
+}catch(e){
+issues.push((endpoint.includes('tenrai')?'Tenrai':'Jikan')+': '+(e?.name==='AbortError'?'timed out':'network failed'));
+}finally{clearTimeout(timeout)}
+}
+episodeDiagnostics.set(url,issues.join('; '));
+return null;
+}
+async function loadSeriesEpisodes(){
+const req=++seriesRequest,id=activeSeasonId,items=sortedGroup(),a=items.find(x=>String(x.id)===id),target=el('frame-episode-results');
+if(!a||!target)return;
+const cacheKey=String(a.id),cached=episodeCache.get(cacheKey);
+let total=Number(a.total)||cached?.total||0,verifiedTotal=0,malId=String(a.id).startsWith('ani-')?(cached?.malId||null):Number(a.id);
+const map=new Map((cached?.episodes||[]).filter(x=>Number(x.n)>0&&(!total||Number(x.n)<=total)).map(x=>[x.n,x]));
+let start=episodePageBySeason.get(cacheKey)||1,loadingPage=false,failed=false,issue='';
+const minimumTrackable=1; // Watched progress is not evidence that more episodes exist.
+if(total&&start>total)start=Math.floor((total-1)/50)*50+1;
+function stillHere(){return req===seriesRequest&&el('frame-episode-results')===target}
+function persist(){episodeCache.set(cacheKey,{episodes:[...map.values()],total,malId});saveEpisodeTitles()}
+function updateTotal(n){
+if(!n||n<=0)return;
+if(verifiedTotal>0){total=verifiedTotal;return}if(Number(a.total)>0){total=Number(a.total);return}total=n;if(a.total!==n){a.total=n;save();const count=el('detail-body')?.querySelector('.frame-season-tile.active small');if(count)count.textContent=n+' episodes'}
+}
+async function fetchPage(page){
+if(!malId)return false;
+const first=(page-1)*100+1;
+if(map.has(first)&&verifiedTotal>0)return true;
+const endpoint='https://api.jikan.moe/v4/anime/'+malId+'/episodes?page='+page;
+const j=await jikanJSON(endpoint);
+issue=episodeDiagnostics.get(endpoint)||'';
+if(!stillHere())return false;
+if(!j?.data?.length)return false;
+for(const x of j.data){
+const n=Number(x.mal_id);if(n>0)map.set(n,{n,title:x.title||x.title_japanese||'',filler:!!x.filler,still:x.images?.jpg?.large_image_url||x.images?.jpg?.image_url||x.images?.webp?.image_url||x.image_url||x.screenshot||''});
+}
+const officialCount=Number(j.pagination?.items?.total)||0;if(officialCount>0){verifiedTotal=officialCount;total=officialCount;for(const key of map.keys())if(key>total)map.delete(key)}
+persist();return true;
+}
+function render(){
+if(!stillHere())return;
+const last=Math.min(start+49,total||Math.max(...map.keys(),0),99999);
+const displayLast=Math.min(start+49,verifiedTotal||Math.max(...map.keys(),0));
+const hasAny=displayLast>=start;
+let html='<div class="frame-episode-pager"><label>Go to episode <input type="number" min="1" max="'+(total||99999)+'" value="'+start+'" inputmode="numeric" data-episode-page-input></label><button type="button" data-episode-page-go>Go</button></div>';
+if(!hasAny){
+html+='<p class="frame-episode-loading">Episode count is not verified yet. FRAME will not invent episode cards. Episode data could not be loaded'+(issue?' ('+safe(issue)+')':'')+'. Your tracking remains available below.</p><button class="frame-load-episodes" data-retry-episodes>Retry titles</button>';
+}else{
+html+=Array.from({length:displayLast-start+1},(_,i)=>{
+const n=start+i,ep=map.get(n),done=n<=Number(a.watched||0),title=ep?.title&&ep.title.toLowerCase()!=='episode '+n?ep.title:'Episode '+n;
+const still=ep?.still&&/^https:\/\//i.test(ep.still)?ep.still:'';
+const fallback='';
+const image=still; // Never mislabel a season poster as a unique episode still.
+return '<button class="frame-episode '+(done?'watched':'')+'" data-episode-number="'+n+'"><div class="frame-episode-thumb">'+(image?'<img src="'+safe(image)+'" loading="lazy" alt="" referrerpolicy="no-referrer">':'<span class="frame-episode-thumb-empty">'+String(n).padStart(2,'0')+'</span>')+'</div><div class="frame-episode-copy"><strong>'+safe(title)+'</strong><small>S'+(items.indexOf(a)+1)+' · E'+n+(ep?.filler?' · Filler':'')+(still?' · Episode still':'')+'</small></div><span class="frame-episode-check">'+(done?'✓':'○')+'</span></button>';
+}).join('');
+html+='<div class="frame-episode-pager">'+(start>1?'<button data-episode-prev>Previous 50</button>':'')+(verifiedTotal>0&&last<verifiedTotal?'<button data-episode-next>Next 50</button>':'')+'</div>';
+if(failed)html+='<p class="frame-episode-loading">Episode titles unavailable'+(issue?' · '+safe(issue):'')+'</p><button class="frame-load-episodes" data-retry-episodes>Retry episode titles</button>';
+}
+target.innerHTML=html;
+const go=async(n)=>{
+if(loadingPage||!stillHere())return;
+n=Math.max(1,Math.floor(Number(n)||1));if(verifiedTotal)n=Math.min(n,verifiedTotal);else if(n>start+49)return;
+start=Math.floor((n-1)/50)*50+1;episodePageBySeason.set(cacheKey,start);loadingPage=true;
+render();target.insertAdjacentHTML('beforeend','<p class="frame-episode-loading">Fetching episode titles '+start+'–'+(start+49)+'…</p>');
+failed=!(await fetchPage(Math.floor((start-1)/100)+1));
+loadingPage=false;render();
+};
+target.querySelector('[data-episode-page-go]')?.addEventListener('click',()=>go(target.querySelector('[data-episode-page-input]')?.value));
+target.querySelector('[data-episode-page-input]')?.addEventListener('keydown',e=>{if(e.key==='Enter')go(e.target.value)});
+target.querySelector('[data-episode-next]')?.addEventListener('click',()=>go(start+50));
+target.querySelector('[data-episode-prev]')?.addEventListener('click',()=>go(start-50));
+target.querySelector('[data-retry-episodes]')?.addEventListener('click',()=>{episodeCache.delete(cacheKey);loadSeriesEpisodes()});
+}
+render();
+if(!map.size)target.insertAdjacentHTML('beforeend','<p class="frame-episode-loading" data-episode-fetch-status>Fetching official episode names in the background…</p>');
+if(!total){
+(async()=>{
+try{
+const query=String(a.id).startsWith('ani-')?'query($id:Int){Media(id:$id,type:ANIME){episodes idMal}}':'query($idMal:Int){Media(idMal:$idMal,type:ANIME){episodes idMal}}';
+const vars=String(a.id).startsWith('ani-')?{id:Number(String(a.id).slice(4))}:{idMal:Number(a.id)};
+const d=await aniQuery(query,vars);if(!stillHere())return;
+const m=d?.Media;if(Number(m?.episodes)>0){updateTotal(Number(m.episodes));persist();render()}
+if(!malId&&Number(m?.idMal)>0){malId=Number(m.idMal);persist()}
+}catch{}
+})();
+}
+
+if(!malId){
+try{const d=await aniSeason(Number(String(a.id).slice(4)));if(!stillHere())return;malId=d?.idMal||null;updateTotal(Number(d?.episodes)||0)}catch{}
+}
+if(!malId&&String(a.id).startsWith('ani-')){
+try{
+const r=await jikanJSON('https://api.jikan.moe/v4/anime?q='+encodeURIComponent(a.title)+'&limit=5&sfw=true');
+if(!stillHere())return;
+const norm=t=>String(t||'').toLowerCase().replace(/[^a-z0-9]/g,'');
+const match=r?.data?.find(x=>[x.title,x.title_english,x.title_japanese].some(t=>norm(t)===norm(a.title)));
+if(match){malId=Number(match.mal_id)||null;updateTotal(Number(match.episodes)||0)}
+}catch{}
+}
+if(!stillHere())return;
+if(malId){
+failed=!(await fetchPage(Math.floor((start-1)/100)+1));
+if(failed||!total){
+try{
+const details=await jikanJSON('https://api.jikan.moe/v4/anime/'+malId);
+if(!stillHere())return;
+const official=Number(details?.data?.episodes)||0;
+if(official>0){updateTotal(official);persist();failed=false}
+}catch(e){console.warn('FRAME episode count fallback failed',e)}
+}
+}
+
+if(!stillHere())return;
+// Never present the watched count as the official episode total.
+if(map.size||total)persist();
+render();
+}
+el('saved').addEventListener('click',e=>{
+const b=e.target.closest('[data-remove-group]');if(!b)return;
+e.preventDefault();e.stopImmediatePropagation();
+const key=b.closest('[data-group]')?.dataset.group,group=groups().find(g=>g.key===key);if(!group)return;
+const count=group.items.length;
+if(!confirm('Remove '+count+' saved '+(count===1?'title':'titles')+' from this collection? Watched progress for these titles will be deleted from this device. Export a backup first if needed.'))return;
+const ids=new Set(group.items.map(a=>String(a.id)));
+library=library.filter(a=>!ids.has(String(a.id)));
+save();renderLibrary();showToast('Removed from your list');
+},true);
+el('saved').addEventListener('click',e=>{const b=e.target.closest('[data-action="open-series"]');if(!b)return;e.stopImmediatePropagation();openSeries(b.closest('[data-group]').dataset.group)},true);
+el('detail-body').addEventListener('click',e=>{
+const find=e.target.closest('[data-find-seasons]');if(find){find.disabled=true;find.textContent='Finding related seasons…';expandSavedSeries(activeKey).finally(()=>{if(find.isConnected){find.disabled=false;find.textContent='Find missing seasons'}});return}
+const tab=e.target.closest('[data-series-tab]');if(tab){const details=tab.dataset.seriesTab==='details';el('frame-season-description').hidden=!details;el('frame-episode-results').hidden=details;el('detail-body').querySelector('.frame-episode-title').hidden=details;el('detail-body').querySelectorAll('[data-series-tab]').forEach(b=>b.classList.toggle('active',b===tab));return}
+const season=e.target.closest('[data-select-season]');if(season){activeSeasonId=season.dataset.selectSeason;renderSeries();loadSeriesEpisodes();return}
+const episode=e.target.closest('[data-episode-number]');if(episode){const x=sortedGroup().find(x=>String(x.id)===activeSeasonId);if(!x)return;const n=Number(episode.dataset.episodeNumber);x.watched=n<=Number(x.watched||0)?n-1:n;if(Number(x.total)>0)x.watched=Math.min(x.watched,Number(x.total));if(x.watched>0&&x.status==='Plan to Watch')x.status='Watching';if(Number(x.total)>0&&x.watched>=Number(x.total))x.status='Completed';else if(x.status==='Completed')x.status='Watching';save();renderSeries();loadSeriesEpisodes();return}
+});
+el('detail-body').addEventListener('change',e=>{
+if(!e.target.matches('[data-series-edit]'))return;const x=sortedGroup().find(x=>String(x.id)===activeSeasonId);if(!x)return;
+if(e.target.dataset.seriesEdit==='watched'){let n=Math.max(0,Math.floor(Number(e.target.value)||0));if(Number(x.total)>0)n=Math.min(n,Number(x.total));x.watched=n;if(n>0&&x.status==='Plan to Watch')x.status='Watching';if(Number(x.total)>0&&n>=Number(x.total))x.status='Completed';else if(x.status==='Completed')x.status='Watching'}
+else x.status=e.target.value;
+save();renderSeries();loadSeriesEpisodes();
+});
+renderLibrary();
+
+})();
