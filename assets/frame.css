@@ -912,3 +912,11 @@ button{ -webkit-tap-highlight-color:transparent }
 #details .details-inner{min-height:100%;height:auto;overflow:visible;touch-action:pan-y}
 #details button,#frame-search-screen button,.frame-feature-button,.frame-world-toggle{min-height:42px}
 @media(max-width:700px){.bottom button{min-height:60px}.frame-home-row{padding-bottom:18px!important}.frame-season-strip{padding-bottom:10px}}
+
+/* FRAME 72: saved-series modal must never lock scrolling behind an invisible overlay */
+#details.hidden{display:none!important}
+#details:not(.hidden){display:block!important;position:fixed!important;inset:0!important;z-index:300!important;overflow:auto!important;max-height:100dvh!important;min-height:0!important;overscroll-behavior:contain;touch-action:pan-y!important;background:#0c0b12f7!important}
+#details:not(.hidden) .details-inner{position:relative!important;min-height:100%!important;height:auto!important;overflow:visible!important;padding-bottom:calc(120px + env(safe-area-inset-bottom))!important}
+#close-details{position:sticky!important;top:8px!important;z-index:20!important;min-height:46px!important;pointer-events:auto!important}
+.frame-open-error{padding:32px 18px;min-height:220px}
+.frame-open-error button{padding:13px 20px;background:var(--world-accent,#cbb8ff);color:#19131d;border:0;border-radius:12px;font-weight:850}
