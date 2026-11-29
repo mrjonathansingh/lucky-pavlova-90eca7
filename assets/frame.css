@@ -1000,3 +1000,29 @@ body[data-frame-universe] .details-inner{color:var(--universe-ink)!important}
 body[data-frame-universe] #frame-companion-toggle{border-color:var(--universe-accent)!important;box-shadow:0 0 26px color-mix(in srgb,var(--universe-haze) 60%,transparent)!important}
 body[data-frame-universe="shadow"] #frame-world-backdrop.has-art .frame-world-art{opacity:.22}
 @media(max-width:700px){body[data-frame-universe]::before{opacity:.45}body[data-frame-universe] .app{background:transparent!important}}
+
+/* FRAME 77 — illustrated full-app shadow realm, NOT a separate banner */
+body[data-frame-universe="shadow"] #frame-world-backdrop{opacity:1!important;background:linear-gradient(180deg,#08071022 0%,#08071099 60%,#080710dd 100%),url("./shadow-realm.svg") center top / cover no-repeat!important}
+body[data-frame-universe="shadow"] #frame-world-backdrop::after{background:linear-gradient(180deg,#08071122 0%,#08071144 40%,#08071199 100%)!important}
+body[data-frame-universe="shadow"] #frame-world-backdrop .frame-world-buildings,body[data-frame-universe="shadow"] #frame-world-backdrop .frame-world-orb{display:none!important}
+body[data-frame-universe="shadow"] #frame-world-backdrop .frame-world-art{opacity:.09!important}
+body[data-frame-universe="shadow"]::before{opacity:.18!important}
+body[data-frame-universe="shadow"]::after{opacity:.15!important}
+body[data-frame-universe="shadow"] .app{background:transparent!important}
+body[data-frame-universe="shadow"] .frame-trending-stage,body[data-frame-universe="shadow"] .frame-home-metrics,body[data-frame-universe="shadow"] .frame-home-tile,body[data-frame-universe="shadow"] #saved .series-card{backdrop-filter:blur(12px)!important;-webkit-backdrop-filter:blur(12px)!important}
+body[data-frame-universe="shadow"] .frame-trending-stage{border:1px solid #a36aff77!important;box-shadow:0 0 0 1px #59338855,0 0 26px #7138c03b,0 16px 40px #0009!important}
+body[data-frame-universe="shadow"] .frame-feature{border:1px solid #a36aff77!important;box-shadow:0 0 25px #7138c03b,0 20px 50px #0009!important}
+body[data-frame-universe="shadow"] .frame-home-metrics{background:#100b20c9!important;border:1px solid #9864c84d!important}
+body[data-frame-universe="shadow"] .bottom{box-shadow:0 -8px 30px #7e4bc629!important;border-top:1px solid #aa79ef66!important}
+body[data-frame-universe="shadow"] #frame-universe-open{box-shadow:0 0 18px #8e55da44}
+#frame-companion-toggle{overflow:visible!important;border-radius:19px!important}
+.frame-companion-face{display:block;position:absolute;left:9px;top:11px;width:32px;height:33px;border-radius:44% 44% 49% 49%;background:#080715;box-shadow:0 0 13px #9e65ff99;transform:rotate(-4deg)}
+.frame-companion-face::before,.frame-companion-face::after{content:"";position:absolute;top:-9px;width:12px;height:17px;background:#080715;border:1px solid #9871df;border-bottom:0}
+.frame-companion-face::before{left:1px;transform:rotate(-28deg);border-radius:90% 0 0 0}
+.frame-companion-face::after{right:1px;transform:rotate(28deg);border-radius:0 90% 0 0}
+.frame-companion-face i,.frame-companion-face b{position:absolute;top:14px;width:11px;height:6px;background:#d8b4ff;box-shadow:0 0 9px #a56aff,0 0 15px #8a50ef;clip-path:polygon(0 0,100% 25%,70% 100%,20% 75%)}
+.frame-companion-face i{left:4px;transform:rotate(12deg)}.frame-companion-face b{right:4px;transform:scaleX(-1) rotate(12deg)}
+.frame-companion-face em{position:absolute;left:13px;top:25px;width:6px;height:3px;border-radius:50%;background:#9563d7}
+body[data-frame-universe="leaf"] #frame-companion-toggle{filter:hue-rotate(115deg)}
+body[data-frame-universe="voyage"] #frame-companion-toggle{filter:hue-rotate(185deg)}
+@media(max-width:700px){body[data-frame-universe="shadow"] #frame-world-backdrop{background-position:55% top!important;background-size:auto 100%!important}body[data-frame-universe="shadow"] .frame-trending-stage,body[data-frame-universe="shadow"] .frame-home-tile{backdrop-filter:blur(6px)!important;-webkit-backdrop-filter:blur(6px)!important}}
