@@ -978,3 +978,25 @@ body[data-frame-universe="classic"] #frame-world-backdrop{background:linear-grad
 .frame-belu-disclaimer{display:block;color:#9689a7;margin-top:9px;font-size:9px}
 @media(min-width:1100px){#frame-companion{bottom:24px}}
 @media(prefers-reduced-motion:reduce){#frame-companion-toggle{animation:none}}
+
+/* FRAME 76 — full-app universe immersion, not a theme card */
+body[data-frame-universe]{--universe-accent:#bda0ff;--universe-surface:#171126;--universe-border:#8c6bb044;--universe-haze:#60349a;--universe-ink:#f3e9ff;background:var(--universe-bg)!important;color:var(--universe-ink)!important;isolation:isolate}
+body[data-frame-universe="shadow"]{--universe-accent:#bb8aff;--universe-surface:#151026;--universe-border:#8f6ac04f;--universe-haze:#7541bf;--universe-bg:#080712;--universe-ink:#eee6ff}
+body[data-frame-universe="leaf"]{--universe-accent:#a7dfac;--universe-surface:#102620;--universe-border:#6aa78a55;--universe-haze:#4b9e72;--universe-bg:#071611;--universe-ink:#e8fff0}
+body[data-frame-universe="voyage"]{--universe-accent:#8cdbff;--universe-surface:#0e2433;--universe-border:#5bafd055;--universe-haze:#398cba;--universe-bg:#06141f;--universe-ink:#e7f7ff}
+body[data-frame-universe="classic"]{--universe-accent:#d6baff;--universe-surface:#171421;--universe-border:#ffffff2b;--universe-haze:#745e9c;--universe-bg:#0a0910;--universe-ink:#f4eaff}
+body[data-frame-universe]::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.65;background:radial-gradient(ellipse 90% 65% at 80% 7%,var(--universe-haze),transparent 76%),radial-gradient(ellipse 80% 45% at 0% 100%,var(--universe-haze),transparent 80%);mix-blend-mode:screen}
+body[data-frame-universe="shadow"]::after{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.42;background:repeating-linear-gradient(108deg,transparent 0 90px,#9d6ee009 92px 94px,transparent 97px 180px),radial-gradient(ellipse 34% 85% at 92% 66%,#3c1777a8,transparent 80%);mask-image:linear-gradient(to bottom,#000,transparent 95%);-webkit-mask-image:linear-gradient(to bottom,#000,transparent 95%)}
+body[data-frame-universe] .app,body[data-frame-universe] .bottom,body[data-frame-universe] #frame-home,body[data-frame-universe] .frame-trending{position:relative;isolation:isolate}
+body[data-frame-universe] .top{background:linear-gradient(90deg,color-mix(in srgb,var(--universe-surface) 45%,transparent),transparent)!important;border-bottom-color:var(--universe-border)!important}
+body[data-frame-universe] .frame-feature,body[data-frame-universe] #frame-home .frame-feature,body[data-frame-universe] .frame-home-tile,body[data-frame-universe] #discover .anime,body[data-frame-universe] #saved .series-card,body[data-frame-universe] .frame-trending-stage,body[data-frame-universe] .frame-trending-mini,body[data-frame-universe] .frame-command-panel,body[data-frame-universe] .frame-home-metrics{border-color:var(--universe-border)!important;box-shadow:0 14px 40px #0005,0 0 32px color-mix(in srgb,var(--universe-haze) 12%,transparent)!important}
+body[data-frame-universe] #saved .series-card,body[data-frame-universe] .frame-home-tile,body[data-frame-universe] .frame-command-panel{background:color-mix(in srgb,var(--universe-surface) 89%,transparent)!important}
+body[data-frame-universe] .bottom{background:color-mix(in srgb,var(--universe-surface) 95%,#000)!important;border-color:var(--universe-border)!important}
+body[data-frame-universe] .bottom button.on{color:var(--universe-accent)!important;background:color-mix(in srgb,var(--universe-accent) 14%,transparent)!important}
+body[data-frame-universe] .frame-section-kicker,body[data-frame-universe] .frame-landing-eyebrow,body[data-frame-universe] .frame-trending-rank{color:var(--universe-accent)!important}
+body[data-frame-universe] .series-open,body[data-frame-universe] .frame-feature-button{background:var(--universe-accent)!important;color:#140d20!important}
+body[data-frame-universe] #details:not(.hidden){background:color-mix(in srgb,var(--universe-bg) 96%,#000)!important}
+body[data-frame-universe] .details-inner{color:var(--universe-ink)!important}
+body[data-frame-universe] #frame-companion-toggle{border-color:var(--universe-accent)!important;box-shadow:0 0 26px color-mix(in srgb,var(--universe-haze) 60%,transparent)!important}
+body[data-frame-universe="shadow"] #frame-world-backdrop.has-art .frame-world-art{opacity:.22}
+@media(max-width:700px){body[data-frame-universe]::before{opacity:.45}body[data-frame-universe] .app{background:transparent!important}}
