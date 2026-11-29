@@ -504,6 +504,13 @@ schedule();
 const fallback=(img)=>{
 const holder=img.closest('.cover,.frame-guide-episode-image,.frame-episode-thumb,.frame-series-art,.frame-season-tile,.frame-home-tile,.frame-home-hero,.detail-head,.frame-feature');
 img.style.display='none';
+if(holder?.classList.contains('frame-episode-thumb')){
+const episode=holder.closest('[data-episode-number]')?.dataset.episodeNumber;
+if(episode&&!holder.querySelector('.frame-episode-thumb-empty')){
+const number=document.createElement('span');number.className='frame-episode-thumb-empty';number.textContent=String(episode).padStart(2,'0');holder.appendChild(number);
+}
+return;
+}
 if(holder&&!holder.querySelector('.frame-image-fallback')){
 const span=document.createElement('span');span.className='frame-image-fallback';
 span.setAttribute('aria-label','Artwork unavailable');span.textContent='✦';
