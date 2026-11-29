@@ -586,3 +586,11 @@ const home=document.getElementById('frame-home');if(home)home.prepend(tag);
 const nav=document.querySelector('.bottom');
 if(nav)nav.querySelectorAll('button').forEach(b=>{const id=b.dataset.nav;const glyph={home:'♛',discover:'⚔',search:'⌕',library:'▣'}[id];if(glyph){const span=b.querySelector('span');if(span)span.textContent=glyph}});
 })();
+
+/* FRAME 79 — roaming shadow minions, decorative and touch-transparent */
+(()=>{
+'use strict';
+const field=document.createElement('div');field.id='frame-roaming-minions';field.setAttribute('aria-hidden','true');
+field.innerHTML=[0,1,2].map((i)=>'<div class="frame-roamer frame-roamer-'+i+'"><div class="frame-roamer-body"><span class="frame-roamer-horn left"></span><span class="frame-roamer-horn right"></span><span class="frame-roamer-head"><i></i><b></b></span><span class="frame-roamer-cape"></span><span class="frame-roamer-arm left"></span><span class="frame-roamer-arm right"></span><span class="frame-roamer-leg left"></span><span class="frame-roamer-leg right"></span></div><span class="frame-roamer-shadow"></span></div>').join('');
+document.body.append(field);
+})();
