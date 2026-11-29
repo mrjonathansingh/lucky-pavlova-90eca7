@@ -634,3 +634,37 @@ const observer=new MutationObserver(()=>{if(document.body.dataset.frameUniverse=
 observer.observe(document.body,{attributes:true,attributeFilter:['data-frame-universe']});
 setTimeout(()=>react('guard'),300);
 })();
+
+/* FRAME 82 — independent character actors with visible screen interactions */
+(()=>{
+'use strict';
+const stage=document.createElement('div');stage.id='frame-shadow-actors';stage.setAttribute('aria-hidden','true');
+stage.innerHTML='<div class="frame-actor frame-actor-igris" data-state="guard"><div class="frame-actor-art"></div><div class="frame-actor-aura"></div><div class="frame-actor-caption">IGRIS · GUARDING</div></div><div class="frame-actor frame-actor-beru" data-state="perch"><div class="frame-actor-art"></div><div class="frame-actor-aura"></div><div class="frame-actor-caption">BERU · WATCHING</div></div>';
+document.body.append(stage);
+const igris=stage.querySelector('.frame-actor-igris'),beru=stage.querySelector('.frame-actor-beru');
+let reset=null;
+function move(actor,x,y,state,label){
+actor.style.left=Math.round(Math.max(5,Math.min(innerWidth-75,x)))+'px';
+actor.style.top=Math.round(Math.max(80,Math.min(innerHeight-180,y)))+'px';
+actor.dataset.state=state;
+actor.querySelector('.frame-actor-caption').textContent=label;
+}
+function guard(){
+move(igris,8,innerHeight-260,'guard','IGRIS · GUARDING');
+move(beru,innerWidth-92,Math.max(95,innerHeight*.25),'perch','BERU · WATCHING');
+}
+function interact(target){
+if(document.body.dataset.frameUniverse!=='shadow')return;
+const r=target.getBoundingClientRect();if(!r.width||r.bottom<0||r.top>innerHeight)return;
+const isNav=!!target.closest('.bottom'),isList=!!target.closest('#library,#saved');
+move(igris,r.left-35,Math.min(innerHeight-245,r.bottom-125),isList?'kneel':'inspect',isList?'IGRIS · KNEELING':'IGRIS · INSPECTING');
+move(beru,r.right-40,Math.max(80,r.top-120),'climb','BERU · CLIMBING');
+clearTimeout(reset);reset=setTimeout(guard,3300);
+}
+document.addEventListener('click',e=>{const t=e.target.closest('.frame-home-tile,.frame-trending-mini,.card,#saved article,.bottom button,#frame-companion-toggle,.frame-feature,button');if(t)requestAnimationFrame(()=>interact(t))},{passive:true});
+let lastScroll=0;
+addEventListener('scroll',()=>{if(Date.now()-lastScroll<1400)return;lastScroll=Date.now();const card=[...document.querySelectorAll('.frame-home-tile,.frame-trending-mini,.card')].find(el=>{const r=el.getBoundingClientRect();return r.top>90&&r.bottom<innerHeight-110});if(card)interact(card)},{passive:true});
+const details=document.getElementById('details');
+if(details)new MutationObserver(()=>stage.classList.toggle('frame-actors-hidden',!details.classList.contains('hidden'))).observe(details,{attributes:true,attributeFilter:['class']});
+addEventListener('resize',guard,{passive:true});guard();
+})();
