@@ -1108,3 +1108,16 @@ body[data-frame-universe="shadow"] .frame-roamer-2{--soldier-scale:.6;bottom:47%
 @keyframes frameKnightStride{0%{transform:translateY(0) rotate(-2deg) scale(var(--soldier-scale))}100%{transform:translateY(-7px) rotate(2deg) scale(var(--soldier-scale))}}
 @media(max-width:700px){body[data-frame-universe="shadow"] .frame-roamer{width:83px;height:145px}body[data-frame-universe="shadow"] .frame-roamer-0{bottom:80px}body[data-frame-universe="shadow"] .frame-roamer-1{bottom:27%}body[data-frame-universe="shadow"] .frame-roamer-2{bottom:48%}}
 @media(prefers-reduced-motion:reduce){body[data-frame-universe="shadow"] .frame-roamer,body[data-frame-universe="shadow"] .frame-roamer-body{animation:none!important}}
+
+/* FRAME 81 — soldiers react to cards, scrolling and navigation, rather than drifting */
+body[data-frame-universe="shadow"] .frame-reactive-army .frame-roamer{animation:none!important;position:absolute;top:var(--soldier-y,calc(100vh - 220px));bottom:auto!important;left:var(--soldier-x,8px)!important;transform:none!important;transition:top .85s cubic-bezier(.22,.61,.36,1),left 1.2s cubic-bezier(.22,.61,.36,1),opacity .35s ease!important;opacity:.9}
+body[data-frame-universe="shadow"] .frame-reactive-army .frame-roamer-0{z-index:3}
+body[data-frame-universe="shadow"] .frame-reactive-army .frame-roamer-1{z-index:2;opacity:.78}
+body[data-frame-universe="shadow"] .frame-reactive-army .frame-roamer-2{display:none!important}
+body[data-frame-universe="shadow"] .frame-reactive-army .frame-roamer-body{animation:none!important;transform:scale(var(--soldier-scale))!important;transition:transform .45s ease,filter .3s ease!important}
+body[data-frame-universe="shadow"] .frame-reactive-army .frame-roamer[data-action="inspect"] .frame-roamer-body{transform:scale(var(--soldier-scale)) rotate(-9deg)!important;filter:drop-shadow(0 0 14px #b078ff)}
+body[data-frame-universe="shadow"] .frame-reactive-army .frame-roamer[data-action="salute"] .frame-roamer-body{transform:scale(var(--soldier-scale)) rotate(8deg)!important}
+body[data-frame-universe="shadow"] .frame-reactive-army .frame-roamer[data-action="scroll"] .frame-roamer-body{transform:scale(var(--soldier-scale)) translateY(-7px)!important}
+body[data-frame-universe="shadow"] .frame-army-retreat .frame-roamer{opacity:0!important}
+@media(max-width:700px){body[data-frame-universe="shadow"] .frame-reactive-army .frame-roamer{opacity:.78}body[data-frame-universe="shadow"] .frame-reactive-army .frame-roamer-1{opacity:.58}}
+@media(prefers-reduced-motion:reduce){body[data-frame-universe="shadow"] .frame-reactive-army .frame-roamer,body[data-frame-universe="shadow"] .frame-reactive-army .frame-roamer-body{transition:none!important}}
