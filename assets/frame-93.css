@@ -162,3 +162,95 @@ body[data-frame-universe="shadow"] .frame-trending-synopsis > p{
     -webkit-line-clamp:2;line-clamp:2;
   }
 }
+
+/* FRAME 95 — useful spotlight and swipeable library cards, restrained glow. */
+body[data-frame-universe="shadow"] .frame95-carousel-nav{
+  position:absolute;top:15px;right:15px;z-index:7;
+  display:flex;align-items:center;gap:6px;
+  padding:5px;border:1px solid #a77ac884;
+  border-radius:999px;background:#120c20da;
+  box-shadow:0 6px 18px #0007;
+  backdrop-filter:blur(8px);
+}
+body[data-frame-universe="shadow"] .frame95-carousel-nav button{
+  display:grid;place-items:center;min-width:36px;min-height:36px;
+  color:#f1e4ff;border:1px solid #9868be55;border-radius:50%;
+  background:#261633e8;font-size:20px;line-height:1;
+  padding:0;cursor:pointer;
+}
+body[data-frame-universe="shadow"] .frame95-carousel-nav span{
+  min-width:45px;text-align:center;color:#e4d5ee;
+  font-size:11px;font-weight:800;font-variant-numeric:tabular-nums;
+}
+body[data-frame-universe="shadow"] .frame95-carousel-nav button:focus-visible,
+body[data-frame-universe="shadow"] .frame95-header-action:focus-visible{
+  outline:2px solid #e5c8ff;outline-offset:3px;
+}
+body[data-frame-universe="shadow"] #frame-home > .frame-feature:not(.frame-feature-empty){
+  touch-action:pan-y; /* keep vertical page scrolling while allowing horizontal swipes */
+}
+body[data-frame-universe="shadow"] .frame95-header-action{
+  position:absolute;right:17px;bottom:48px;z-index:8;
+  display:flex;flex-direction:column;align-items:flex-start;gap:3px;
+  min-width:120px;padding:9px 13px;
+  border:1px solid #a376bc9e;border-radius:12px;
+  background:linear-gradient(115deg,#150c27ec,#27123fba);
+  color:#eee3fb;box-shadow:0 4px 14px #0007;
+  cursor:pointer;
+}
+body[data-frame-universe="shadow"] .frame95-header-action span{
+  font-size:8px;letter-spacing:1.6px;font-weight:850;color:#af85d8;
+}
+body[data-frame-universe="shadow"] .frame95-header-action strong{
+  font-size:11px;line-height:1.25;font-weight:800;
+}
+body[data-frame-universe="shadow"] .frame93-feature{
+  min-height:160px;
+  background-position:center,center!important;
+}
+body[data-frame-universe="shadow"] .frame93-feature-content{
+  align-items:flex-end;gap:14px;padding:22px 20px;
+}
+.frame95-spotlight-copy{flex:1 1 210px;max-width:440px}
+.frame95-spotlight-copy p{
+  margin:10px 0 0;color:#ded2e9;font-size:12px;
+  line-height:1.5;max-width:350px;
+}
+.frame95-spotlight-actions{
+  display:flex;flex-wrap:wrap;align-items:center;gap:8px;
+}
+.frame93-feature .frame95-spotlight-actions button{
+  min-height:40px;padding:9px 13px;font-size:11px;
+}
+.frame93-feature .frame95-spotlight-actions button.frame95-secondary{
+  background:#0b0717c9;color:#d4bde6;
+  border:1px solid #79559b8c;
+}
+.frame95-pick-list[hidden]{display:none!important}
+.frame95-pick-list:not([hidden]){
+  position:relative;display:flex;flex-wrap:wrap;gap:8px;
+  padding:0 18px 18px;
+}
+.frame93-feature .frame95-pick-list button{
+  min-height:36px;padding:7px 10px;font-size:11px;
+  color:#e6d8f2;border:1px solid #8861ad99;
+  background:#140c22e6;border-radius:10px;
+}
+@media(max-width:700px){
+  body[data-frame-universe="shadow"] .frame95-header-action{
+    right:12px;bottom:43px;min-width:0;padding:8px 10px;
+  }
+  body[data-frame-universe="shadow"] .frame95-carousel-nav{
+    top:10px;right:11px;padding:4px;gap:3px;
+  }
+  body[data-frame-universe="shadow"] .frame95-carousel-nav button{
+    min-width:37px;min-height:37px;
+  }
+  body[data-frame-universe="shadow"] .frame93-feature-content{
+    padding:19px 16px;
+  }
+  .frame95-spotlight-copy{flex-basis:100%}
+  .frame95-spotlight-copy p{max-width:280px}
+  .frame95-spotlight-actions{gap:7px}
+  .frame95-pick-list:not([hidden]){padding:0 14px 15px}
+}
