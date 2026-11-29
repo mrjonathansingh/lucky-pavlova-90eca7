@@ -37,6 +37,7 @@ const groups=()=>{const map=new Map();for(const a of read()){const k=a.seriesKey
 const name=g=>g.items[0].seriesName||base(g.items[0].title)||g.items[0].title;
 const poster=g=>g.items.find(a=>a.poster)?.poster||'';
 const img=g=>poster(g)?'<img loading="lazy" src="'+esc(poster(g))+'" alt="">':'';
+let featuredIndex=0;
 function navigate(section){
 document.body.classList.toggle('frame-home-mode',section==='home');
 document.querySelectorAll('.bottom [data-nav]').forEach(b=>b.classList.toggle('on',b.dataset.nav===section));
@@ -63,12 +64,13 @@ setTimeout(jump,100);
 }
 function render(){
 const all=groups(),watching=all.filter(g=>g.items.some(a=>a.status==='Watching')),planned=all.filter(g=>g.items.some(a=>a.status==='Plan to Watch')),completed=all.filter(g=>g.items.every(a=>a.status==='Completed'));
-const current=watching.find(g=>g.items.some(a=>Number(a.watched)>0))||watching[0];
+const watchingQueue=[...watching.filter(g=>g.items.some(a=>Number(a.watched)>0)),...watching.filter(g=>!g.items.some(a=>Number(a.watched)>0))];
+const current=watchingQueue.length?watchingQueue[featuredIndex%watchingQueue.length]:null;
 const nextSeason=g=>g?.items.find(a=>a.status==='Watching'&&(a.total==null||Number(a.watched||0)<Number(a.total)))||g?.items.find(a=>a.status==='Watching')||g?.items[0];
 const nextNumber=g=>Number(nextSeason(g)?.watched||0)+1;
 const tiles=(list)=>'<div class="frame-home-row">'+list.slice(0,12).map(g=>'<button class="frame-home-tile" data-home-open="'+esc(g.key)+'">'+img(g)+'<strong>'+esc(name(g))+'</strong><small>'+g.watched+(g.total?' / '+g.total:'')+' watched</small></button>').join('')+'</div>';
 home.innerHTML='<header class="frame-landing-heading"><div><span class="frame-landing-eyebrow">YOUR ANIME UNIVERSE</span><h1>Welcome back<span>.</span></h1><p>Every story, right where you left it.</p></div><button type="button" class="frame-world-toggle" data-world-cycle>✦ <span id="frame-world-label">Change world</span> ↻</button></header>'+
-(current?'<section class="frame-feature" style="'+(poster(current)?'--feature-image:url(&quot;'+esc(poster(current))+'&quot;)':'')+'"><div class="frame-feature-art">'+img(current)+'</div><div class="frame-feature-shade"></div><div class="frame-feature-content"><span class="frame-feature-tag"><span class="frame-live-dot"></span> PICK UP WHERE YOU LEFT OFF</span><h2>'+esc(name(current))+'</h2><p>Episode '+nextNumber(current)+' is next'+(current.total?' · '+Math.max(0,current.total-current.watched)+' remaining':'')+'</p><div class="frame-feature-progress"><span style="width:'+(current.total?Math.min(100,Math.round(current.watched/current.total*100)):0)+'%"></span></div><button class="frame-feature-button" data-home-open="'+esc(current.key)+'" data-home-season="'+esc(String(nextSeason(current)?.id||''))+'" data-home-episode="'+nextNumber(current)+'">▶ &nbsp; Continue episode '+nextNumber(current)+'</button></div></section>':
+(current?'<section class="frame-feature" style="'+(poster(current)?'--feature-image:url(&quot;'+esc(poster(current))+'&quot;)':'')+'"><div class="frame-feature-art">'+img(current)+'</div><div class="frame-feature-shade"></div><div class="frame-feature-content"><span class="frame-feature-tag"><span class="frame-live-dot"></span> PICK UP WHERE YOU LEFT OFF</span><h2>'+esc(name(current))+'</h2><p>Episode '+nextNumber(current)+' is next'+(current.total?' · '+Math.max(0,current.total-current.watched)+' remaining':'')+'</p><div class="frame-feature-progress"><span style="width:'+(current.total?Math.min(100,Math.round(current.watched/current.total*100)):0)+'%"></span></div><button class="frame-feature-button" data-home-open="'+esc(current.key)+'" data-home-season="'+esc(String(nextSeason(current)?.id||''))+'" data-home-episode="'+nextNumber(current)+'">▶ &nbsp; Continue episode '+nextNumber(current)+'</button></div>'+(watchingQueue.length>1?'<div class="frame95-carousel-nav" aria-label="Switch anime"><button type="button" data-home-feature-prev aria-label="Previous watching anime">←</button><span aria-live="polite">'+(featuredIndex%watchingQueue.length+1)+' / '+watchingQueue.length+'</span><button type="button" data-home-feature-next aria-label="Next watching anime">→</button></div>':'')+'</section>':
 '<section class="frame-feature frame-feature-empty"><div class="frame-feature-content"><span class="frame-feature-tag">YOUR NEXT OBSESSION AWAITS</span><h2>Every great story starts somewhere.</h2><p>'+(all.length?'Set an anime to Watching to pick up right here.':'Build your list, track your progress, and make FRAME yours.')+'</p><button class="frame-feature-button" data-home-discover>Explore anime &nbsp; ↗</button></div></section>')+
 '<div class="frame-home-metrics"><div><strong>'+all.length+'</strong><span>IN YOUR LIBRARY</span></div><div><strong>'+all.reduce((n,g)=>n+g.watched,0)+'</strong><span>EPISODES WATCHED</span></div><div><strong>'+completed.length+'</strong><span>STORIES FINISHED</span></div></div>'+
 (watching.length?'<div class="frame-home-head frame-section-head"><div><span class="frame-section-kicker">YOUR ROTATION</span><h2>Continue watching</h2></div><button data-home-library>See all ↗</button></div>'+tiles(watching):'')+
@@ -87,11 +89,36 @@ if(tab)tab.click();
 if(section==='search'){const input=document.getElementById('query');input?.focus();input?.scrollIntoView({block:'start',behavior:'smooth'})}
 else window.scrollTo({top:0,behavior:'auto'});
 },true);
-home.addEventListener('click',e=>{if(e.target.closest('[data-world-cycle]')){window.frameCycleWorld?.();return}const b=e.target.closest('[data-home-open],[data-home-discover],[data-home-library]');if(!b)return;
+home.addEventListener('click',e=>{
+ const page=e.target.closest('[data-home-feature-prev],[data-home-feature-next]');
+ if(page){
+  const total=groups().filter(g=>g.items.some(a=>a.status==='Watching')).length;
+  if(total>1){featuredIndex=(featuredIndex+(page.hasAttribute('data-home-feature-next')?1:-1)+total)%total;render()}
+  return;
+ }
+ if(e.target.closest('[data-world-cycle]')){window.frameCycleWorld?.();return}
+ const b=e.target.closest('[data-home-open],[data-home-discover],[data-home-library]');if(!b)return;
 if(b.hasAttribute('data-home-open'))openGroup(b.dataset.homeOpen,b.dataset.homeSeason,Number(b.dataset.homeEpisode)||0);
 else if(b.hasAttribute('data-home-library')){navigate('library');document.querySelector('.tabs [data-view="library"]')?.click()}
 else{navigate('discover');document.querySelector('.tabs [data-view="discover"]')?.click()}
 });
+let swipeStart=null;
+home.addEventListener('touchstart',e=>{
+ if(!e.target.closest('.frame-feature:not(.frame-feature-empty)')||e.touches.length!==1)return;
+ swipeStart={x:e.touches[0].clientX,y:e.touches[0].clientY};
+},{passive:true});
+home.addEventListener('touchend',e=>{
+ if(!swipeStart||!e.changedTouches.length)return;
+ const dx=e.changedTouches[0].clientX-swipeStart.x;
+ const dy=e.changedTouches[0].clientY-swipeStart.y;
+ swipeStart=null;
+ const total=groups().filter(g=>g.items.some(a=>a.status==='Watching')).length;
+ if(total>1&&Math.abs(dx)>55&&Math.abs(dx)>Math.abs(dy)*1.35){
+   featuredIndex=(featuredIndex+(dx<0?1:-1)+total)%total;
+   render();
+ }
+},{passive:true});
+home.addEventListener('touchcancel',()=>{swipeStart=null},{passive:true});
 document.getElementById('saved')?.addEventListener('click',()=>setTimeout(render,30));
 window.addEventListener('storage',render);
 window.addEventListener('frame:library-updated',render);
