@@ -493,11 +493,11 @@ persist();return true;
 function render(){
 if(!stillHere())return;
 const last=Math.min(start+49,total||Math.max(...map.keys(),0),99999);
-const displayLast=Math.min(start+49,verifiedTotal||Math.max(...map.keys(),0),total||99999);
+const displayLast=Math.min(start+49,verifiedTotal||total||Math.max(...map.keys(),0));
 const hasAny=displayLast>=start;
 let html='<div class="frame-episode-pager"><label>Go to episode <input type="number" min="1" max="'+(total||99999)+'" value="'+start+'" inputmode="numeric" data-episode-page-input></label><button type="button" data-episode-page-go>Go</button></div>';
 if(!hasAny){
-html+='<p class="frame-episode-loading">Episode count is not verified yet. FRAME will not invent episode cards. Episode data could not be loaded'+(issue?' ('+safe(issue)+')':'')+'. Your tracking remains available below.</p><button class="frame-load-episodes" data-retry-episodes>Retry titles</button>';
+html+='<p class="frame-episode-loading">No verified episode count is available yet. FRAME will not invent episode cards. Episode data could not be loaded'+(issue?' ('+safe(issue)+')':'')+'. Your tracking remains available below.</p><button class="frame-load-episodes" data-retry-episodes>Retry titles</button>';
 }else{
 html+=Array.from({length:displayLast-start+1},(_,i)=>{
 const n=start+i,ep=map.get(n),done=n<=Number(a.watched||0),title=ep?.title&&ep.title.toLowerCase()!=='episode '+n?ep.title:'Episode '+n;
@@ -506,13 +506,13 @@ const fallback='';
 const image=still; // Never mislabel a season poster as a unique episode still.
 return '<button class="frame-episode '+(done?'watched':'')+'" data-episode-number="'+n+'"><div class="frame-episode-thumb">'+(image?'<img src="'+safe(image)+'" loading="lazy" alt="" referrerpolicy="no-referrer">':'<span class="frame-episode-thumb-empty">'+String(n).padStart(2,'0')+'</span>')+'</div><div class="frame-episode-copy"><strong>'+safe(title)+'</strong><small>S'+(items.indexOf(a)+1)+' · E'+n+(ep?.filler?' · Filler':'')+(still?' · Episode still':'')+'</small></div><span class="frame-episode-check">'+(done?'✓':'○')+'</span></button>';
 }).join('');
-html+='<div class="frame-episode-pager">'+(start>1?'<button data-episode-prev>Previous 50</button>':'')+(verifiedTotal>0&&last<verifiedTotal?'<button data-episode-next>Next 50</button>':'')+'</div>';
+html+='<div class="frame-episode-pager">'+(start>1?'<button data-episode-prev>Previous 50</button>':'')+((verifiedTotal||total)>0&&last<(verifiedTotal||total)?'<button data-episode-next>Next 50</button>':'')+'</div>';
 if(failed)html+='<p class="frame-episode-loading">Episode titles unavailable'+(issue?' · '+safe(issue):'')+'</p><button class="frame-load-episodes" data-retry-episodes>Retry episode titles</button>';
 }
 target.innerHTML=html;
 const go=async(n)=>{
 if(loadingPage||!stillHere())return;
-n=Math.max(1,Math.floor(Number(n)||1));if(verifiedTotal)n=Math.min(n,verifiedTotal);else if(n>start+49)return;
+n=Math.max(1,Math.floor(Number(n)||1));if(verifiedTotal||total)n=Math.min(n,verifiedTotal||total);else if(n>start+49)return;
 start=Math.floor((n-1)/50)*50+1;episodePageBySeason.set(cacheKey,start);loadingPage=true;
 render();target.insertAdjacentHTML('beforeend','<p class="frame-episode-loading">Fetching episode titles '+start+'–'+(start+49)+'…</p>');
 failed=!(await fetchPage(Math.floor((start-1)/100)+1));
