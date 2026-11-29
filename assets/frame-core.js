@@ -318,7 +318,7 @@ await selectSeason(seasons.find(m=>m.id===aniId)||root);
 }catch(e){console.error('FRAME episode guide error:',e);if(generation!==detailGeneration)return;$('season-list').textContent='Season information is unavailable right now. Try again later.';$('episode-guide').textContent='No episode information loaded.'}
 };
 
-$('filter').addEventListener('change',renderLibrary);save();load('discover');
+$('filter').addEventListener('change',()=>renderLibrary());save();load('discover');
 
 const el=id=>document.getElementById(id);
 const safe=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
