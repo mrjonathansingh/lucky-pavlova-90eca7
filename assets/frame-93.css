@@ -1,0 +1,128 @@
+/* FRAME 93 — restrained Shadow Monarch redesign.
+   Retain all tracking, discovery and watchlist interactions. */
+body[data-frame-universe="shadow"]{
+  --world-accent:#b58bf5;
+  --frame-accent:#b58bf5;
+  color:#f6f0ff!important;
+  background:#090612!important;
+}
+body[data-frame-universe="shadow"] .frame-theme-picker,
+body[data-frame-universe="shadow"] #frame-companion,
+body[data-frame-universe="shadow"] .frame-realm-title,
+body[data-frame-universe="shadow"] #frame-roaming-minions,
+body[data-frame-universe="shadow"] #frame-shadow-actors,
+body[data-frame-universe="shadow"] .frame-roamer,
+body[data-frame-universe="shadow"] .frame-actor {display:none!important}
+body[data-frame-universe="shadow"] #frame-world-backdrop{
+  background:
+    radial-gradient(ellipse 68% 31% at 18% 20%,#50257b69,transparent 80%),
+    radial-gradient(ellipse 74% 42% at 92% 54%,#35145b55,transparent 82%),
+    radial-gradient(ellipse 68% 28% at 8% 87%,#5624832e,transparent 84%),
+    linear-gradient(180deg,#140c23 0%,#0e091b 44%,#080610 100%)!important;
+}
+body[data-frame-universe="shadow"] #frame-world-backdrop .frame-world-buildings,
+body[data-frame-universe="shadow"] #frame-world-backdrop .frame-world-art,
+body[data-frame-universe="shadow"] #frame-world-backdrop .frame-world-orb{display:none!important}
+body[data-frame-universe="shadow"] .app > header.top{
+  height:225px!important;
+  min-height:225px!important;
+  padding:18px 17px!important;
+  background:
+    linear-gradient(90deg,#070511cb 0%,#0b071b58 42%,#0a061676 100%),
+    linear-gradient(0deg,#0b071a 0%,transparent 55%),
+    url("https://wallpaperbat.com/img/182519502-sung-jin-woo-solo-leveling-anime-wallpaper-4k-hd-pc.jpg") 54% 39% / cover no-repeat,
+    url("./frame-approved-hero.webp?v=93") center / cover no-repeat!important;
+  border:0!important;
+  box-shadow:0 10px 36px #10072057!important;
+}
+body[data-frame-universe="shadow"] .app > header.top::after{
+  background:linear-gradient(transparent,#0b0719)!important;
+  height:52px!important;
+}
+body[data-frame-universe="shadow"] .top .logo{font-size:clamp(28px,5vw,41px)!important}
+body[data-frame-universe="shadow"] .frame-trending-heading{margin:-43px 0 15px!important}
+body[data-frame-universe="shadow"] .frame-trending-heading h2{
+  font-size:clamp(30px,6vw,45px)!important;
+  letter-spacing:-.035em!important;
+}
+body[data-frame-universe="shadow"] .frame-trending-spark{color:#b788e9!important}
+body[data-frame-universe="shadow"] .frame-trending-stage{
+  border:1.5px solid #a765e2!important;
+  box-shadow:0 0 0 4px #66399620,0 12px 36px #0007!important;
+}
+body[data-frame-universe="shadow"] .frame-trending-body > button{
+  background:linear-gradient(110deg,#492567,#692f99)!important;
+  border:1px solid #a968df!important;
+  box-shadow:0 3px 17px #713da85e!important;
+  font-family:inherit!important;
+}
+body[data-frame-universe="shadow"] .frame-trending-mini{background:#120e20d9!important;border-color:#734b986b!important}
+body[data-frame-universe="shadow"] .frame-trending-controls{margin-bottom:6px!important}
+body[data-frame-universe="shadow"] #frame-home{margin-top:14px!important}
+body[data-frame-universe="shadow"] #frame-home > .frame-feature.frame-feature-empty{
+  min-height:205px!important;
+  background:
+    linear-gradient(90deg,#080612f5 8%,#100920cd 63%,#100a1b9a),
+    url("https://images.wallpapersden.com/image/download/solo-leveling-arise-anime-gaming_bmdubmyUmZqaraWkpJRobWllrWdpZWU.jpg") 54% 48% / cover no-repeat!important;
+}
+body[data-frame-universe="shadow"] #frame-home > .frame-feature.frame-feature-empty .frame-feature-content{
+  padding:22px!important;
+}
+body[data-frame-universe="shadow"] #frame-home .frame-feature,
+body[data-frame-universe="shadow"] .frame-home-metrics{
+  border-color:#7b52986e!important;
+  box-shadow:0 13px 35px #0006!important;
+}
+body[data-frame-universe="shadow"] .frame-feature::before{display:none!important}
+body[data-frame-universe="shadow"] .frame-feature-button{
+  background:#63368b!important;border-color:#8d5bb3!important;
+  box-shadow:none!important;font-family:inherit!important;
+}
+.frame93-extras{position:relative;z-index:3;margin:13px 0 16px}
+.frame93-links{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:0 0 13px}
+.frame93-links button{
+  display:flex;align-items:center;justify-content:center;gap:7px;
+  min-height:45px;min-width:0;padding:8px 5px;
+  border:1px solid #72539288;border-radius:13px;
+  background:linear-gradient(160deg,#1c132d,#100d1b);
+  color:#e8dcf5;font-size:12px;font-weight:750;
+}
+.frame93-links button span{font-size:17px;color:#bc93e6}
+.frame93-links button:focus-visible,.frame93-feature button:focus-visible{outline:2px solid #c9a6ef;outline-offset:3px}
+.frame93-feature{
+  position:relative;isolation:isolate;overflow:hidden;
+  min-height:116px;border:1px solid #8654a99c;border-radius:17px;
+  background:
+    linear-gradient(90deg,#0c071ae8 0%,#130b28c8 45%,#130c2590 73%,#100b20d1 100%),
+    url("https://images.wallpapersden.com/image/download/solo-leveling-arise-anime-gaming_bmdubmyUmZqaraWkpJRobWllrWdpZWU.jpg") 55% 43%/cover no-repeat;
+  box-shadow:0 10px 32px #0007;
+}
+.frame93-feature-content{position:relative;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:18px 18px}
+.frame93-feature strong{display:block;font-family:Georgia,serif;font-size:clamp(23px,5.3vw,33px);line-height:1.13;color:#fff}
+.frame93-feature small{display:block;margin-bottom:7px;font-size:10px;letter-spacing:2px;font-weight:800;color:#bf91eb}
+.frame93-feature button{border:1px solid #a369d2;background:#2d1749de;color:#f9eeff;font-weight:800;border-radius:999px;min-height:40px;padding:9px 15px;font-size:12px}
+body:not(.frame-home-mode) .frame93-extras{display:none!important}
+body[data-frame-universe="shadow"] nav.bottom{box-shadow:0 -5px 22px #2a104d63!important;border-color:#8d50c5b8!important}
+body[data-frame-universe="shadow"] nav.bottom button.on{
+  background:linear-gradient(180deg,#402052,#241330)!important;
+  color:#e1beff!important;
+}
+@media(max-width:700px){
+  body[data-frame-universe="shadow"] .app>header.top{
+    height:201px!important;min-height:201px!important;
+    padding:15px 13px!important;background-position:center,center,55% 39%,center!important;
+  }
+  body[data-frame-universe="shadow"] .frame-trending-heading{margin:-38px 0 12px!important}
+  body[data-frame-universe="shadow"] .frame-trending-stage{height:320px!important;min-height:320px!important;max-height:320px!important}
+  body[data-frame-universe="shadow"] .frame-trending-body{padding:17px!important}
+  body[data-frame-universe="shadow"] .frame-trending-body h3{font-size:clamp(21px,5.8vw,27px)!important;max-width:76%!important}
+  body[data-frame-universe="shadow"] #frame-home > .frame-feature.frame-feature-empty{min-height:200px!important}
+  .frame93-feature-content{padding:16px}
+  .frame93-feature strong{font-size:25px}
+}
+@media(max-width:370px){
+  .frame93-links button{font-size:11px;gap:4px}
+  .frame93-feature-content{gap:9px}
+  .frame93-feature button{font-size:11px}
+}
+@media(prefers-reduced-motion:reduce){.frame93-feature,.frame93-links button{animation:none!important;transition:none!important}}
