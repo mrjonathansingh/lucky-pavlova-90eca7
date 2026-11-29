@@ -80,8 +80,8 @@ const b=e.target.closest('[data-nav]');if(!b)return;
 const section=b.dataset.nav;
 if(section==='search')return; // Dedicated search controller handles its own view.
 e.preventDefault();e.stopImmediatePropagation();
-if(section==='home'){navigate('home');return}
-navigate(section);
+if(section==='home'){window.frameLeaveSearch?.();navigate('home');return}
+window.frameLeaveSearch?.();navigate(section);
 const tab=document.querySelector('.tabs [data-view="'+(section==='library'?'library':'discover')+'"]');
 if(tab)tab.click();
 if(section==='search'){const input=document.getElementById('query');input?.focus();input?.scrollIntoView({block:'start',behavior:'smooth'})}
@@ -139,6 +139,7 @@ function leaveSearch(){
 if(!document.body.classList.contains('frame-search-mode'))return;
 moveSearch(false);document.body.classList.remove('frame-search-mode');document.getElementById('frame-home').style.removeProperty('display');
 }
+window.frameLeaveSearch=leaveSearch;
 nav.addEventListener('click',function(e){
 const b=e.target.closest('[data-nav]');if(!b)return;
 if(b.dataset.nav==='search'){e.preventDefault();e.stopImmediatePropagation();switchToSearch()}
