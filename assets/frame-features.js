@@ -573,3 +573,16 @@ function command(q){const t=String(q||'').toLowerCase();if(/world|theme|shadow|m
 buddy.addEventListener('click',e=>{if(e.target.closest('[data-belu-close]')){bubble.hidden=true;toggle.setAttribute('aria-expanded','false')}const b=e.target.closest('[data-belu]');if(b)command(b.dataset.belu)});
 buddy.querySelector('#frame-belu-form').addEventListener('submit',e=>{e.preventDefault();const input=e.currentTarget.querySelector('input');command(input.value);input.value=''});
 })();
+
+/* FRAME 78 — Shadow Monarch immersive environment, all decorative layers ignore touches */
+(()=>{
+'use strict';
+const scene=document.createElement('div');
+scene.id='frame-shadow-foreground';scene.setAttribute('aria-hidden','true');
+scene.innerHTML='<div class="shadow-rift shadow-rift-left"></div><div class="shadow-rift shadow-rift-right"></div><div class="shadow-guard shadow-guard-left"><i class="shadow-guard-helm"></i><i class="shadow-guard-eyes"></i><i class="shadow-guard-armor"></i><i class="shadow-guard-blade"></i></div><div class="shadow-guard shadow-guard-right"><i class="shadow-guard-helm"></i><i class="shadow-guard-eyes"></i><i class="shadow-guard-armor"></i><i class="shadow-guard-blade"></i></div><div class="shadow-sparks"></div>';
+document.body.prepend(scene);
+const tag=document.createElement('div');tag.className='frame-realm-title';tag.setAttribute('aria-hidden','true');tag.innerHTML='<span>✦ THE SHADOW MONARCH’S DOMAIN</span><strong>ARISE.</strong><small>YOUR ANIME UNIVERSE</small>';
+const home=document.getElementById('frame-home');if(home)home.prepend(tag);
+const nav=document.querySelector('.bottom');
+if(nav)nav.querySelectorAll('button').forEach(b=>{const id=b.dataset.nav;const glyph={home:'♛',discover:'⚔',search:'⌕',library:'▣'}[id];if(glyph){const span=b.querySelector('span');if(span)span.textContent=glyph}});
+})();
