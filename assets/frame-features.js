@@ -155,6 +155,7 @@ document.querySelectorAll('.tabs [data-view]').forEach(b=>b.addEventListener('cl
 'use strict';
 const home=document.getElementById('frame-home');if(!home)return;
 const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const compactSynopsis=x=>String(x||'').replace(/~![\s\S]*?!~/g,' ').replace(/<br\s*\/?>/gi,' ').replace(/<\/p>/gi,' ').replace(/<[^>]*>/g,' ').replace(/&nbsp;/gi,' ').replace(/&amp;/gi,'&').replace(/&quot;/gi,'"').replace(/&#0?39;/gi,"'").replace(/\s+/g,' ').trim();
 const themes={violet:['#b9a2ff','#252035'],ocean:['#6dd9e8','#102c3a'],ember:['#ffb47d','#38221e'],rose:['#ff9cbd','#3b2032']};
 let theme='violet';try{theme=localStorage.getItem('frame_theme_v1')||'violet'}catch{}
 function applyTheme(t){if(!themes[t])return;theme=t;document.documentElement.style.setProperty('--frame-accent',themes[t][0]);document.documentElement.style.setProperty('--frame-theme-glow',themes[t][1]);document.documentElement.dataset.frameTheme=t;try{localStorage.setItem('frame_theme_v1',t)}catch{}document.querySelectorAll('[data-frame-theme]').forEach(b=>{b.classList.toggle('selected',b.dataset.frameTheme===t);b.setAttribute('aria-pressed',String(b.dataset.frameTheme===t))})}
@@ -169,7 +170,7 @@ let list=[],index=0,interval=null;
 function display(){
 if(!list.length)return;
 const a=list[index],image=a.coverImage?.extraLarge||a.coverImage?.large||'',banner=a.bannerImage||image;
-section.querySelector('.frame-trending-stage').innerHTML='<div class="frame-trending-background" style="background-image:linear-gradient(90deg,#0b0b13 0%,#0b0b13e9 32%,#0b0b1350 100%),url(&quot;'+esc(banner)+'&quot;)"></div><div class="frame-trending-body"><span class="frame-trending-rank">#'+String(index+1).padStart(2,'0')+' <span> / TRENDING NOW</span></span><h3>'+esc(a.title?.english||a.title?.romaji||'Anime')+'</h3><p>'+esc([a.format,a.seasonYear,a.episodes?a.episodes+' episodes':null].filter(Boolean).join(' · '))+'</p><button data-trend-search>Explore this anime ↗</button></div><img class="frame-trending-poster" src="'+esc(image)+'" alt="" loading="lazy" referrerpolicy="no-referrer">';
+section.querySelector('.frame-trending-stage').innerHTML='<div class="frame-trending-background" style="background-image:linear-gradient(90deg,#0b0b13 0%,#0b0b13e9 32%,#0b0b1350 100%),url(&quot;'+esc(banner)+'&quot;)"></div><div class="frame-trending-body"><span class="frame-trending-rank">#'+String(index+1).padStart(2,'0')+' <span> / TRENDING NOW</span></span><h3>'+esc(a.title?.english||a.title?.romaji||'Anime')+'</h3><p>'+esc([a.format,a.seasonYear,a.episodes?a.episodes+' episodes':null].filter(Boolean).join(' · '))+'</p><div class="frame-trending-synopsis"><span>THE STORY</span><p>'+esc(compactSynopsis(a.description)||'Synopsis is not available for this anime yet.')+'</p></div><button data-trend-search>Explore this anime ↗</button></div><img class="frame-trending-poster" src="'+esc(image)+'" alt="" loading="lazy" referrerpolicy="no-referrer">';
 section.querySelector('.frame-trending-dots').innerHTML=list.map((_,i)=>'<button aria-label="Show trending anime '+(i+1)+'" data-trend-index="'+i+'" class="'+(i===index?'active':'')+'"></button>').join('');
 }
 function renderShelf(){
@@ -189,7 +190,7 @@ const observer=new MutationObserver(()=>{section.style.display=document.body.cla
 async function fetchTrending(){
 const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),9000);
 try{
-const query='query { Page(page:1,perPage:7) { media(type:ANIME,sort:TRENDING_DESC,isAdult:false) { id title { english romaji } coverImage { extraLarge large } bannerImage episodes format seasonYear } } }';
+const query='query { Page(page:1,perPage:7) { media(type:ANIME,sort:TRENDING_DESC,isAdult:false) { id title { english romaji } coverImage { extraLarge large } bannerImage episodes format seasonYear description(asHtml:false) } } }';
 const r=await fetch('https://graphql.anilist.co',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({query}),signal:controller.signal});
 if(!r.ok)throw Error('Anime feed unavailable');const json=await r.json();list=(json.data?.Page?.media||[]).filter(a=>a.coverImage?.large);if(!list.length)throw Error('No trending data');
 display();renderShelf();start();
