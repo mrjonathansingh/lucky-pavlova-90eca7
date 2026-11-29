@@ -707,44 +707,6 @@ button:disabled{cursor:not-allowed;opacity:.55}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition-duration:.01ms!important;animation-duration:.01ms!important}}
 
-/* FRAME WORLDS 58 — animated original anime-inspired portal */
-.frame-world-portal{--world-sky:#171b42;--world-glow:#e8a3ff;--world-haze:#6449a5;--world-ground:#201936;position:relative;min-height:285px;margin:4px 0 25px;border-radius:25px;overflow:hidden;isolation:isolate;border:1px solid #ffffff35;background:radial-gradient(ellipse at 75% 28%,var(--world-glow) 0%,transparent 24%),linear-gradient(155deg,var(--world-sky),var(--world-haze) 85%);box-shadow:0 24px 55px #0008}
-.frame-world-portal[data-world="sakura"]{--world-sky:#251c48;--world-glow:#e7a6d4;--world-haze:#7e4d82;--world-ground:#392643}
-.frame-world-portal[data-world="neon"]{--world-sky:#081a37;--world-glow:#5c9af4;--world-haze:#452d83;--world-ground:#111b42}
-.frame-world-portal[data-world="spirit"]{--world-sky:#092f32;--world-glow:#8ee2c0;--world-haze:#256f65;--world-ground:#103a38}
-.frame-world-portal[data-world="cosmos"]{--world-sky:#181136;--world-glow:#d6a6fc;--world-haze:#51388d;--world-ground:#261e48}
-.frame-world-portal:before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 84% 15%,#ffffff85 0 1px,transparent 2px),radial-gradient(circle at 66% 41%,#ffffff90 0 1px,transparent 2px),radial-gradient(circle at 43% 15%,#ffffff90 0 1px,transparent 2px),radial-gradient(circle at 94% 58%,#ffffff80 0 1px,transparent 2px);background-size:110px 110px;opacity:.7;animation:frameWorldStars 12s linear infinite}
-.frame-world-moon{position:absolute;width:125px;height:125px;right:18%;top:32px;border-radius:50%;background:radial-gradient(circle at 35% 32%,#fffdf8,#e9d5ff 70%);box-shadow:0 0 65px 20px var(--world-glow);opacity:.86;animation:frameWorldFloat 7s ease-in-out infinite}
-.frame-world-hills{position:absolute;inset:auto -5% -35px;height:130px;background:var(--world-ground);clip-path:polygon(0 70%,9% 52%,20% 70%,31% 33%,42% 60%,56% 25%,67% 58%,81% 28%,100% 60%,100% 100%,0 100%);opacity:.85}
-.frame-world-hills.back{bottom:0;height:170px;opacity:.35;transform:translateY(-22px) scaleX(1.1)}
-.frame-world-copy{position:relative;z-index:3;padding:30px 35px 38px;width:min(65%,580px);text-shadow:0 2px 16px #080717a6}
-.frame-world-kicker{font-size:10px;font-weight:900;letter-spacing:2.8px;text-transform:uppercase;color:#fff2fb}
-.frame-world-copy h2{font-size:clamp(29px,4.5vw,53px);line-height:1.04;letter-spacing:-.055em;margin:14px 0 10px;font-weight:950}
-.frame-world-copy p{font-size:13px;line-height:1.65;color:#fff1fc;max-width:380px;margin:0 0 19px}
-.frame-world-travel{display:inline-flex;gap:9px;align-items:center;background:#fff0ff;color:#20152b;border:0;border-radius:12px;padding:12px 16px;font-size:12px;font-weight:900;box-shadow:0 8px 30px #0004}
-.frame-world-travel:hover{background:white}
-.frame-world-cast{position:absolute;z-index:2;bottom:25px;right:5%;display:flex;align-items:flex-end;gap:6px;pointer-events:none}
-.frame-world-character{width:105px;height:135px;filter:drop-shadow(0 10px 10px #090a1c88);transform-origin:50% 100%;animation:frameWorldBounce 3.5s ease-in-out infinite}
-.frame-world-character:nth-child(2){width:83px;height:110px;animation-delay:-1.4s}
-.frame-world-character:nth-child(3){width:65px;height:92px;animation-delay:-2.2s}
-.frame-world-particle{position:absolute;z-index:1;left:var(--x);top:var(--y);font-size:var(--size);color:#fff1ff;opacity:.8;pointer-events:none;animation:frameWorldDrift var(--speed) ease-in-out infinite alternate;animation-delay:var(--delay)}
-.frame-world-portal[data-world="neon"] .frame-world-particle{color:#8cecff}
-.frame-world-portal[data-world="spirit"] .frame-world-particle{color:#c0ffe0}
-@keyframes frameWorldStars{50%{opacity:.25}100%{background-position:110px 0}}
-@keyframes frameWorldFloat{50%{transform:translateY(12px)}}
-@keyframes frameWorldBounce{50%{transform:translateY(-9px) rotate(2deg)}}
-@keyframes frameWorldDrift{to{transform:translate(25px,-35px) rotate(45deg);opacity:.25}}
-@media(max-width:700px){.frame-world-portal{min-height:340px;border-radius:21px;margin:3px 0 21px}.frame-world-copy{width:100%;padding:24px 22px 140px}.frame-world-copy h2{font-size:34px;max-width:290px}.frame-world-copy p{max-width:260px;font-size:12px}.frame-world-moon{right:10%;top:75px;width:83px;height:83px}.frame-world-cast{bottom:6px;right:4%}.frame-world-character{width:79px;height:102px}.frame-world-character:nth-child(2){width:62px;height:83px}.frame-world-character:nth-child(3){width:52px;height:73px}}
-@media(prefers-reduced-motion:reduce){.frame-world-portal:before,.frame-world-moon,.frame-world-character,.frame-world-particle{animation:none!important}}
-
-/* Build 59 discoverability fix */
-#frame-world-launcher{position:fixed;z-index:120;right:18px;bottom:calc(90px + env(safe-area-inset-bottom));border:1px solid #fff8;background:linear-gradient(130deg,#d5baff,#a788ff);color:#20152d;border-radius:999px;padding:12px 17px;font-size:12px;font-weight:900;box-shadow:0 10px 28px #000a;cursor:pointer}
-#frame-world-launcher:hover{filter:brightness(1.1)}
-.frame-world-portal{scroll-margin-top:18px}
-body.frame-home-mode #frame-world-launcher{display:none}
-@media(min-width:1100px){#frame-world-launcher{bottom:24px;right:24px}body.frame-home-mode #frame-world-launcher{display:block}}
-@media(max-width:700px){.frame-world-portal{margin-top:0!important}.frame-world-copy{padding-bottom:155px}.frame-world-travel{font-size:12px;min-height:44px}}
-
 /* FRAME 60 — resilient media states */
 .frame-guide-episode-image,.frame-episode-thumb,.frame-series-art,.frame-season-tile,.frame-home-tile,.frame-home-hero,.detail-head,.frame-feature{position:relative}
 .frame-image-fallback{position:absolute;inset:0;display:grid;place-items:center;color:#c8b2f5;font-size:27px;font-weight:900;background:linear-gradient(145deg,#30253d,#15131d);pointer-events:none}
@@ -754,44 +716,6 @@ body.frame-home-mode #frame-world-launcher{display:none}
 .frame-episode-thumb img{display:block!important;width:100%;height:100%;object-fit:cover}
 .frame-episode-thumb-empty{font-size:19px;color:#bfa8e8;font-weight:900}
 @media(max-width:390px){.frame-episode-thumb{width:66px;height:55px}}
-
-/* FRAME 61 — immersive world integrated into the actual home layout */
-#frame-home .frame-home-intro,#frame-home .frame-home-intro[hidden]{display:none!important}
-.frame-world-stage{position:relative;isolation:isolate;overflow:hidden;min-height:clamp(330px,38vw,470px);margin:0 0 18px;border-radius:24px;background:var(--fw-sky);border:1px solid #ffffff38;box-shadow:0 25px 70px #0009}
-.frame-world-landscape{position:absolute;inset:0;width:100%;height:100%;display:block}
-.frame-world-content{position:relative;z-index:3;padding:clamp(27px,4vw,55px);width:65%;text-shadow:0 2px 24px #0b102b}
-.frame-world-overline{font-size:10px;letter-spacing:3px;font-weight:900;color:#fff;display:flex;gap:10px;align-items:center}
-.frame-world-dot{width:8px;height:8px;background:var(--fw-accent);border-radius:50%;box-shadow:0 0 14px var(--fw-accent)}
-.frame-world-heading{font-size:clamp(37px,6vw,76px);font-weight:950;letter-spacing:-.07em;line-height:1.02;margin:23px 0 13px;color:white}
-.frame-world-line{font-size:clamp(13px,1.5vw,18px);color:#f4ecff;line-height:1.5;margin:0 0 25px}
-.frame-world-actions{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
-.frame-world-switch{background:#fff8f5;color:#181523;border:0;border-radius:12px;min-height:46px;padding:12px 17px;font-size:12px;font-weight:900;box-shadow:0 8px 28px #0007}
-.frame-world-hint{font-size:10px;letter-spacing:.4px;color:#f6eafa;max-width:190px}
-.frame-world-traveler{position:absolute;right:9%;bottom:17px;width:clamp(100px,16vw,175px);height:auto;filter:drop-shadow(0 15px 17px #050713a8);animation:frameWorldBreath 5s ease-in-out infinite}
-.frame-world-bottom{position:absolute;z-index:4;bottom:0;left:0;right:0;padding:10px 25px;display:flex;justify-content:space-between;align-items:center;letter-spacing:2px;font-size:9px;font-weight:850;color:#f4e8ff;background:#0a0b1880;backdrop-filter:blur(10px)}
-.frame-world-weather{position:absolute;z-index:2;inset:0;color:var(--fw-accent);word-spacing:65px;line-height:85px;font-size:16px;opacity:.65;pointer-events:none;animation:frameWorldWeather 15s linear infinite}
-.frame-world-lights{animation:frameWorldTwinkle 3.5s ease-in-out infinite alternate}
-.frame-world-stage[data-world="neon"] .frame-world-architecture{opacity:.95}
-.frame-world-stage[data-world="sakura"] .frame-world-weather{font-size:20px}
-.frame-world-stage[data-world="spirit"] .frame-world-window{opacity:.95}
-.frame-world-stage+.frame-feature{margin-top:12px}
-body.frame-home-mode{background:radial-gradient(ellipse 70% 520px at 60% -160px,var(--fw-far),transparent 80%),#09090e!important}
-@keyframes frameWorldBreath{50%{transform:translateY(-7px) rotate(-1deg)}}
-@keyframes frameWorldWeather{to{transform:translate(-50px,85px)}}
-@keyframes frameWorldTwinkle{to{opacity:.4}}
-@media(max-width:700px){
- .frame-world-stage{min-height:370px;margin:0 0 16px;border-radius:20px}
- .frame-world-content{width:100%;padding:26px 21px}
- .frame-world-heading{font-size:clamp(37px,9vw,54px);max-width:300px;margin-top:19px}
- .frame-world-line{max-width:230px;font-size:13px;margin-bottom:19px}
- .frame-world-actions{align-items:flex-start;flex-direction:column;gap:10px}
- .frame-world-switch{min-height:44px;font-size:11px}
- .frame-world-hint{max-width:190px}
- .frame-world-traveler{width:115px;right:4%;bottom:19px}
- .frame-world-bottom{padding:9px 13px;font-size:8px;letter-spacing:1.2px}
- .frame-world-architecture{transform:translateX(-40px)}
-}
-@media(prefers-reduced-motion:reduce){.frame-world-traveler,.frame-world-weather,.frame-world-lights{animation:none!important}}
 
 /* FRAME 62 / environment-first composition — no world banner */
 #frame-home .frame-world-stage,#frame-home .frame-world-portal,#frame-home .frame-home-intro{display:none!important}
