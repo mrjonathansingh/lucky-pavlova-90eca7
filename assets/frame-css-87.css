@@ -22,3 +22,31 @@ body[data-frame-universe="shadow"] .frame-trending-body h3{font-size:clamp(25px,
 body[data-frame-universe="shadow"] .frame-realm-title{min-height:165px!important;padding:17px 6px 30px!important}
 body[data-frame-universe="shadow"] .frame-realm-title strong{font-size:55px!important}
 }
+
+/* FRAME 88 — remove rejected cartoon hero; restore polished, usable mobile layout */
+body[data-frame-universe="shadow"] .top{
+height:158px!important;min-height:158px!important;padding:18px 15px 45px!important;
+background:radial-gradient(ellipse 60% 130% at 60% 70%,#4c248c80,transparent 85%),linear-gradient(180deg,#100a24,#110b23)!important;
+border-bottom:1px solid #7445a044!important;
+}
+body[data-frame-universe="shadow"] .top:before{display:none!important}
+body[data-frame-universe="shadow"] .frame-trending-heading{margin-top:0!important;padding-top:0!important}
+body[data-frame-universe="shadow"] .frame-trending-stage{min-height:330px!important;max-height:390px!important}
+body[data-frame-universe="shadow"] .frame-trending-body{padding:22px!important}
+body[data-frame-universe="shadow"] .frame-trending-body h3{font-size:clamp(23px,5vw,31px)!important;line-height:1.12!important;max-width:72%!important}
+body[data-frame-universe="shadow"] .frame-trending-poster{width:32%!important;height:40%!important;right:4%!important;top:6%!important}
+body[data-frame-universe="shadow"] .frame-trending-body>button{min-height:50px!important}
+body[data-frame-universe="shadow"] #frame-companion,
+body[data-frame-universe="shadow"] .frame-companion{bottom:100px!important;right:12px!important}
+body[data-frame-universe="shadow"] #frame-companion-toggle{transform:scale(.8)!important;transform-origin:bottom right!important}
+body[data-frame-universe="shadow"] .frame-realm-title{margin-top:22px!important}
+@media(max-width:700px){
+body[data-frame-universe="shadow"] .top{height:132px!important;min-height:132px!important;padding:15px 12px 22px!important;background:radial-gradient(ellipse at 50% 100%,#45207877,transparent 78%),#0c081b!important}
+body[data-frame-universe="shadow"] .frame-trending-heading{margin-top:0!important}
+body[data-frame-universe="shadow"] .frame-trending-heading h2{font-size:clamp(29px,7vw,37px)!important}
+body[data-frame-universe="shadow"] .frame-trending-stage{min-height:345px!important;max-height:385px!important}
+body[data-frame-universe="shadow"] .frame-trending-body{padding:19px!important}
+body[data-frame-universe="shadow"] .frame-trending-body h3{font-size:clamp(22px,5.9vw,29px)!important;max-width:74%!important}
+body[data-frame-universe="shadow"] .frame-trending-poster{width:34%!important;height:34%!important}
+body[data-frame-universe="shadow"] #frame-companion{bottom:103px!important;right:9px!important}
+}
