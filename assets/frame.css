@@ -1152,3 +1152,14 @@ body[data-frame-universe="shadow"] .frame-actor-beru{width:115px;height:198px}
 body[data-frame-universe="shadow"] .frame-actor-igris .frame-actor-art{background-image:url("./shadow-knight.svg?v=83")!important}
 body[data-frame-universe="shadow"] .frame-actor-beru .frame-actor-art{background-image:url("./shadow-beru.svg?v=83")!important}
 @media(max-width:700px){body[data-frame-universe="shadow"] .frame-actor-igris{width:94px;height:164px}body[data-frame-universe="shadow"] .frame-actor-beru{width:92px;height:158px}}
+
+/* FRAME 84 — remove distracting wireframe castle/spires from Shadow world */
+body[data-frame-universe="shadow"] #frame-world-backdrop{
+ background:radial-gradient(ellipse 85% 48% at 52% 15%,#62339b66 0%,#2a164a44 45%,transparent 85%),radial-gradient(ellipse 60% 45% at 15% 75%,#53218b38,transparent 80%),linear-gradient(180deg,#120c27 0%,#130d25 45%,#070610 100%)!important;
+ filter:none!important
+}
+body[data-frame-universe="shadow"] #frame-world-backdrop .frame-world-buildings,
+body[data-frame-universe="shadow"] #frame-world-backdrop .frame-world-art,
+body[data-frame-universe="shadow"] #frame-world-backdrop .frame-world-orb,
+body[data-frame-universe="shadow"] #frame-ambient-scene{display:none!important}
+body[data-frame-universe="shadow"] #frame-world-backdrop::after{background:radial-gradient(ellipse 65% 60% at 50% 24%,transparent,#09061255 80%)!important}
