@@ -126,3 +126,39 @@ body[data-frame-universe="shadow"] nav.bottom button.on{
   .frame93-feature button{font-size:11px}
 }
 @media(prefers-reduced-motion:reduce){.frame93-feature,.frame93-links button{animation:none!important;transition:none!important}}
+
+/* FRAME 94 — short readable synopses in trending cards. */
+body[data-frame-universe="shadow"] .frame-trending-synopsis{
+  position:relative;z-index:1;
+  width:100%;max-width:100%;
+  margin:15px 0 9px!important;
+  color:#c7bdd6;
+  text-shadow:0 1px 5px #080610;
+}
+body[data-frame-universe="shadow"] .frame-trending-synopsis > span{
+  display:block;font-size:10px;letter-spacing:1.5px;
+  font-weight:850;color:#b88de6;
+  margin-bottom:7px;
+}
+body[data-frame-universe="shadow"] .frame-trending-synopsis > p{
+  display:-webkit-box!important;-webkit-box-orient:vertical!important;
+  -webkit-line-clamp:4;line-clamp:4;
+  overflow:hidden!important;
+  max-width:100%!important;margin:0!important;
+  color:#dbd2e6!important;font-size:12.5px!important;
+  line-height:1.52!important;font-weight:450!important;
+}
+@media(max-width:700px){
+  body[data-frame-universe="shadow"] .frame-trending-synopsis{
+    margin:12px 0 7px!important;
+  }
+  body[data-frame-universe="shadow"] .frame-trending-synopsis > p{
+    font-size:12px!important;line-height:1.5!important;
+    -webkit-line-clamp:3;line-clamp:3;
+  }
+}
+@media(max-width:360px){
+  body[data-frame-universe="shadow"] .frame-trending-synopsis > p{
+    -webkit-line-clamp:2;line-clamp:2;
+  }
+}
