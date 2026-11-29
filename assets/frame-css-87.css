@@ -14,7 +14,7 @@ body[data-frame-universe="shadow"] .app > header.top{
   isolation:isolate!important;
   background:
     linear-gradient(180deg,#08061136 0%,#08061108 44%,#0d07166e 80%,#090615 100%),
-    url("./frame-approved-hero.webp") center center / cover no-repeat!important;
+    url("./frame-approved-hero.webp?v=92") center center / cover no-repeat!important;
   border:0!important;
 }
 body[data-frame-universe="shadow"] .app > header.top::before{display:none!important}
@@ -84,7 +84,7 @@ body[data-frame-universe="shadow"] .frame-realm-title{
   border-top:1px solid #9c55dd55!important;border-bottom:1px solid #9c55dd55!important;
   background:
     linear-gradient(180deg,#10091c7a 0%,#210b3a44 42%,#16092166 100%),
-    url("./frame-approved-scene.webp") center bottom / cover no-repeat!important;
+    url("./frame-approved-scene.webp?v=92") center bottom / cover no-repeat!important;
   box-shadow:inset 0 0 35px #4f198e55,0 8px 24px #0005!important;
   overflow:hidden!important;
 }
