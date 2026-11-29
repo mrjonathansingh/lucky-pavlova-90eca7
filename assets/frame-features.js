@@ -93,6 +93,7 @@ else{navigate('discover');document.querySelector('.tabs [data-view="discover"]')
 });
 document.getElementById('saved')?.addEventListener('click',()=>setTimeout(render,30));
 window.addEventListener('storage',render);
+window.addEventListener('frame:library-updated',render);
 navigate('home');
 })();
 
@@ -566,5 +567,6 @@ const label=document.getElementById('frame-world-label');
 if(label&&last>=0)label.textContent=worlds[last].name;
 }).observe(home,{childList:true});
 window.addEventListener('storage',e=>{if(e.key===KEY)updateArtwork()});
+window.addEventListener('frame:library-updated',updateArtwork);
 window.frameCycleWorld();
 })();
