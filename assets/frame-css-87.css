@@ -1,119 +1,133 @@
+/* FRAME 91 — use actual illustrated scenery from approved preview, not vector mannequins.
+   Dedicated override stylesheet loaded AFTER frame.css. All layers are noninteractive. */
 
-/* FRAME 87 — screenshot-targeted cinematic composition. */
-body[data-frame-universe="shadow"] .top{height:310px!important;min-height:310px!important;padding:20px 18px 160px!important;background:linear-gradient(180deg,#08061208 0%,#09051400 42%,#10051d66 72%,#10071c 100%),url("./frame-shadow-hero.svg") center 30% / cover no-repeat!important}
-body[data-frame-universe="shadow"] .top:before{content:"";position:absolute;inset:0;z-index:0;background:radial-gradient(ellipse 45% 55% at 58% 43%,#7d36d122,transparent),linear-gradient(90deg,#0b071a55,transparent 50%);pointer-events:none}
-body[data-frame-universe="shadow"] .top .logo{z-index:4}
-body[data-frame-universe="shadow"] .frame-trending-heading{position:relative;z-index:4;margin-top:-85px!important;padding-top:4px!important}
-body[data-frame-universe="shadow"] .frame-trending-heading h2{font-size:clamp(33px,7vw,48px)!important}
-body[data-frame-universe="shadow"] .frame-trending-stage{min-height:clamp(390px,64vw,480px)!important;border-radius:18px!important}
-body[data-frame-universe="shadow"] .frame-trending-poster{border-radius:12px!important}
-body[data-frame-universe="shadow"] .frame-trending-body h3{max-width:75%!important}
-body[data-frame-universe="shadow"] .frame-realm-title{min-height:215px!important;justify-content:center!important;padding:25px 8px 45px!important;background:linear-gradient(180deg,#0b061900,#1a0a39aa),radial-gradient(ellipse 80% 80% at 50% 100%,#a347e455,transparent)!important}
-body[data-frame-universe="shadow"] .frame-realm-title:after{content:"";position:absolute;inset:auto 0 0;height:70px;opacity:.65;pointer-events:none;background:radial-gradient(ellipse 60% 60% at 50% 100%,#b36dff77,transparent),linear-gradient(145deg,transparent 36%,#271044 37%,#110b20 44%,transparent 45%),linear-gradient(20deg,transparent 48%,#261040 49%,#0a0818 60%,transparent 61%)}
-body[data-frame-universe="shadow"] .frame-realm-title span{font-size:11px!important}
-body[data-frame-universe="shadow"] .frame-realm-title strong{font-style:italic!important;letter-spacing:.22em!important}
-body[data-frame-universe="shadow"] .frame-realm-title small{display:none!important}
-body[data-frame-universe="shadow"] #frame-shadow-actors,body[data-frame-universe="shadow"] #frame-roaming-minions{display:none!important}
-@media(max-width:700px){
-body[data-frame-universe="shadow"] .top{height:265px!important;min-height:265px!important;background-size:auto 335px!important;background-position:55% top!important;padding:15px 12px 145px!important}
-body[data-frame-universe="shadow"] .frame-trending-heading{margin-top:-73px!important}
-body[data-frame-universe="shadow"] .frame-trending-stage{min-height:390px!important}
-body[data-frame-universe="shadow"] .frame-trending-body h3{font-size:clamp(25px,6.8vw,34px)!important;max-width:78%!important}
-body[data-frame-universe="shadow"] .frame-realm-title{min-height:165px!important;padding:17px 6px 30px!important}
-body[data-frame-universe="shadow"] .frame-realm-title strong{font-size:55px!important}
+body[data-frame-universe="shadow"] .app > header.top{
+  position:relative!important;
+  display:block!important;
+  box-sizing:border-box!important;
+  min-height:0!important;
+  height:185px!important;
+  max-height:none!important;
+  margin:0!important;
+  padding:16px 14px 15px!important;
+  overflow:visible!important;
+  isolation:isolate!important;
+  background:
+    linear-gradient(180deg,#08061136 0%,#08061108 44%,#0d07166e 80%,#090615 100%),
+    url("./frame-approved-hero.webp") center center / cover no-repeat!important;
+  border:0!important;
 }
-
-/* FRAME 88 — remove rejected cartoon hero; restore polished, usable mobile layout */
-body[data-frame-universe="shadow"] .top{
-height:158px!important;min-height:158px!important;padding:18px 15px 45px!important;
-background:radial-gradient(ellipse 60% 130% at 60% 70%,#4c248c80,transparent 85%),linear-gradient(180deg,#100a24,#110b23)!important;
-border-bottom:1px solid #7445a044!important;
+body[data-frame-universe="shadow"] .app > header.top::before{display:none!important}
+body[data-frame-universe="shadow"] .app > header.top::after{
+  content:""!important;position:absolute!important;left:0;right:0;bottom:0;height:50px!important;
+  background:linear-gradient(transparent,#0c071b)!important;pointer-events:none!important;
 }
-body[data-frame-universe="shadow"] .top:before{display:none!important}
-body[data-frame-universe="shadow"] .frame-trending-heading{margin-top:0!important;padding-top:0!important}
-body[data-frame-universe="shadow"] .frame-trending-stage{min-height:330px!important;max-height:390px!important}
-body[data-frame-universe="shadow"] .frame-trending-body{padding:22px!important}
-body[data-frame-universe="shadow"] .frame-trending-body h3{font-size:clamp(23px,5vw,31px)!important;line-height:1.12!important;max-width:72%!important}
-body[data-frame-universe="shadow"] .frame-trending-poster{width:32%!important;height:40%!important;right:4%!important;top:6%!important}
-body[data-frame-universe="shadow"] .frame-trending-body>button{min-height:50px!important}
-body[data-frame-universe="shadow"] #frame-companion,
-body[data-frame-universe="shadow"] .frame-companion{bottom:100px!important;right:12px!important}
-body[data-frame-universe="shadow"] #frame-companion-toggle{transform:scale(.8)!important;transform-origin:bottom right!important}
-body[data-frame-universe="shadow"] .frame-realm-title{margin-top:22px!important}
-@media(max-width:700px){
-body[data-frame-universe="shadow"] .top{height:132px!important;min-height:132px!important;padding:15px 12px 22px!important;background:radial-gradient(ellipse at 50% 100%,#45207877,transparent 78%),#0c081b!important}
-body[data-frame-universe="shadow"] .frame-trending-heading{margin-top:0!important}
-body[data-frame-universe="shadow"] .frame-trending-heading h2{font-size:clamp(29px,7vw,37px)!important}
-body[data-frame-universe="shadow"] .frame-trending-stage{min-height:345px!important;max-height:385px!important}
-body[data-frame-universe="shadow"] .frame-trending-body{padding:19px!important}
-body[data-frame-universe="shadow"] .frame-trending-body h3{font-size:clamp(22px,5.9vw,29px)!important;max-width:74%!important}
-body[data-frame-universe="shadow"] .frame-trending-poster{width:34%!important;height:34%!important}
-body[data-frame-universe="shadow"] #frame-companion{bottom:103px!important;right:9px!important}
+body[data-frame-universe="shadow"] .top .logo{position:relative!important;z-index:5!important;text-shadow:0 2px 12px #000,0 0 18px #9d52fc!important}
+body[data-frame-universe="shadow"] #frame-universe-open{position:relative!important;z-index:5!important}
+body[data-frame-universe="shadow"] .frame-trending{
+  position:relative!important;z-index:3!important;
+  margin:0!important;padding:0 0 3px!important;
 }
-
-/* FRAME 89 — hard stop rejected hero illustration and keep BELU away from anime actions */
-body[data-frame-universe="shadow"] header.top,
-body[data-frame-universe="shadow"] .app>header.top{
-background-image:radial-gradient(ellipse 90% 90% at 50% 100%,#4a248077,transparent 75%),linear-gradient(#0c081b,#110b23)!important;
-background-color:#0c081b!important;
+body[data-frame-universe="shadow"] .frame-trending-heading{
+  position:relative!important;z-index:4!important;
+  margin:-53px 0 13px!important;padding:0 2px!important;
+  text-shadow:0 2px 12px #080511!important;
 }
-body[data-frame-universe="shadow"] #frame-companion{
-position:fixed!important;top:125px!important;right:11px!important;bottom:auto!important;left:auto!important;z-index:150!important;
+body[data-frame-universe="shadow"] .frame-trending-heading h2{
+  font-family:Georgia,serif!important;font-size:clamp(29px,6.7vw,47px)!important;
+  line-height:1.08!important;letter-spacing:-.035em!important;
 }
-body[data-frame-universe="shadow"] #frame-companion-toggle{
-width:43px!important;height:46px!important;transform:none!important;
-}
-body[data-frame-universe="shadow"] #frame-companion-panel{max-height:60vh!important;overflow:auto!important}
-body[data-frame-universe="shadow"] .frame-trending-stage{height:auto!important;max-height:390px!important;min-height:345px!important}
-body[data-frame-universe="shadow"] .frame-trending-body h3{font-size:clamp(22px,5.7vw,30px)!important}
-@media(max-width:700px){body[data-frame-universe="shadow"] #frame-companion{top:145px!important;right:10px!important}body[data-frame-universe="shadow"] .frame-trending-stage{max-height:385px!important}}
-
-/* FRAME 90 — mobile-first layout, no empty hero, no obscured carousel */
-body[data-frame-universe="shadow"] .app>header.top{
-height:104px!important;min-height:104px!important;max-height:104px!important;
-padding:13px 12px 8px!important;box-sizing:border-box!important;
-background:radial-gradient(ellipse 80% 140% at 48% 100%,#43206988,transparent 82%),#0c081a!important;
-}
-body[data-frame-universe="shadow"] .frame-trending{margin-top:0!important;padding-top:0!important}
-body[data-frame-universe="shadow"] .frame-trending-heading{margin-top:0!important}
 body[data-frame-universe="shadow"] .frame-trending-stage{
-height:320px!important;min-height:320px!important;max-height:320px!important;overflow:hidden!important;
+  position:relative!important;height:325px!important;min-height:325px!important;
+  max-height:325px!important;overflow:hidden!important;
+  border-radius:16px!important;border:2px solid #b77aff!important;
+  background:#0e091b!important;
 }
 body[data-frame-universe="shadow"] .frame-trending-body{
-position:relative!important;display:flex!important;flex-direction:column!important;
-height:100%!important;box-sizing:border-box!important;padding:18px!important;
+  height:100%!important;width:100%!important;box-sizing:border-box!important;
+  display:flex!important;flex-direction:column!important;
+  padding:18px!important;justify-content:flex-end!important;
+  background:linear-gradient(0deg,#0c0818 0%,#0c0818e8 38%,#0c081855 83%,transparent)!important;
 }
 body[data-frame-universe="shadow"] .frame-trending-body h3{
-font-size:clamp(20px,5.2vw,27px)!important;line-height:1.13!important;
-max-width:74%!important;display:-webkit-box!important;-webkit-box-orient:vertical!important;-webkit-line-clamp:4!important;
-line-clamp:4!important;overflow:hidden!important;margin-bottom:6px!important;
+  font-family:Arial,sans-serif!important;font-size:clamp(21px,5.7vw,30px)!important;
+  line-height:1.11!important;max-width:74%!important;
+  display:-webkit-box!important;-webkit-box-orient:vertical!important;
+  -webkit-line-clamp:4!important;line-clamp:4!important;overflow:hidden!important;
+  margin:8px 0 8px!important;
 }
 body[data-frame-universe="shadow"] .frame-trending-body>button{
-margin-top:auto!important;flex-shrink:0!important;min-height:44px!important;padding:10px 12px!important;
+  margin-top:auto!important;min-height:46px!important;padding:9px!important;flex-shrink:0!important;
 }
 body[data-frame-universe="shadow"] .frame-trending-poster{
-position:absolute!important;width:29%!important;height:36%!important;top:10px!important;right:12px!important;
-object-fit:cover!important;
+  position:absolute!important;top:13px!important;right:13px!important;
+  width:30%!important;height:36%!important;object-fit:cover!important;border-radius:12px!important;
 }
-body[data-frame-universe="shadow"] .frame-trending-controls{margin:9px 0 4px!important}
-body[data-frame-universe="shadow"] .frame-trending-shelf{margin-top:8px!important;padding-bottom:13px!important}
-body[data-frame-universe="shadow"] .frame-trending-mini{min-width:140px!important;width:140px!important}
+body[data-frame-universe="shadow"] .frame-trending-controls{margin:10px 0 7px!important}
+body[data-frame-universe="shadow"] .frame-trending-shelf{
+  margin:8px 0 0!important;padding:0 0 8px!important;
+  overflow-x:auto!important;overscroll-behavior-inline:contain!important;
+  scroll-snap-type:x proximity!important;touch-action:pan-x pan-y!important;
+}
+body[data-frame-universe="shadow"] .frame-trending-mini{
+  min-width:142px!important;width:142px!important;scroll-snap-align:start!important;
+  background:#0f0a1fe6!important;
+}
+body[data-frame-universe="shadow"] #frame-home{
+  padding-top:0!important;margin-top:0!important;
+}
+body[data-frame-universe="shadow"] .frame-realm-title{
+  position:relative!important;display:flex!important;
+  min-height:142px!important;height:142px!important;box-sizing:border-box!important;
+  margin:12px 0 14px!important;padding:23px 6px 20px!important;
+  justify-content:center!important;gap:8px!important;
+  border-top:1px solid #9c55dd55!important;border-bottom:1px solid #9c55dd55!important;
+  background:
+    linear-gradient(180deg,#10091c7a 0%,#210b3a44 42%,#16092166 100%),
+    url("./frame-approved-scene.webp") center bottom / cover no-repeat!important;
+  box-shadow:inset 0 0 35px #4f198e55,0 8px 24px #0005!important;
+  overflow:hidden!important;
+}
+body[data-frame-universe="shadow"] .frame-realm-title::before,
+body[data-frame-universe="shadow"] .frame-realm-title::after{display:none!important}
+body[data-frame-universe="shadow"] .frame-realm-title span{
+  color:#ebcaff!important;text-shadow:0 0 12px #a95df3!important;
+  font-size:10px!important;letter-spacing:2px!important;
+}
+body[data-frame-universe="shadow"] .frame-realm-title strong{
+  font-family:Georgia,serif!important;font-size:clamp(52px,10vw,85px)!important;
+  line-height:1!important;letter-spacing:.16em!important;font-style:italic!important;
+  color:#e8ccff!important;text-shadow:0 0 15px #a865ff,0 0 30px #8e44d2!important;
+}
+body[data-frame-universe="shadow"] .frame-realm-title small{display:none!important}
 body[data-frame-universe="shadow"] #frame-companion.frame-belu-docked{
-position:absolute!important;top:64px!important;right:14px!important;bottom:auto!important;left:auto!important;
-width:42px!important;height:42px!important;z-index:70!important;
+  position:absolute!important;top:73px!important;right:12px!important;bottom:auto!important;left:auto!important;
+  width:43px!important;height:43px!important;z-index:70!important;
 }
 body[data-frame-universe="shadow"] #frame-companion.frame-belu-docked #frame-companion-toggle{
-width:38px!important;height:39px!important;transform:none!important;animation:none!important;
+  width:40px!important;height:42px!important;transform:none!important;animation:none!important;
 }
-body[data-frame-universe="shadow"] #frame-companion.frame-belu-docked #frame-companion-panel{
-position:fixed!important;right:12px!important;top:116px!important;bottom:auto!important;left:auto!important;
-max-height:65vh!important;max-width:min(330px,calc(100vw - 24px))!important;overflow-y:auto!important;
+body[data-frame-universe="shadow"] #frame-companion-panel{
+  position:fixed!important;top:126px!important;right:12px!important;
+  left:auto!important;bottom:auto!important;max-height:65vh!important;
+  max-width:min(330px,calc(100vw - 24px))!important;overflow:auto!important;
 }
-body[data-frame-universe="shadow"] .frame-trending{padding-bottom:90px!important}
-body[data-frame-universe="shadow"] .bottom{z-index:200!important}
+body[data-frame-universe="shadow"] #frame-roaming-minions,
+body[data-frame-universe="shadow"] #frame-shadow-actors,
+body[data-frame-universe="shadow"] #frame-shadow-foreground .shadow-guard{display:none!important}
+body[data-frame-universe="shadow"] nav.bottom{z-index:200!important}
 @media(max-width:700px){
-body[data-frame-universe="shadow"] .app>header.top{height:106px!important;min-height:106px!important;max-height:106px!important}
-body[data-frame-universe="shadow"] .frame-trending-heading h2{font-size:clamp(28px,7vw,36px)!important}
-body[data-frame-universe="shadow"] .frame-trending-stage{height:320px!important;min-height:320px!important;max-height:320px!important}
-body[data-frame-universe="shadow"] .frame-trending-body h3{font-size:clamp(20px,5.6vw,26px)!important}
+  body[data-frame-universe="shadow"] .app>header.top{
+    height:175px!important;padding:14px 12px 15px!important;
+    background-position:center center!important;background-size:cover!important;
+  }
+  body[data-frame-universe="shadow"] .frame-trending-heading{margin-top:-53px!important}
+  body[data-frame-universe="shadow"] .frame-trending-heading h2{font-size:clamp(28px,7.7vw,38px)!important}
+  body[data-frame-universe="shadow"] .frame-trending-stage{height:320px!important;min-height:320px!important;max-height:320px!important}
+  body[data-frame-universe="shadow"] .frame-trending-body h3{font-size:clamp(20px,5.8vw,26px)!important}
+  body[data-frame-universe="shadow"] .frame-realm-title{height:135px!important;min-height:135px!important}
+  body[data-frame-universe="shadow"] .frame-realm-title strong{font-size:53px!important}
+}
+@media(prefers-reduced-motion:reduce){
+  body[data-frame-universe="shadow"] .frame-trending-background{animation:none!important}
 }
