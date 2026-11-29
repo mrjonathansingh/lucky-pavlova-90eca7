@@ -457,6 +457,7 @@ const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const bar=document.createElement('div');bar.className='frame-curation-bar';bar.setAttribute('aria-label','My list quick filters');
 bar.innerHTML='<button type="button" class="active" data-curation="all">All titles</button><button type="button" data-curation="favorites">★ Favorites</button><button type="button" data-curation="next">↗ Watch next</button><button type="button" data-curation="rated">✦ Rated</button><small id="frame-curation-count"></small>';
 saved.before(bar);
+const noMatches=document.createElement('p');noMatches.className='frame96-filter-empty';noMatches.hidden=true;noMatches.textContent='No anime match this quick filter. Try All titles to see your collection.';saved.after(noMatches);
 let filter='all',pending=false;
 const base=x=>String(x||'').replace(/\s*[:\-–]?\s*(?:season|series|part)\s*\d+.*$/i,'').replace(/\s+(?:II|III|IV|V|VI)$/i,'').replace(/\s*\(\d{4}\)\s*$/,'').trim().toLowerCase();
 function decorate(){
@@ -469,9 +470,10 @@ for(const card of saved.querySelectorAll('.series-card[data-group]')){
 const items=groups.get(card.dataset.group)||[];
 const primary=items[0];if(!primary)continue;
 const flags=items.map(a=>meta[String(a.id)]||{});
-const favorite=flags.some(m=>m.favorite===true),next=flags.some(m=>m.priority==='Watch next'),rated=flags.some(m=>Number(m.rating)>0);
+const validRating=value=>{const n=Number(value);return Number.isFinite(n)&&n>=1&&n<=10?n:0};
+const favorite=flags.some(m=>m.favorite===true),next=flags.some(m=>m.priority==='Watch next'),rated=flags.some(m=>validRating(m.rating)>0);
 const priority=flags.find(m=>m.priority==='Watch next'||m.priority==='High')?.priority;
-const rating=flags.map(m=>Number(m.rating)||0).filter(Boolean);
+const rating=flags.map(m=>validRating(m.rating)).filter(Boolean);
 const visible=filter==='all'||(filter==='favorites'&&favorite)||(filter==='next'&&next)||(filter==='rated'&&rated);
 card.hidden=!visible;if(visible)shown++;
 const cover=card.querySelector('.cover');
@@ -483,6 +485,17 @@ let badges=card.querySelector('.frame-curation-badges');
 if(!badges){badges=document.createElement('div');badges.className='frame-curation-badges';card.querySelector('.series-count')?.after(badges)}
 if(badges){const html=(favorite?'<span class="frame-curation-badge favorite">★ Favorite</span>':'')+(priority?'<span class="frame-curation-badge">'+esc(priority)+'</span>':'')+(rating?'<span class="frame-curation-badge">✦ '+Math.max(...rating)+'/10</span>':'');if(badges.innerHTML!==html)badges.innerHTML=html;}
 }
+for(const header of saved.querySelectorAll('.frame96-group-heading')){
+let visible=0,node=header.nextElementSibling;
+while(node&&!node.classList.contains('frame96-group-heading')){
+  if(node.matches('.series-card')&&!node.hidden)visible++;
+  node=node.nextElementSibling;
+}
+header.hidden=visible===0;
+const count=header.querySelector('.frame96-group-count');
+if(count)count.textContent=visible+' anime';
+}
+noMatches.hidden=shown!==0||!saved.querySelector('.series-card');
 const count=document.getElementById('frame-curation-count');if(count)count.textContent=shown+' shown';
 }
 function schedule(){if(pending)return;pending=true;setTimeout(decorate,45)}
