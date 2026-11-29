@@ -1026,3 +1026,45 @@ body[data-frame-universe="shadow"] #frame-universe-open{box-shadow:0 0 18px #8e5
 body[data-frame-universe="leaf"] #frame-companion-toggle{filter:hue-rotate(115deg)}
 body[data-frame-universe="voyage"] #frame-companion-toggle{filter:hue-rotate(185deg)}
 @media(max-width:700px){body[data-frame-universe="shadow"] #frame-world-backdrop{background-position:55% top!important;background-size:auto 100%!important}body[data-frame-universe="shadow"] .frame-trending-stage,body[data-frame-universe="shadow"] .frame-home-tile{backdrop-filter:blur(6px)!important;-webkit-backdrop-filter:blur(6px)!important}}
+
+/* FRAME 78 — Shadow Monarch: visual rebuild, illustrated realm across the interface */
+#frame-shadow-foreground{display:none;position:fixed;inset:0;z-index:1;pointer-events:none;overflow:hidden;contain:paint}
+body[data-frame-universe="shadow"] #frame-shadow-foreground{display:block}
+body[data-frame-universe="shadow"] #frame-world-backdrop{background:linear-gradient(180deg,#09071622 0%,#09071655 50%,#090716cc 100%),url("./shadow-realm.svg") center top / cover no-repeat!important;filter:saturate(1.5) contrast(1.12)}
+body[data-frame-universe="shadow"] .app{z-index:2;position:relative}
+body[data-frame-universe="shadow"] .frame-trending{z-index:2!important}
+body[data-frame-universe="shadow"] .top{background:#110c2280!important;border-bottom:1px solid #a768fa66!important;padding-bottom:18px!important}
+body[data-frame-universe="shadow"] .top .logo{font-family:Georgia,serif!important;font-weight:900!important;text-shadow:0 0 22px #ae69ff88}
+body[data-frame-universe="shadow"] .top .logo::before{content:"♛";font-family:serif;color:#d3a7ff;font-size:28px;margin-right:7px;text-shadow:0 0 16px #a95dff}
+body[data-frame-universe="shadow"] #frame-universe-open{background:#1b1033db!important;border:1px solid #9b6ad7!important;box-shadow:0 0 22px #9049e344!important}
+.frame-realm-title{display:none}
+body[data-frame-universe="shadow"] .frame-realm-title{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:7px;padding:33px 12px 30px;margin:6px 0 22px;min-height:145px;position:relative;background:radial-gradient(ellipse 65% 85% at center,#572d9755,transparent 85%);border-bottom:1px solid #8d4ed555}
+.frame-realm-title span{font-size:10px;letter-spacing:3px;color:#dfc0ff;font-weight:800;text-shadow:0 0 10px #a46aff}
+.frame-realm-title strong{font-family:Georgia,serif;font-size:clamp(52px,11vw,96px);line-height:1;letter-spacing:.12em;color:#f7e8ff;text-shadow:0 0 18px #b06aff,0 0 48px #9b4ff4}
+.frame-realm-title small{letter-spacing:4px;color:#b99cdb;font-size:9px;font-weight:800}
+body[data-frame-universe="shadow"] .frame-feature,body[data-frame-universe="shadow"] #frame-home .frame-feature{border:2px solid #8c54cd!important;border-radius:10px!important;box-shadow:0 0 0 3px #0c0717,0 0 0 4px #8152bd77,0 0 30px #9c5cf44a,0 22px 55px #000a!important;overflow:hidden}
+body[data-frame-universe="shadow"] .frame-feature::before{content:"✦";position:absolute;z-index:4;left:50%;top:-13px;transform:translateX(-50%);color:#e7c5ff;font-size:28px;text-shadow:0 0 14px #ac64ff;pointer-events:none}
+body[data-frame-universe="shadow"] .frame-feature-button,body[data-frame-universe="shadow"] .frame-trending-body button{border:1px solid #d8b3ff!important;border-radius:999px!important;background:linear-gradient(100deg,#4e248e,#a15fff 50%,#4a228a)!important;color:#fff!important;box-shadow:0 0 15px #a563f899,inset 0 0 13px #d1a4ff44!important;font-family:Georgia,serif!important;font-weight:800!important}
+body[data-frame-universe="shadow"] .frame-home-metrics{border-radius:5px!important;border-top:2px solid #9e5cdb!important;border-bottom:2px solid #9e5cdb!important;box-shadow:0 0 30px #8c44da44!important}
+body[data-frame-universe="shadow"] .frame-home-metrics strong{font-family:Georgia,serif!important;text-shadow:0 0 12px #9c68ff77}
+body[data-frame-universe="shadow"] .frame-section-head h2,body[data-frame-universe="shadow"] .frame-trending-heading h2,body[data-frame-universe="shadow"] .heading h2{font-family:Georgia,serif!important;letter-spacing:-.025em!important;text-shadow:0 0 16px #a36ff955}
+body[data-frame-universe="shadow"] .frame-trending-stage{border:2px solid #9862dc!important;border-radius:9px!important;box-shadow:0 0 0 3px #0c0717,0 0 0 4px #8152bd66,0 0 30px #9c5cf444!important}
+body[data-frame-universe="shadow"] .frame-trending-mini{border:1px solid #9c66d066!important;background:#110d20d9!important}
+body[data-frame-universe="shadow"] .frame-home-tile,body[data-frame-universe="shadow"] #saved .series-card{border:1px solid #8651c077!important;border-radius:9px!important;background:#100b20e8!important;box-shadow:inset 0 0 18px #5b319822,0 0 16px #8d4ae526!important}
+body[data-frame-universe="shadow"] .bottom{background:linear-gradient(180deg,#1a102de8,#0b0816f7)!important;border-top:2px solid #ad6bf6!important;box-shadow:0 -8px 30px #8548d966!important}
+body[data-frame-universe="shadow"] .bottom button.on{background:linear-gradient(180deg,#63319b77,#27143b99)!important;color:#e8c9ff!important;text-shadow:0 0 12px #b575ff}
+body[data-frame-universe="shadow"] .bottom button span{color:#c89aff!important;text-shadow:0 0 10px #a66aff}
+body[data-frame-universe="shadow"] #frame-companion-toggle{background:linear-gradient(140deg,#2a164b,#080612)!important;box-shadow:0 0 0 2px #9c65df,0 0 30px #a25bf9aa!important}
+.shadow-rift{position:absolute;width:210px;height:85vh;top:5vh;opacity:.55;filter:blur(8px);background:radial-gradient(ellipse at center,#aa66ff66,transparent 64%);animation:shadowPulse 8s ease-in-out infinite}
+.shadow-rift-left{left:-165px}.shadow-rift-right{right:-165px;animation-delay:-4s}
+.shadow-guard{position:absolute;bottom:14%;width:145px;height:280px;opacity:.65;filter:drop-shadow(0 0 14px #8c4af5);animation:shadowFloat 6s ease-in-out infinite}
+.shadow-guard-left{left:-54px}.shadow-guard-right{right:-54px;transform:scaleX(-1);animation-delay:-3s}
+.shadow-guard-helm{position:absolute;left:45px;top:20px;width:60px;height:85px;background:#070612;border:2px solid #7547b2;clip-path:polygon(0 28%,16% 20%,0 0,40% 15%,50% 0,60% 15%,100% 0,84% 20%,100% 28%,82% 88%,50% 100%,18% 88%)}
+.shadow-guard-eyes{position:absolute;left:60px;top:64px;width:12px;height:6px;background:#e2b9ff;box-shadow:0 0 10px #b169ff,0 0 18px #b169ff;transform:skewY(15deg)}
+.shadow-guard-eyes::after{content:"";position:absolute;left:24px;top:-6px;width:12px;height:6px;background:#e2b9ff;box-shadow:0 0 10px #b169ff,0 0 18px #b169ff;transform:skewY(-30deg)}
+.shadow-guard-armor{position:absolute;left:9px;top:96px;width:125px;height:170px;background:linear-gradient(140deg,#171027,#060610 70%);border:2px solid #59338a;clip-path:polygon(50% 0,68% 8%,95% 20%,100% 40%,80% 55%,70% 100%,30% 100%,20% 55%,0 40%,5% 20%,32% 8%)}
+.shadow-guard-blade{position:absolute;left:126px;top:90px;width:7px;height:215px;background:linear-gradient(90deg,#8b4ad0,#e2baff,#593098);box-shadow:0 0 15px #a968ff;transform:rotate(-23deg);clip-path:polygon(50% 0,100% 15%,100% 90%,50% 100%,0 90%,0 15%)}
+.shadow-sparks{position:absolute;inset:0;background-image:radial-gradient(circle,#c08bff 1px,transparent 2px),radial-gradient(circle,#a76dff 1px,transparent 2px);background-size:113px 171px,191px 227px;background-position:13px 27px,91px 66px;opacity:.35;animation:shadowSparks 25s linear infinite}
+@keyframes shadowPulse{50%{opacity:.85;filter:blur(16px)}}@keyframes shadowFloat{50%{translate:0 -12px}}@keyframes shadowSparks{to{background-position:13px -313px,91px -388px}}
+@media(max-width:700px){body[data-frame-universe="shadow"] .frame-realm-title{min-height:115px;padding:22px 8px 18px;margin:0 0 15px}.frame-realm-title strong{font-size:54px}.shadow-guard{opacity:.35;bottom:17%;scale:.65}.shadow-guard-left{left:-74px}.shadow-guard-right{right:-74px}body[data-frame-universe="shadow"] .frame-feature{backdrop-filter:none!important}body[data-frame-universe="shadow"] .frame-trending-stage{backdrop-filter:none!important}}
+@media(prefers-reduced-motion:reduce){.shadow-rift,.shadow-guard,.shadow-sparks{animation:none!important}}
