@@ -467,7 +467,7 @@ if(!Array.isArray(list))return;
 for(const a of list){const key=a.seriesKey||base(a.title)||String(a.id);if(!groups.has(key))groups.set(key,[]);groups.get(key).push(a)}
 let shown=0;
 for(const card of saved.querySelectorAll('.series-card[data-group]')){
-const items=groups.get(card.dataset.group)||[];
+const items=(groups.get(card.dataset.group)||[]).filter(x=>!card.dataset.frameSeason||String(x.id)===card.dataset.frameSeason);
 const primary=items[0];if(!primary)continue;
 const flags=items.map(a=>meta[String(a.id)]||{});
 const validRating=value=>{const n=Number(value);return Number.isFinite(n)&&n>=1&&n<=10?n:0};
@@ -493,7 +493,7 @@ while(node&&!node.classList.contains('frame96-group-heading')){
 }
 header.hidden=visible===0;
 const count=header.querySelector('.frame96-group-count');
-if(count)count.textContent=visible+' anime';
+if(count)count.textContent=visible+(document.querySelector('.frame97-view-chooser [data-frame97-view="seasons"].active')?' seasons':' anime');
 }
 noMatches.hidden=shown!==0||!saved.querySelector('.series-card');
 const count=document.getElementById('frame-curation-count');if(count)count.textContent=shown+' shown';
