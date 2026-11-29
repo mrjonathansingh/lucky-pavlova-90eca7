@@ -1170,3 +1170,26 @@ body[data-frame-universe="shadow"] #frame-world-backdrop::after{background:radia
 #frame-shadow-foreground .shadow-guard,
 .frame-actor,
 .frame-roamer{display:none!important;visibility:hidden!important;pointer-events:none!important}
+
+/* FRAME 86 — cinematic Solo Leveling-inspired composition based on approved preview */
+body[data-frame-universe="shadow"]{background:#080610!important;color:#f8f1ff}
+body[data-frame-universe="shadow"] #frame-world-backdrop{background:radial-gradient(ellipse 90% 48% at 50% 20%,#55218a4d,transparent 75%),linear-gradient(#100b20,#070610)!important}
+body[data-frame-universe="shadow"] .top{position:relative!important;isolation:isolate;min-height:270px!important;display:flex!important;align-items:flex-start!important;padding:20px 15px 110px!important;margin:0!important;background:linear-gradient(180deg,#0a0717 0%,#09061344 24%,#10081b11 68%,#0c081c 100%),url("./frame-shadow-hero.svg") center 32%/cover no-repeat!important;border:0!important;overflow:visible}
+body[data-frame-universe="shadow"] .top:after{content:"";position:absolute;inset:auto 0 -2px;height:65px;background:linear-gradient(transparent,#10081a);pointer-events:none}
+body[data-frame-universe="shadow"] .top .logo{position:relative;z-index:2;text-shadow:0 2px 12px #000,0 0 18px #a164ff!important}
+body[data-frame-universe="shadow"] .top .logo::before{color:#c69dff!important}
+body[data-frame-universe="shadow"] .top small{display:none!important}
+body[data-frame-universe="shadow"] #frame-universe-open{position:relative;z-index:3}
+body[data-frame-universe="shadow"] .frame-trending-heading{margin-top:-18px!important;position:relative;z-index:4}
+body[data-frame-universe="shadow"] .frame-trending-heading h2{font-family:Georgia,serif!important;font-size:clamp(30px,6.4vw,48px)!important;line-height:1.06!important;color:#fff!important;text-shadow:0 2px 12px #000}
+body[data-frame-universe="shadow"] .frame-trending-stage{background:#100b1c!important;border:2px solid #b67aff!important;border-radius:17px!important;box-shadow:0 0 0 4px #6c309433,0 0 27px #b36fff55,0 20px 50px #000a!important;overflow:hidden!important}
+body[data-frame-universe="shadow"] .frame-trending-background{opacity:.78!important;filter:saturate(1.12)!important}
+body[data-frame-universe="shadow"] .frame-trending-body{background:linear-gradient(0deg,#0b0818 0%,#0b0818e8 38%,#0b081866 80%,transparent)!important}
+body[data-frame-universe="shadow"] .frame-trending-body h3{color:#fff!important;text-shadow:0 2px 10px #000;font-family:Arial,sans-serif!important;font-weight:850!important;letter-spacing:-.045em!important;line-height:1.1!important}
+body[data-frame-universe="shadow"] .frame-trending-body>button{border:1px solid #d4a6ff!important;background:linear-gradient(100deg,#47216d,#7836bd,#52207e)!important;box-shadow:0 0 19px #a25dff99,inset 0 1px 12px #c58eff66!important}
+body[data-frame-universe="shadow"] .frame-trending-mini{border-radius:15px!important;background:#110c20ec!important;border:1px solid #7d4ba477!important}
+body[data-frame-universe="shadow"] .frame-realm-title{display:flex!important;min-height:170px!important;margin:23px 0 15px!important;padding:28px 8px 25px!important;background:radial-gradient(ellipse at 50% 85%,#7939ba70,transparent 67%),linear-gradient(180deg,transparent,#11082080)!important;border:0!important;position:relative;overflow:hidden}
+body[data-frame-universe="shadow"] .frame-realm-title:before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 40% 55% at 50% 90%,#b76cff66,transparent),linear-gradient(135deg,transparent 30%,#6e3ba32a 55%,transparent 75%);pointer-events:none}
+body[data-frame-universe="shadow"] .frame-realm-title strong{font-size:clamp(48px,11vw,94px)!important;font-family:Georgia,serif!important;font-style:italic!important;letter-spacing:.2em!important;color:#d9b6ff!important;text-shadow:0 0 15px #b46bff,0 0 44px #9743ee!important}
+body[data-frame-universe="shadow"] .bottom{border:2px solid #a764ec!important;border-radius:24px 24px 0 0!important;background:linear-gradient(180deg,#160d2cf5,#090613fa)!important;box-shadow:0 0 24px #9e50ea77!important}
+@media(max-width:700px){body[data-frame-universe="shadow"] .top{min-height:225px!important;padding:16px 13px 100px!important;background-position:center top!important;background-size:auto 270px!important}body[data-frame-universe="shadow"] .frame-trending-heading{margin-top:-12px!important}body[data-frame-universe="shadow"] .frame-trending-stage{min-height:365px!important}body[data-frame-universe="shadow"] .frame-trending-body{padding:23px!important}body[data-frame-universe="shadow"] .frame-trending-body h3{font-size:clamp(25px,7vw,36px)!important}body[data-frame-universe="shadow"] .frame-realm-title{min-height:125px!important}}
