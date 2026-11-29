@@ -1068,3 +1068,30 @@ body[data-frame-universe="shadow"] #frame-companion-toggle{background:linear-gra
 @keyframes shadowPulse{50%{opacity:.85;filter:blur(16px)}}@keyframes shadowFloat{50%{translate:0 -12px}}@keyframes shadowSparks{to{background-position:13px -313px,91px -388px}}
 @media(max-width:700px){body[data-frame-universe="shadow"] .frame-realm-title{min-height:115px;padding:22px 8px 18px;margin:0 0 15px}.frame-realm-title strong{font-size:54px}.shadow-guard{opacity:.35;bottom:17%;scale:.65}.shadow-guard-left{left:-74px}.shadow-guard-right{right:-74px}body[data-frame-universe="shadow"] .frame-feature{backdrop-filter:none!important}body[data-frame-universe="shadow"] .frame-trending-stage{backdrop-filter:none!important}}
 @media(prefers-reduced-motion:reduce){.shadow-rift,.shadow-guard,.shadow-sparks{animation:none!important}}
+
+/* FRAME 79 — visible, walking minions over the app (never intercept interaction) */
+#frame-roaming-minions{display:none;position:fixed;inset:0;z-index:90;pointer-events:none;overflow:hidden;contain:paint}
+body[data-frame-universe="shadow"] #frame-roaming-minions{display:block}
+.frame-roamer{position:absolute;width:64px;height:96px;bottom:92px;left:0;pointer-events:none;will-change:transform;animation:framePatrol 24s linear infinite}
+.frame-roamer-0{--soldier-scale:1;animation-duration:23s;animation-delay:-3s}
+.frame-roamer-1{--soldier-scale:.73;bottom:27%;animation-duration:32s;animation-delay:-18s;opacity:.82}
+.frame-roamer-2{--soldier-scale:.55;bottom:45%;animation-duration:40s;animation-delay:-28s;opacity:.72}
+.frame-roamer-body{position:absolute;inset:0;transform:scale(var(--soldier-scale));transform-origin:bottom center;filter:drop-shadow(0 0 8px #b678ff);animation:frameRoamerBounce .48s ease-in-out infinite alternate}
+.frame-roamer-head{position:absolute;z-index:4;left:15px;top:9px;width:35px;height:35px;border:2px solid #a66df0;border-radius:40% 40% 46% 46%;background:linear-gradient(150deg,#211136,#070710);box-shadow:0 0 11px #9a59f0}
+.frame-roamer-head i,.frame-roamer-head b{position:absolute;top:15px;width:10px;height:5px;background:#e7c6ff;box-shadow:0 0 9px #bd7aff;clip-path:polygon(0 0,100% 25%,75% 100%,0 60%)}
+.frame-roamer-head i{left:4px}.frame-roamer-head b{right:4px;transform:scaleX(-1)}
+.frame-roamer-horn{position:absolute;z-index:5;top:0;width:13px;height:21px;background:#12091f;border:1px solid #9862dd;clip-path:polygon(0 100%,40% 0,100% 100%)}
+.frame-roamer-horn.left{left:12px;transform:rotate(-20deg)}.frame-roamer-horn.right{right:12px;transform:scaleX(-1) rotate(-20deg)}
+.frame-roamer-cape{position:absolute;z-index:2;left:7px;top:39px;width:50px;height:46px;background:linear-gradient(160deg,#47216b,#0b0819);border:1px solid #8953cb;clip-path:polygon(23% 0,77% 0,100% 100%,50% 83%,0 100%);animation:frameCape .7s ease-in-out infinite alternate}
+.frame-roamer-arm{position:absolute;z-index:3;top:42px;width:11px;height:32px;background:#1b0d2d;border:1px solid #8b5aca;border-radius:8px;transform-origin:top center;animation:frameArm .48s ease-in-out infinite alternate}
+.frame-roamer-arm.left{left:5px}.frame-roamer-arm.right{right:5px;animation-direction:alternate-reverse}
+.frame-roamer-leg{position:absolute;z-index:1;top:72px;width:12px;height:23px;background:#100b20;border:1px solid #8c59c9;border-radius:4px;transform-origin:top center;animation:frameLeg .48s ease-in-out infinite alternate}
+.frame-roamer-leg.left{left:18px}.frame-roamer-leg.right{right:18px;animation-direction:alternate-reverse}
+.frame-roamer-shadow{position:absolute;bottom:0;left:12px;width:42px;height:7px;border-radius:50%;background:#ab64f6;opacity:.4;filter:blur(6px)}
+@keyframes framePatrol{0%{transform:translate3d(-85px,0,0) scaleX(1)}48%{transform:translate3d(calc(100vw + 25px),0,0) scaleX(1)}50%{transform:translate3d(calc(100vw + 25px),0,0) scaleX(-1)}98%{transform:translate3d(-85px,0,0) scaleX(-1)}100%{transform:translate3d(-85px,0,0) scaleX(1)}}
+@keyframes frameRoamerBounce{to{translate:0 -5px}}
+@keyframes frameArm{to{transform:rotate(23deg)}}
+@keyframes frameLeg{to{transform:rotate(26deg)}}
+@keyframes frameCape{to{transform:skewX(8deg)}}
+@media(max-width:700px){.frame-roamer-1{bottom:33%}.frame-roamer-2{bottom:56%}.frame-roamer{opacity:.85}}
+@media(prefers-reduced-motion:reduce){.frame-roamer,.frame-roamer-body,.frame-roamer-arm,.frame-roamer-leg,.frame-roamer-cape{animation:none!important}.frame-roamer-0{left:6%;bottom:90px}.frame-roamer-1{left:76%;bottom:33%}.frame-roamer-2{left:10%;bottom:60%}}
