@@ -594,3 +594,43 @@ const field=document.createElement('div');field.id='frame-roaming-minions';field
 field.innerHTML=[0,1,2].map((i)=>'<div class="frame-roamer frame-roamer-'+i+'"><div class="frame-roamer-body"><span class="frame-roamer-horn left"></span><span class="frame-roamer-horn right"></span><span class="frame-roamer-head"><i></i><b></b></span><span class="frame-roamer-cape"></span><span class="frame-roamer-arm left"></span><span class="frame-roamer-arm right"></span><span class="frame-roamer-leg left"></span><span class="frame-roamer-leg right"></span></div><span class="frame-roamer-shadow"></span></div>').join('');
 document.body.append(field);
 })();
+
+/* FRAME 81 — shadow companions respond to real interface activity */
+(()=>{
+'use strict';
+const field=document.getElementById('frame-roaming-minions');if(!field)return;
+const knights=[...field.querySelectorAll('.frame-roamer')];
+field.classList.add('frame-reactive-army');
+knights.forEach((el,i)=>{el.classList.add('frame-soldier-'+(i===1?'scout':'guard'));el.dataset.action='idle';});
+const targets=['#frame-home','.frame-trending-stage','#saved','#results','.bottom','#frame-companion-toggle'];
+let last=0,active='home',dismissed=false;
+const findTarget=()=>{for(const sel of targets){const el=document.querySelector(sel);if(el&&el.getClientRects().length){const r=el.getBoundingClientRect();if(r.bottom>80&&r.top<innerHeight-90&&r.width>30)return r;}}return null;};
+function react(kind){
+if(dismissed||document.body.dataset.frameUniverse!=='shadow')return;
+const now=Date.now();if(kind==='scroll'&&now-last<700)return;last=now;
+const r=findTarget();const w=Math.max(320,innerWidth),h=Math.max(450,innerHeight);
+knights.forEach((el,i)=>{
+ const width=i===1?62:90;
+ const nearRight=i===1;
+ const x=r?Math.min(w-width-5,Math.max(4,nearRight?r.right-width*.7:r.left-width*.35)):nearRight?w-width-10:8;
+ const y=r?Math.min(h-145,Math.max(90,r.bottom-(i===1?30:10))):h-185;
+ el.style.setProperty('--soldier-x',Math.round(x)+'px');
+ el.style.setProperty('--soldier-y',Math.round(y)+'px');
+ el.dataset.action=kind;
+});
+}
+let scrollTimeout;
+addEventListener('scroll',()=>{react('scroll');clearTimeout(scrollTimeout);scrollTimeout=setTimeout(()=>react('guard'),600)},{passive:true});
+document.addEventListener('click',e=>{
+const t=e.target.closest('button,.frame-home-tile,.frame-trending-mini,.card,[data-nav]');if(!t)return;
+const rect=t.getBoundingClientRect();const el=knights[0];
+if(rect.width&&el){el.style.setProperty('--soldier-x',Math.round(Math.max(0,Math.min(innerWidth-95,rect.left-45)))+'px');el.style.setProperty('--soldier-y',Math.round(Math.max(90,Math.min(innerHeight-155,rect.bottom-5)))+'px');}
+react(t.matches('[data-nav]')?'salute':'inspect');
+},{passive:true});
+const details=document.getElementById('details');
+if(details){new MutationObserver(()=>{const open=!details.classList.contains('hidden');field.classList.toggle('frame-army-retreat',open);if(!open)react('guard')}).observe(details,{attributes:true,attributeFilter:['class']});}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)react('guard')});
+const observer=new MutationObserver(()=>{if(document.body.dataset.frameUniverse==='shadow')react('guard')});
+observer.observe(document.body,{attributes:true,attributeFilter:['data-frame-universe']});
+setTimeout(()=>react('guard'),300);
+})();
