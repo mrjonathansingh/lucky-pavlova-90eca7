@@ -544,3 +544,32 @@ window.addEventListener('storage',e=>{if(e.key===KEY)updateArtwork()});
 window.addEventListener('frame:library-updated',updateArtwork);
 window.frameCycleWorld();
 })();
+
+/* FRAME 75 — user-selected anime worlds and local companion */
+(()=>{
+'use strict';
+const KEY='frame_selected_universe_v1';
+const choices=[
+{id:'shadow',name:'Shadow Monarch',tag:'Solo Leveling inspired',message:'The shadows await your command.'},
+{id:'leaf',name:'Hidden Village',tag:'Naruto inspired',message:'Your next mission is ready.'},
+{id:'voyage',name:'Grand Voyage',tag:'One Piece inspired',message:'Set a course for your next anime.'},
+{id:'classic',name:'FRAME Original',tag:'Cinematic anime library',message:'Your anime world, your rules.'}
+];
+let chosen='shadow';try{chosen=localStorage.getItem(KEY)||'shadow'}catch{}
+if(!choices.some(x=>x.id===chosen))chosen='shadow';
+const panel=document.createElement('div');panel.id='frame-universe-picker';panel.hidden=true;panel.innerHTML='<div class="frame-universe-head"><strong>Choose your anime world</strong><button type="button" data-universe-close aria-label="Close worlds">×</button></div><p>Change your atmosphere anytime. Your saved anime stays exactly as it is.</p><div class="frame-universe-options">'+choices.map(x=>'<button type="button" data-universe="'+x.id+'"><strong>'+x.name+'</strong><small>'+x.tag+'</small></button>').join('')+'</div>';
+document.body.append(panel);
+const opener=document.createElement('button');opener.id='frame-universe-open';opener.type='button';opener.textContent='⚔ Worlds';opener.setAttribute('aria-label','Choose anime world');document.querySelector('.top')?.append(opener);
+const buddy=document.createElement('div');buddy.id='frame-companion';buddy.innerHTML='<button type="button" id="frame-companion-toggle" aria-expanded="false" aria-label="Open anime guide"><span class="frame-companion-face">♜</span><span class="frame-companion-glow"></span></button><section id="frame-companion-panel" hidden><div class="frame-companion-head"><strong>BELU <small>YOUR ANIME GUIDE</small></strong><button type="button" data-belu-close aria-label="Close guide">×</button></div><p id="frame-belu-response">The shadows await your command.</p><div class="frame-belu-actions"><button data-belu="watching">Continue watching</button><button data-belu="library">My anime</button><button data-belu="discover">Discover anime</button><button data-belu="worlds">Change world</button></div><form id="frame-belu-form"><input aria-label="Ask Belu" placeholder="Ask Belu to navigate…" maxlength="120"><button type="submit">Go</button></form><small class="frame-belu-disclaimer">Local navigation assistant · No cloud AI connected</small></section>';
+document.body.append(buddy);
+const response=buddy.querySelector('#frame-belu-response'),bubble=buddy.querySelector('#frame-companion-panel'),toggle=buddy.querySelector('#frame-companion-toggle');
+function choose(id){const w=choices.find(x=>x.id===id);if(!w)return;chosen=id;try{localStorage.setItem(KEY,id)}catch{}document.body.dataset.frameUniverse=id;document.querySelectorAll('[data-universe]').forEach(b=>b.classList.toggle('active',b.dataset.universe===id));response.textContent=w.message;panel.hidden=true;const label=document.getElementById('frame-world-label');if(label)label.textContent=w.name;}
+choose(chosen);
+opener.addEventListener('click',()=>{panel.hidden=!panel.hidden;bubble.hidden=true;toggle.setAttribute('aria-expanded','false')});
+panel.addEventListener('click',e=>{const b=e.target.closest('[data-universe]');if(b)choose(b.dataset.universe);if(e.target.closest('[data-universe-close]'))panel.hidden=true});
+toggle.addEventListener('click',()=>{bubble.hidden=!bubble.hidden;toggle.setAttribute('aria-expanded',String(!bubble.hidden));panel.hidden=true});
+function navigate(id){bubble.hidden=true;toggle.setAttribute('aria-expanded','false');document.querySelector('.bottom [data-nav="'+id+'"]')?.click()}
+function command(q){const t=String(q||'').toLowerCase();if(/world|theme|shadow|monarch|village|voyage/.test(t)){panel.hidden=false;bubble.hidden=true;return}if(/watch|continue|unfinished|progress/.test(t)){navigate('home');response.textContent='Your Continue Watching shelf is on Home.';return}if(/list|saved|library|my anime/.test(t)){navigate('library');response.textContent='Opening your saved anime.';return}if(/search|find|look up/.test(t)){navigate('search');response.textContent='Search is ready.';return}if(/discover|trending|recommend/.test(t)){navigate('discover');response.textContent='Explore the anime catalog.';return}response.textContent='I can open Home, My List, Search, Discover, or change your anime world. A full AI conversation mode is not connected yet.'}
+buddy.addEventListener('click',e=>{if(e.target.closest('[data-belu-close]')){bubble.hidden=true;toggle.setAttribute('aria-expanded','false')}const b=e.target.closest('[data-belu]');if(b)command(b.dataset.belu)});
+buddy.querySelector('#frame-belu-form').addEventListener('submit',e=>{e.preventDefault();const input=e.currentTarget.querySelector('input');command(input.value);input.value=''});
+})();
