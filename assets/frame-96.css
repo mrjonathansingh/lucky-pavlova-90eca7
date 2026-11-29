@@ -1,0 +1,282 @@
+/* FRAME 96 — My List organized by watching status, one anime per row.
+   Additive stylesheet; no collection data is deleted or migrated. */
+#library #saved.grid{
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr)!important;
+  max-width:900px;
+  gap:12px!important;
+  align-items:stretch!important;
+  margin-top:12px!important;
+}
+#library .frame96-group-heading{
+  grid-column:1/-1;
+  display:flex!important;
+  align-items:flex-end;
+  justify-content:space-between;
+  gap:12px;
+  min-width:0;
+  margin:24px 0 1px;
+  padding:0 2px 11px;
+  border-bottom:1px solid #8661a353;
+}
+#library .frame96-group-heading:first-child{
+  margin-top:5px;
+}
+#library .frame96-group-heading[hidden]{
+  display:none!important;
+}
+#library .frame96-group-heading small{
+  display:block;
+  color:#b48ad0;
+  font-size:10px;
+  font-weight:800;
+  letter-spacing:1.55px;
+  text-transform:uppercase;
+  margin-bottom:5px;
+}
+#library .frame96-group-heading strong{
+  display:block;
+  color:#f7f0ff;
+  font-size:23px;
+  letter-spacing:-.45px;
+  line-height:1.15;
+}
+#library .frame96-group-count{
+  flex:none;
+  color:#c6b3d8;
+  border:1px solid #81669e6e;
+  background:#27182f99;
+  padding:6px 10px;
+  border-radius:999px;
+  font-size:11px;
+  font-weight:750;
+}
+#library #saved .series-card.frame96-library-card{
+  display:grid!important;
+  grid-template-columns:clamp(102px,25vw,126px) minmax(0,1fr)!important;
+  align-items:start!important;
+  gap:13px!important;
+  min-width:0;
+  margin:0!important;
+  padding:12px!important;
+  border-radius:17px!important;
+  border:1px solid #64457b85!important;
+  background:linear-gradient(125deg,#21152ce8,#120e20f5 65%,#100b1cf5)!important;
+  box-shadow:0 8px 28px #0005!important;
+}
+#library #saved .series-card.frame96-library-card:hover{
+  transform:none!important;
+  border-color:#9f6ac88c!important;
+}
+#library #saved .series-card.frame96-library-card > .cover{
+  width:100%!important;
+  height:174px!important;
+  min-width:0;
+  min-height:0;
+  aspect-ratio:auto!important;
+  margin:0!important;
+  border-radius:11px!important;
+  overflow:hidden;
+  align-self:start;
+  box-shadow:0 7px 20px #0008!important;
+}
+#library #saved .series-card.frame96-library-card > .cover img{
+  width:100%!important;
+  height:100%!important;
+  display:block!important;
+  object-fit:cover!important;
+}
+#library #saved .frame96-card-info{
+  display:flex!important;
+  flex-direction:column;
+  align-items:flex-start;
+  width:100%;
+  min-width:0;
+  gap:0;
+}
+#library #saved .frame96-card-info h3{
+  width:100%;
+  margin:0 0 6px!important;
+  color:#f6f1ff!important;
+  font-size:16px!important;
+  font-weight:850!important;
+  line-height:1.27!important;
+  letter-spacing:-.25px!important;
+  display:-webkit-box!important;
+  -webkit-box-orient:vertical!important;
+  -webkit-line-clamp:3;
+  line-clamp:3;
+  overflow:hidden;
+}
+#library #saved .frame96-card-info .series-count{
+  margin:0 0 8px!important;
+  color:#ae9dbd!important;
+  font-size:11px!important;
+  font-weight:600!important;
+}
+#library #saved .frame96-status-chip{
+  display:inline-flex;
+  align-items:center;
+  width:max-content;
+  max-width:100%;
+  border-radius:7px;
+  padding:4px 8px;
+  background:#322046;
+  border:1px solid #8157a67d;
+  color:#cfa7ef;
+  font-size:10px;
+  line-height:1.2;
+  font-weight:800;
+}
+#library #saved .frame96-status-chip.completed{
+  color:#a8e5c7;
+  background:#13392e;
+  border-color:#347a618c;
+}
+#library #saved .frame96-status-chip.plan-to-watch{
+  color:#d0bdea;
+  background:#29203f;
+}
+#library #saved .frame96-status-chip.on-hold{
+  color:#f0d0a4;
+  background:#36251a;
+  border-color:#84644f;
+}
+#library #saved .frame96-status-chip.dropped{
+  color:#b5aaba;
+  background:#29252e;
+  border-color:#53465b;
+}
+#library #saved .frame96-card-info .frame-curation-badges{
+  display:flex;
+  gap:5px;
+  flex-wrap:wrap;
+  margin:6px 0 0!important;
+}
+#library #saved .frame-curation-badge{
+  font-size:9px;
+  padding:4px 6px;
+}
+#library #saved .frame96-card-info .frame-collection-meter{
+  width:100%;
+  height:5px!important;
+  margin:11px 0 7px!important;
+  background:#362943!important;
+}
+#library #saved .frame96-card-info .frame-collection-meter-label{
+  color:#b3a6c0!important;
+  font-size:11px!important;
+  min-height:0!important;
+  margin:0 0 11px!important;
+  line-height:1.45;
+}
+#library #saved .frame96-card-info .frame-collection-actions{
+  width:100%;
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr) auto!important;
+  align-items:center!important;
+  gap:8px!important;
+  margin:0!important;
+}
+#library #saved .frame96-card-info .frame-collection-actions button{
+  min-height:38px!important;
+  height:auto;
+  width:auto!important;
+  margin:0!important;
+  border-radius:10px!important;
+  padding:8px 11px!important;
+  font-size:11px!important;
+}
+#library #saved .frame96-card-info .frame-collection-actions .series-open{
+  background:#ba9be1!important;
+  color:#1a1025!important;
+  border:1px solid #ba9be1!important;
+  font-weight:850!important;
+}
+#library #saved .frame96-card-info .frame-collection-actions .frame-remove-collection{
+  background:#261923!important;
+  border:1px solid #5d4856!important;
+  color:#d2a5b8!important;
+  font-weight:750!important;
+}
+#library #saved .frame96-library-card .frame-curation-favorite{
+  width:33px!important;
+  height:33px!important;
+  top:6px!important;
+  right:6px!important;
+  border-radius:9px!important;
+  font-size:19px!important;
+}
+#library .frame96-filter-empty{
+  margin:15px 0;
+  padding:19px;
+  border:1px dashed #8560a28a;
+  background:#171020cc;
+  border-radius:13px;
+  color:#bfb1cc;
+  font-size:13px;
+  line-height:1.5;
+}
+#library .frame96-filter-empty[hidden]{display:none!important}
+#library .frame-curation-bar{
+  margin-bottom:5px;
+  gap:8px;
+}
+#library .frame-curation-bar button.active{
+  background:#bfa0e8!important;
+  border-color:#bfa0e8!important;
+  color:#20132b!important;
+}
+@media(max-width:550px){
+  #library #saved.grid{
+    gap:10px!important;
+  }
+  #library #saved .series-card.frame96-library-card{
+    grid-template-columns:96px minmax(0,1fr)!important;
+    gap:11px!important;
+    padding:11px!important;
+  }
+  #library #saved .series-card.frame96-library-card > .cover{
+    height:154px!important;
+  }
+  #library #saved .frame96-card-info h3{
+    font-size:15px!important;
+  }
+  #library #saved .frame96-card-info .frame-collection-actions{
+    grid-template-columns:minmax(0,1fr)!important;
+    gap:5px!important;
+  }
+  #library #saved .frame96-card-info .frame-collection-actions button{
+    width:100%!important;
+    min-height:36px!important;
+  }
+  #library #saved .frame96-card-info .frame-collection-actions .frame-remove-collection{
+    background:transparent!important;
+    border:0!important;
+    color:#a994aa!important;
+    min-height:28px!important;
+    padding:3px 7px!important;
+    text-decoration:underline;
+    text-decoration-color:#78617c66;
+    text-underline-offset:3px;
+  }
+  #library .frame96-group-heading strong{
+    font-size:21px;
+  }
+}
+@media(max-width:360px){
+  #library #saved .series-card.frame96-library-card{
+    grid-template-columns:87px minmax(0,1fr)!important;
+    gap:10px!important;
+    padding:10px!important;
+  }
+  #library #saved .series-card.frame96-library-card > .cover{
+    height:138px!important;
+  }
+  #library #saved .frame96-card-info h3{
+    font-size:14px!important;
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  #library #saved .series-card.frame96-library-card{transition:none!important}
+}
