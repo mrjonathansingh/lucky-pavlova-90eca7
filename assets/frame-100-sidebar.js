@@ -150,6 +150,9 @@
       extra.querySelectorAll('.frame100-extra-link').forEach(b=>{b.classList.remove('active');b.removeAttribute('aria-current')});
     }
   });
+  document.addEventListener('click',event=>{
+    if(event.target.closest('#saved [data-curation-favorite]'))setTimeout(refreshCounts,60);
+  },true);
   window.addEventListener('frame:library-updated',refreshCounts);
   window.addEventListener('storage',event=>{
     if(event.key===KEY||event.key===META)refreshCounts();
