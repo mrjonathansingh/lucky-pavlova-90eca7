@@ -164,7 +164,7 @@ const palette=document.createElement('div');palette.className='frame-theme-picke
 document.querySelector('.top')?.appendChild(palette);
 palette.addEventListener('click',e=>{const b=e.target.closest('[data-frame-theme]');if(b)applyTheme(b.dataset.frameTheme)});applyTheme(theme);
 const section=document.createElement('section');section.className='frame-trending';section.innerHTML='<div class="frame-trending-heading"><div><span class="frame-section-kicker">WHAT THE WORLD IS WATCHING</span><h2>Trending right now<span class="frame-trending-spark"> ✳</span></h2></div><span class="frame-trending-source">LIVE ANIME PICKS</span></div><div class="frame-trending-stage"><div class="frame-trending-placeholder">Finding the latest anime…</div></div><div class="frame-trending-controls"><div class="frame-trending-dots"></div><div class="frame-trending-arrows"><button data-trend-prev aria-label="Previous trending anime">←</button><button data-trend-next aria-label="Next trending anime">→</button></div></div>';
-home.after(section);
+home.before(section);
 let list=[],index=0,interval=null;
 function display(){
 if(!list.length)return;
