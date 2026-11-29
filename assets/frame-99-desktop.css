@@ -1,0 +1,701 @@
+/* FRAME 99 — desktop & laptop layout rescue
+   Keeps the phone design (<=700px) intact.
+   The older styles mixed a desktop sidebar, a left body inset, and a second app margin.
+   One inset only; a stable content rail; centered cards and accessible controls. */
+
+/* Tablet and small laptop: use the existing compact bottom navigation, not a half-sidebar. */
+@media (min-width:701px) and (max-width:1099px) {
+  html,body{min-width:0;overflow-x:clip}
+  body{padding-left:0!important}
+  body .app{
+    width:100%!important;
+    max-width:1080px!important;
+    margin:0 auto!important;
+    padding:0 clamp(22px,3.6vw,44px) 115px!important;
+  }
+  body[data-frame-universe] nav.bottom{
+    position:fixed!important;
+    inset:auto 0 0 0!important;
+    left:0!important;right:0!important;top:auto!important;
+    bottom:0!important;transform:none!important;
+    max-width:100vw!important;
+    z-index:80!important;
+  }
+  body.frame-home-mode .frame-trending{
+    width:100%!important;
+    max-width:100%!important;
+    margin:12px 0 18px!important;
+    padding:0!important;
+  }
+  body[data-frame-universe="shadow"] .app > header.top{
+    min-height:248px!important;
+    height:248px!important;
+  }
+  body[data-frame-universe="shadow"] .frame-trending-heading{
+    margin:-30px 0 16px!important;
+  }
+  body[data-frame-universe="shadow"] .frame-trending-stage{
+    min-height:365px!important;
+    height:auto!important;
+    max-height:none!important;
+  }
+  body[data-frame-universe="shadow"] .frame-trending-body{
+    width:65%!important;
+    padding:28px!important;
+  }
+  body[data-frame-universe="shadow"] .frame-trending-synopsis > p{
+    -webkit-line-clamp:3;
+    line-clamp:3;
+  }
+  body[data-frame-universe="shadow"] .frame-trending-poster{
+    right:4%!important;
+    width:27%!important;
+    height:67%!important;
+  }
+  .frame93-extras{
+    width:100%!important;
+  }
+  #library #saved.grid{
+    max-width:100%!important;
+  }
+}
+
+/* Real desktop: permanently fixed sidebar, content centered in the remaining width. */
+@media (min-width:1100px) {
+  :root{--frame-desktop-rail:230px}
+  html{overflow-x:clip!important}
+  body{
+    padding-left:var(--frame-desktop-rail)!important;
+    min-width:0;
+    overflow-x:clip!important;
+  }
+  body .app{
+    box-sizing:border-box!important;
+    width:100%!important;
+    max-width:1520px!important;
+    min-width:0!important;
+    margin:0 auto!important;
+    padding:0 clamp(26px,3.15vw,62px) 80px!important;
+  }
+  body[data-frame-universe] nav.bottom{
+    position:fixed!important;
+    inset:0 auto 0 0!important;
+    top:0!important;bottom:0!important;
+    left:0!important;right:auto!important;
+    width:var(--frame-desktop-rail)!important;
+    max-width:var(--frame-desktop-rail)!important;
+    height:100dvh!important;
+    min-height:0!important;
+    margin:0!important;
+    padding:126px 14px 28px!important;
+    box-sizing:border-box!important;
+    display:flex!important;
+    flex-direction:column!important;
+    justify-content:flex-start!important;
+    align-items:stretch!important;
+    gap:9px!important;
+    transform:none!important;
+    overflow-y:auto!important;
+    overflow-x:hidden!important;
+    z-index:100!important;
+    border-radius:0!important;
+    border:0!important;
+    border-right:1px solid #714b925e!important;
+    background:
+      radial-gradient(ellipse at 100% 0%,#4b2d6b50,transparent 50%),
+      linear-gradient(180deg,#160f24,#0b0814 82%)!important;
+    box-shadow:8px 0 28px #03010788!important;
+    backdrop-filter:blur(15px)!important;
+  }
+  body[data-frame-universe] nav.bottom::before{
+    content:"FRAME."!important;
+    position:absolute;
+    top:35px;left:25px;
+    color:#f4ecff;
+    font-family:Georgia,serif;
+    font-size:32px!important;
+    font-weight:900!important;
+    letter-spacing:-1px!important;
+    line-height:1;
+    text-shadow:0 0 18px #6c389baa;
+  }
+  body[data-frame-universe] nav.bottom::after{
+    content:"YOUR ANIME UNIVERSE"!important;
+    position:absolute;
+    top:80px;bottom:auto!important;
+    left:26px;
+    color:#b19acb;
+    font-size:9px!important;
+    letter-spacing:1.25px!important;
+    font-weight:800!important;
+  }
+  body[data-frame-universe] nav.bottom button{
+    box-sizing:border-box!important;
+    display:flex!important;
+    flex:none!important;
+    flex-direction:row!important;
+    justify-content:flex-start!important;
+    align-items:center!important;
+    gap:13px!important;
+    width:100%!important;
+    max-width:100%!important;
+    min-height:52px!important;
+    height:auto!important;
+    padding:12px 14px!important;
+    margin:0!important;
+    text-align:left!important;
+    color:#c5b9d0;
+    border-radius:12px!important;
+    font-size:14px!important;
+    font-weight:800!important;
+    white-space:nowrap!important;
+  }
+  body[data-frame-universe] nav.bottom button span{
+    display:block!important;
+    flex:none!important;
+    width:27px!important;
+    min-width:27px!important;
+    margin:0!important;
+    font-size:23px!important;
+    line-height:1!important;
+    text-align:center!important;
+  }
+  body[data-frame-universe] nav.bottom button.on{
+    color:#efdfff!important;
+    background:#5d2f803c!important;
+    box-shadow:inset 3px 0 0 #bc89ed!important;
+  }
+  body[data-frame-universe] nav.bottom button:hover{
+    background:#5b337049!important;
+    color:#fff!important;
+  }
+  body[data-frame-universe] nav.bottom button:focus-visible{
+    outline:2px solid #d9b1ff!important;outline-offset:-3px!important;
+  }
+
+  /* Hero sits inside the main content rail instead of running under the sidebar. */
+  body[data-frame-universe="shadow"] .app > header.top{
+    position:relative!important;
+    display:flex!important;
+    align-items:flex-start!important;
+    justify-content:space-between!important;
+    width:100%!important;
+    min-height:310px!important;
+    height:310px!important;
+    padding:25px 30px!important;
+    margin:0 0 3px!important;
+    border:1px solid #6c448066!important;
+    border-top:0!important;
+    border-radius:0 0 24px 24px!important;
+    overflow:hidden!important;
+    background-position:center,center,center 40%,center!important;
+    background-size:cover!important;
+    box-shadow:0 15px 55px #0008!important;
+  }
+  body[data-frame-universe="shadow"] .app > header.top .logo{
+    display:block!important;
+    position:relative!important;
+    z-index:5!important;
+    font-family:Georgia,serif!important;
+    font-size:clamp(35px,3.3vw,48px)!important;
+    letter-spacing:-1.7px!important;
+    line-height:1!important;
+    color:#faf5ff!important;
+    text-shadow:0 3px 16px #040108!important;
+  }
+  body[data-frame-universe="shadow"] .app > header.top .frame-build{
+    display:block!important;
+    margin-top:12px!important;
+    color:#d0b6e9!important;
+    font-family:Inter,system-ui,sans-serif!important;
+    font-size:10px!important;
+    letter-spacing:2.5px!important;
+  }
+  body[data-frame-universe="shadow"] .app > header.top .frame95-header-action{
+    right:27px!important;
+    bottom:31px!important;
+    min-width:170px!important;
+    padding:13px 16px!important;
+    border-radius:13px!important;
+  }
+  body[data-frame-universe="shadow"] .app > header.top .frame95-header-action strong{
+    font-size:13px!important;
+  }
+  body[data-frame-universe="shadow"] .app > header.top #frame-universe-open{
+    margin:0!important;
+    align-self:flex-start!important;
+    z-index:6!important;
+  }
+
+  /* Trending artwork uses the wide canvas instead of leaving a large empty column. */
+  body.frame-home-mode .frame-trending{
+    box-sizing:border-box!important;
+    display:block!important;
+    width:100%!important;
+    min-width:0!important;
+    max-width:100%!important;
+    margin:0 0 28px!important;
+    padding:0!important;
+  }
+  body[data-frame-universe="shadow"] .frame-trending-heading{
+    margin:-35px 0 19px!important;
+    padding:0 8px!important;
+    align-items:flex-end;
+  }
+  body[data-frame-universe="shadow"] .frame-trending-heading h2{
+    font-size:clamp(34px,3.8vw,50px)!important;
+    line-height:1.06!important;
+  }
+  body[data-frame-universe="shadow"] .frame-trending-stage{
+    display:flex!important;
+    align-items:stretch!important;
+    width:100%!important;
+    min-height:390px!important;
+    max-height:none!important;
+    height:auto!important;
+    border-radius:22px!important;
+    border-width:1px!important;
+    box-shadow:0 18px 45px #0007!important;
+  }
+  body[data-frame-universe="shadow"] .frame-trending-background{
+    background-position:center!important;
+  }
+  body[data-frame-universe="shadow"] .frame-trending-body{
+    box-sizing:border-box!important;
+    display:flex!important;
+    flex-direction:column!important;
+    align-items:flex-start!important;
+    justify-content:center!important;
+    width:67%!important;
+    max-width:none!important;
+    min-width:0!important;
+    padding:35px clamp(26px,3.1vw,49px)!important;
+    background:linear-gradient(90deg,#0a0617ed 0%,#0a0617d9 48%,#0a061741 100%)!important;
+  }
+  body[data-frame-universe="shadow"] .frame-trending-body h3{
+    width:100%!important;
+    max-width:600px!important;
+    margin:15px 0 12px!important;
+    font-size:clamp(30px,3vw,44px)!important;
+    line-height:1.12!important;
+    overflow-wrap:anywhere;
+  }
+  body[data-frame-universe="shadow"] .frame-trending-body > p{
+    margin:0!important;
+    font-size:13px!important;
+  }
+  body[data-frame-universe="shadow"] .frame-trending-synopsis{
+    width:100%!important;
+    max-width:610px!important;
+    margin:20px 0 24px!important;
+  }
+  body[data-frame-universe="shadow"] .frame-trending-synopsis > p{
+    max-width:570px!important;
+    font-size:14px!important;
+    line-height:1.55!important;
+    -webkit-line-clamp:4;
+    line-clamp:4;
+  }
+  body[data-frame-universe="shadow"] .frame-trending-body > button{
+    align-self:flex-start!important;
+    width:auto!important;
+    min-width:180px!important;
+    min-height:45px!important;
+    padding:12px 23px!important;
+  }
+  body[data-frame-universe="shadow"] .frame-trending-poster{
+    width:25%!important;
+    max-width:265px!important;
+    height:72%!important;
+    top:14%!important;
+    right:5%!important;
+    transform:rotate(3deg)!important;
+    border-radius:14px!important;
+  }
+  .frame-trending-controls{
+    min-height:48px;
+    margin-top:13px!important;
+  }
+  .frame-trending-arrows button{
+    width:43px!important;
+    height:43px!important;
+  }
+  .frame-trending-shelf{
+    display:grid!important;
+    grid-template-columns:repeat(4,minmax(0,1fr))!important;
+    align-items:stretch!important;
+    gap:12px!important;
+    overflow:visible!important;
+    margin:16px 0 0!important;
+  }
+  .frame-trending-mini{
+    width:100%!important;
+    min-width:0!important;
+    min-height:80px!important;
+    border-radius:13px!important;
+    padding:10px!important;
+  }
+  .frame-trending-mini-cover{
+    width:47px!important;
+    height:63px!important;
+    flex:none!important;
+  }
+  .frame-trending-mini-copy strong{
+    font-size:12px!important;
+  }
+
+  /* Spotlight has content and actions, while quick links form a separate right rail. */
+  body.frame-home-mode .frame93-extras{
+    display:grid!important;
+    grid-template-columns:minmax(0,1.8fr) minmax(225px,.8fr)!important;
+    align-items:stretch!important;
+    column-gap:15px!important;
+    margin:26px 0 28px!important;
+  }
+  .frame93-extras .frame93-feature{
+    grid-column:1!important;
+    grid-row:1!important;
+    min-height:230px!important;
+    height:100%!important;
+  }
+  .frame93-extras .frame93-links{
+    grid-column:2!important;
+    grid-row:1!important;
+    display:grid!important;
+    grid-template-columns:1fr!important;
+    grid-auto-rows:1fr!important;
+    gap:11px!important;
+    margin:0!important;
+  }
+  .frame93-extras .frame93-links button{
+    width:100%!important;
+    height:100%!important;
+    min-height:62px!important;
+    justify-content:flex-start!important;
+    text-align:left!important;
+    padding:14px 20px!important;
+    font-size:14px!important;
+  }
+  .frame93-extras .frame93-links button span{
+    margin-right:4px;
+    font-size:20px!important;
+  }
+  .frame93-extras .frame93-feature-content{
+    min-height:229px!important;
+    padding:26px 28px!important;
+    align-items:center!important;
+    gap:12px!important;
+  }
+  .frame93-extras .frame95-spotlight-copy{
+    flex:1 1 250px!important;
+    max-width:550px!important;
+  }
+  .frame93-extras .frame95-spotlight-copy strong{
+    font-size:clamp(28px,3vw,38px)!important;
+  }
+  .frame93-extras .frame95-spotlight-copy p{
+    max-width:450px!important;
+    font-size:13px!important;
+    line-height:1.6!important;
+  }
+  .frame93-extras .frame95-spotlight-actions{
+    width:100%;
+  }
+  .frame93-extras .frame95-pick-list:not([hidden]){
+    padding:0 26px 20px!important;
+  }
+
+  /* The rest of Home gets a purposeful page width and less dead space. */
+  #frame-home{
+    width:100%!important;
+    max-width:none!important;
+    margin-top:0!important;
+    padding-top:14px!important;
+  }
+  #frame-home .frame-landing-heading{
+    align-items:center!important;
+    margin:0 0 24px!important;
+  }
+  #frame-home .frame-landing-heading h1{
+    font-size:clamp(38px,3.8vw,56px)!important;
+  }
+  #frame-home > .frame-feature:not(.frame-feature-empty){
+    min-height:420px!important;
+    max-height:520px!important;
+  }
+  #frame-home .frame-feature-content{
+    max-width:690px!important;
+    padding:clamp(32px,4vw,52px)!important;
+  }
+  #frame-home .frame-feature-button{
+    width:auto!important;
+    min-width:255px!important;
+  }
+  #frame-home .frame-home-metrics{
+    width:100%!important;
+    max-width:none!important;
+    margin:23px 0 24px!important;
+  }
+  #frame-home .frame-home-metrics > div{
+    padding:19px 16px!important;
+  }
+  #frame-home .frame-section-head{
+    margin:30px 0 15px!important;
+  }
+  #frame-home .frame-home-row{
+    display:flex!important;
+    gap:15px!important;
+    width:100%!important;
+    overflow-x:auto!important;
+    overscroll-behavior-x:contain;
+    scroll-snap-type:x proximity;
+    padding:0 0 18px!important;
+    scrollbar-width:thin;
+    scrollbar-color:#75518d #1b1227;
+  }
+  #frame-home .frame-home-tile{
+    width:168px!important;
+    min-width:168px!important;
+    flex:none!important;
+  }
+  #frame-home .frame-home-tile img{
+    width:100%!important;
+    height:220px!important;
+  }
+
+  /* Discover and Search: adaptive multi-column cards, no sliver/overflow columns. */
+  #discover,#frame-search-screen,#library{width:100%;max-width:none;min-width:0}
+  #discover .grid,#frame-search-screen #results.grid{
+    display:grid!important;
+    grid-template-columns:repeat(auto-fill,minmax(170px,1fr))!important;
+    gap:27px 19px!important;
+    align-items:start!important;
+  }
+  #discover .anime,#frame-search-screen .anime{
+    width:100%!important;
+    min-width:0!important;
+    overflow:hidden;
+  }
+  #discover .anime .cover,#frame-search-screen .anime .cover{
+    aspect-ratio:2/3!important;
+    width:100%!important;
+    height:auto!important;
+  }
+  #discover .anime h3,#frame-search-screen .anime h3{
+    font-size:14px!important;
+    min-height:37px;
+  }
+  #frame-search-screen .search{
+    max-width:780px!important;
+  }
+  .hero{
+    padding:24px 0 28px!important;
+  }
+  .hero h1{
+    font-size:clamp(38px,4vw,58px)!important;
+  }
+
+  /* My List must remain one anime per row, including on huge monitors. */
+  #library .heading.library-head{
+    margin:26px 0 13px!important;
+  }
+  #library .heading.library-head h2{
+    font-size:clamp(27px,2.6vw,36px)!important;
+  }
+  #library #saved.grid{
+    display:grid!important;
+    grid-template-columns:minmax(0,1fr)!important;
+    width:100%!important;
+    max-width:1120px!important;
+    gap:13px!important;
+  }
+  #library #saved .series-card.frame96-library-card{
+    display:grid!important;
+    grid-template-columns:145px minmax(0,1fr)!important;
+    align-items:start!important;
+    padding:15px!important;
+    gap:21px!important;
+    min-height:215px!important;
+    border-radius:18px!important;
+  }
+  #library #saved .series-card.frame96-library-card > .cover{
+    height:200px!important;
+    min-height:200px!important;
+    width:145px!important;
+    max-width:100%!important;
+  }
+  #library #saved .frame96-card-info{
+    display:grid!important;
+    grid-template-columns:minmax(0,1fr) minmax(165px,208px)!important;
+    grid-template-rows:auto auto auto auto auto minmax(0,1fr)!important;
+    column-gap:20px!important;
+    align-items:start!important;
+    align-content:center!important;
+    min-height:190px!important;
+  }
+  #library #saved .frame96-card-info > h3,
+  #library #saved .frame96-card-info > .series-count,
+  #library #saved .frame96-card-info > .frame96-status-chip,
+  #library #saved .frame96-card-info > .frame-curation-badges,
+  #library #saved .frame96-card-info > .frame-collection-meter,
+  #library #saved .frame96-card-info > .frame-collection-meter-label{
+    grid-column:1!important;
+    min-width:0!important;
+  }
+  #library #saved .frame96-card-info > h3{
+    font-size:clamp(17px,1.6vw,21px)!important;
+    margin:0 0 8px!important;
+    -webkit-line-clamp:2!important;
+    line-clamp:2!important;
+  }
+  #library #saved .frame96-card-info > .series-count{
+    font-size:12px!important;
+  }
+  #library #saved .frame96-card-info > .frame-collection-meter{
+    max-width:520px!important;
+    margin:14px 0 6px!important;
+  }
+  #library #saved .frame96-card-info > .frame-collection-meter-label{
+    font-size:12px!important;
+  }
+  #library #saved .frame96-card-info > .frame-collection-actions{
+    display:flex!important;
+    flex-direction:column!important;
+    justify-content:center!important;
+    align-self:center!important;
+    grid-column:2!important;
+    grid-row:1 / -1!important;
+    gap:9px!important;
+    width:100%!important;
+    margin:0!important;
+  }
+  #library #saved .frame96-card-info > .frame-collection-actions button{
+    width:100%!important;
+    min-height:43px!important;
+    padding:10px 12px!important;
+    font-size:12px!important;
+    border-radius:11px!important;
+  }
+  #library .frame97-library-view{
+    max-width:1120px;
+    margin:10px 0 16px!important;
+    padding:17px 20px!important;
+  }
+  #library .frame97-library-counts strong{
+    font-size:20px!important;
+  }
+  #library .frame96-group-heading{
+    margin-top:25px!important;
+    padding-bottom:13px!important;
+  }
+  #library .frame98-entry{
+    max-width:1120px;
+    padding:18px 20px!important;
+    margin:0 0 17px!important;
+  }
+  #library .frame-curation-bar{
+    max-width:1120px;
+    margin-bottom:12px!important;
+  }
+
+  /* Restore dialog: review screenshots comfortably with mouse and keyboard. */
+  .frame98-overlay{
+    display:flex!important;
+    align-items:center!important;
+    justify-content:center!important;
+    padding:24px!important;
+    overflow:auto!important;
+  }
+  .frame98-dialog{
+    width:min(100%,930px)!important;
+    max-height:calc(100dvh - 48px)!important;
+    min-height:0!important;
+    overflow-y:auto!important;
+    overscroll-behavior:contain;
+    scrollbar-width:thin;
+    scrollbar-color:#7c5a91 #1c1426;
+    padding:26px 28px 22px!important;
+    border-radius:20px!important;
+  }
+  .frame98-match{
+    grid-template-columns:26px 68px minmax(0,1fr)!important;
+    gap:14px!important;
+    padding:13px!important;
+  }
+  .frame98-match-cover,.frame98-no-poster{
+    width:68px!important;
+    height:95px!important;
+  }
+  .frame98-match-data{
+    display:grid!important;
+    grid-template-columns:minmax(0,1fr) minmax(170px,220px)!important;
+    column-gap:15px;
+    align-items:start;
+  }
+  .frame98-match-data > strong,
+  .frame98-match-data > small,
+  .frame98-match-data > .frame98-match-flag,
+  .frame98-match-data > .frame98-error{
+    grid-column:1!important;
+  }
+  .frame98-match-data > label{
+    grid-column:2!important;
+    margin:0 0 8px!important;
+  }
+  .frame98-summary{
+    grid-template-columns:repeat(4,minmax(0,1fr))!important;
+  }
+  .frame98-footer{
+    position:sticky!important;
+    bottom:0!important;
+    padding:13px 0 6px!important;
+  }
+  .frame98-footer button{
+    flex:1!important;
+    min-width:180px!important;
+  }
+  #details:not(.hidden){
+    position:fixed!important;
+    top:0!important;bottom:0!important;
+    left:var(--frame-desktop-rail)!important;right:0!important;
+    width:calc(100% - var(--frame-desktop-rail))!important;
+    max-width:none!important;
+    overflow-y:auto!important;
+    z-index:310!important;
+  }
+  #details:not(.hidden) .details-inner{
+    width:100%!important;
+    max-width:1080px!important;
+    margin:0 auto!important;
+  }
+  .footer{
+    margin-top:65px!important;
+  }
+}
+/* Mid-width laptops: the main column is tighter, so avoid narrow poster/text fragments. */
+@media (min-width:1100px) and (max-width:1320px){
+  :root{--frame-desktop-rail:210px}
+  body .app{padding:0 26px 78px!important}
+  .frame93-extras .frame93-feature-content{
+    padding:20px 23px!important;
+  }
+  .frame93-extras .frame93-links button{
+    padding:12px 15px!important;
+  }
+  #library #saved .frame96-card-info{
+    grid-template-columns:minmax(0,1fr) minmax(150px,180px)!important;
+    column-gap:13px!important;
+  }
+  body[data-frame-universe="shadow"] .frame-trending-body h3{
+    font-size:clamp(28px,3vw,36px)!important;
+  }
+}
+@media (min-width:1500px){
+  body .app{max-width:1660px!important}
+  #discover .grid,#frame-search-screen #results.grid{
+    grid-template-columns:repeat(auto-fill,minmax(185px,1fr))!important;
+  }
+  .frame-trending-shelf{
+    grid-template-columns:repeat(5,minmax(0,1fr))!important;
+  }
+}
