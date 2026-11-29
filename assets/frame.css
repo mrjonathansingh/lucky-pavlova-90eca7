@@ -920,3 +920,11 @@ button{ -webkit-tap-highlight-color:transparent }
 #close-details{position:sticky!important;top:8px!important;z-index:20!important;min-height:46px!important;pointer-events:auto!important}
 .frame-open-error{padding:32px 18px;min-height:220px}
 .frame-open-error button{padding:13px 20px;background:var(--world-accent,#cbb8ff);color:#19131d;border:0;border-radius:12px;font-weight:850}
+
+/* FRAME 73 — fix offscreen navigation: legacy translateX(-50%) was still active */
+@media(max-width:1099px){
+nav.bottom{position:fixed!important;inset:auto 0 0 0!important;left:0!important;right:0!important;top:auto!important;bottom:0!important;transform:none!important;width:100%!important;max-width:100vw!important;height:auto!important;min-height:68px!important;display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;flex-direction:row!important;align-items:stretch!important;justify-content:stretch!important;gap:0!important;margin:0!important;padding:5px 5px max(8px,env(safe-area-inset-bottom))!important;border-radius:15px 15px 0 0!important;box-sizing:border-box!important;overflow:visible!important}
+nav.bottom::before,nav.bottom::after{display:none!important}
+nav.bottom button{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:3px!important;min-width:0!important;width:100%!important;max-width:100%!important;min-height:55px!important;height:auto!important;margin:0!important;padding:6px 1px!important;white-space:nowrap!important;font-size:11px!important;line-height:1.25!important;text-align:center!important}
+nav.bottom button span{display:block!important;width:auto!important;margin:0!important;font-size:21px!important;line-height:1.1!important}
+}
