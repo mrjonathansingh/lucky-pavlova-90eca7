@@ -77,8 +77,9 @@ home.innerHTML='<header class="frame-landing-heading"><div><span class="frame-la
 }
 document.querySelector('.bottom').addEventListener('click',e=>{
 const b=e.target.closest('[data-nav]');if(!b)return;
-e.preventDefault();e.stopImmediatePropagation();
 const section=b.dataset.nav;
+if(section==='search')return; // Dedicated search controller handles its own view.
+e.preventDefault();e.stopImmediatePropagation();
 if(section==='home'){navigate('home');return}
 navigate(section);
 const tab=document.querySelector('.tabs [data-view="'+(section==='library'?'library':'discover')+'"]');
@@ -98,37 +99,8 @@ navigate('home');
 })();
 
 ;
-/* FRAME module 4 id="frame-navigation-emergency" */
+/* FRAME navigation: single primary handler in Home controller; search module owns Search */
 
-(function(){
-const nav=document.querySelector('.bottom'),home=document.getElementById('frame-home'),discover=document.getElementById('discover'),library=document.getElementById('library');
-if(!nav||!home||!discover||!library)return;
-function activate(section){
-const isHome=section==='home',isLibrary=section==='library';
-document.body.classList.toggle('frame-home-mode',isHome);
-document.body.classList.toggle('frame-library-mode',isLibrary);
-document.body.classList.toggle('frame-discover-mode',!isHome&&!isLibrary);
-home.style.display=isHome?'block':'none';
-discover.classList.toggle('hidden',isHome||isLibrary);
-library.classList.toggle('hidden',!isLibrary);
-nav.querySelectorAll('[data-nav]').forEach(b=>b.classList.toggle('on',b.dataset.nav===section));
-if(isLibrary)document.getElementById('filter')?.dispatchEvent(new Event('change'));
-if(section==='search'){document.getElementById('query')?.focus()}
-if(section==='discover'&&!document.getElementById('results')?.children.length){
-const retry=document.getElementById('retry');
-if(retry)retry.click();
-else document.querySelector('.tabs [data-view="discover"]')?.click();
-}
-window.scrollTo(0,0);
-}
-nav.addEventListener('click',function(e){
-const button=e.target.closest('[data-nav]');if(!button)return;
-e.preventDefault();e.stopImmediatePropagation();activate(button.dataset.nav);
-},true);
-window.addEventListener('pageshow',function(){if(!document.body.classList.contains('frame-home-mode')&&!document.body.classList.contains('frame-library-mode'))activate('discover')});
-})();
-
-;
 /* FRAME module 5 id="frame-search-screen-js" */
 
 (function(){
@@ -157,6 +129,7 @@ document.body.classList.remove('frame-home-mode','frame-discover-mode','frame-li
 document.body.classList.add('frame-search-mode');
 document.getElementById('library').classList.add('hidden');
 discover.classList.add('hidden');
+document.getElementById('frame-home').style.display='none';
 moveSearch(true);
 nav.querySelectorAll('[data-nav]').forEach(b=>b.classList.toggle('on',b.dataset.nav==='search'));
 window.scrollTo(0,0);
@@ -164,7 +137,7 @@ setTimeout(()=>document.getElementById('query')?.focus(),80);
 }
 function leaveSearch(){
 if(!document.body.classList.contains('frame-search-mode'))return;
-moveSearch(false);document.body.classList.remove('frame-search-mode');
+moveSearch(false);document.body.classList.remove('frame-search-mode');document.getElementById('frame-home').style.removeProperty('display');
 }
 nav.addEventListener('click',function(e){
 const b=e.target.closest('[data-nav]');if(!b)return;
