@@ -1,0 +1,98 @@
+/* FRAME 97 — clear library counts and full saved-season visibility. */
+#library .frame97-library-view{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:12px;
+  margin:4px 0 15px;
+  padding:15px;
+  border:1px solid #76539180;
+  border-radius:15px;
+  background:linear-gradient(125deg,#20142be6,#120d20eb);
+}
+#library .frame97-library-counts{
+  min-width:0;
+  display:flex;
+  flex-direction:column;
+  gap:4px;
+}
+#library .frame97-library-counts strong{
+  display:block;
+  font-size:17px;
+  line-height:1.25;
+  font-weight:850;
+  letter-spacing:-.3px;
+  color:#f6edff;
+}
+#library .frame97-library-counts small{
+  display:block;
+  font-size:11px;
+  line-height:1.4;
+  color:#beaacf;
+}
+#library .frame97-view-chooser{
+  display:flex;
+  align-items:center;
+  gap:3px;
+  flex-shrink:0;
+  padding:4px;
+  border-radius:13px;
+  border:1px solid #6d4d8b84;
+  background:#0d0917dd;
+}
+#library .frame97-view-chooser button{
+  min-height:38px;
+  border:0;
+  border-radius:9px;
+  background:transparent;
+  color:#bda9ce;
+  padding:8px 12px;
+  font-size:12px;
+  font-weight:800;
+  cursor:pointer;
+}
+#library .frame97-view-chooser button.active{
+  background:#b99add;
+  color:#1a1124;
+}
+#library .frame97-view-chooser button:focus-visible{
+  outline:2px solid #e8c7ff;
+  outline-offset:2px;
+}
+#library #saved .frame96-library-card[data-frame-season]{
+  border-color:#60447c8a!important;
+}
+#library #saved .frame96-library-card[data-frame-season] .series-count{
+  font-size:10.5px!important;
+  line-height:1.45;
+}
+#library #saved .frame96-library-card[data-frame-season] .frame-collection-actions{
+  display:block!important;
+}
+#library #saved .frame96-library-card[data-frame-season] .frame-collection-actions .series-open{
+  width:100%!important;
+  min-height:40px!important;
+}
+#library #saved .frame96-library-card[data-frame-season] .frame-collection-meter-label{
+  margin-bottom:11px!important;
+}
+@media(max-width:550px){
+  #library .frame97-library-view{
+    align-items:stretch;
+    gap:11px;
+    padding:13px;
+  }
+  #library .frame97-library-counts{
+    width:100%;
+  }
+  #library .frame97-view-chooser{
+    width:100%;
+    justify-content:stretch;
+  }
+  #library .frame97-view-chooser button{
+    flex:1;
+    min-width:0;
+    font-size:12px;
+  }
+}
