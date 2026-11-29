@@ -3,7 +3,7 @@
 const KEY='frame_fresh_library_v1';const $=id=>document.getElementById(id);const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let library=[],view='discover',query='',timer=null,controller=null,token=0,catalog=[];
 try{const a=JSON.parse(localStorage.getItem(KEY)||'[]');if(Array.isArray(a))library=a}catch{}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(library))}catch{showToast('Storage unavailable')} $('count').textContent=library.length}
+function save(){let saved=false;try{localStorage.setItem(KEY,JSON.stringify(library));saved=true}catch{showToast('Storage unavailable')} $('count').textContent=library.length;if(saved)window.dispatchEvent(new CustomEvent('frame:library-updated',{detail:{count:library.length}}))}
 function showToast(s){const el=$('toast');el.textContent=s;el.classList.remove('hidden');clearTimeout(showToast.t);showToast.t=setTimeout(()=>el.classList.add('hidden'),2000)}
 function img(a){return a.images?.webp?.large_image_url||a.images?.webp?.image_url||a.images?.jpg?.large_image_url||a.images?.jpg?.image_url||a.poster||''}
 function card(a,saved=false){const id=String(a.mal_id??a.id),present=library.some(x=>String(x.id)===id);const title=a.title_english||a.title||'Untitled',poster=img(a),episodes=a.episodes??a.total;
