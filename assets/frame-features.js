@@ -668,3 +668,9 @@ const details=document.getElementById('details');
 if(details)new MutationObserver(()=>stage.classList.toggle('frame-actors-hidden',!details.classList.contains('hidden'))).observe(details,{attributes:true,attributeFilter:['class']});
 addEventListener('resize',guard,{passive:true});guard();
 })();
+
+/* FRAME 90 — dock BELU in header, never on top of anime cards */
+(()=>{
+ const dock=()=>{const buddy=document.getElementById('frame-companion'),top=document.querySelector('.top');if(!buddy||!top)return false;if(buddy.parentElement!==top)top.appendChild(buddy);buddy.classList.add('frame-belu-docked');return true;};
+ if(!dock()){let tries=0;const t=setInterval(()=>{if(dock()||++tries>20)clearInterval(t)},250)}
+})();
