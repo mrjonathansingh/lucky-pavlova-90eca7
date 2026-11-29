@@ -325,58 +325,112 @@ const safe=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'
 const base=t=>String(t||'').replace(/\s*[:\-–]?\s*(?:season|series|part)\s*\d+.*$/i,'').replace(/\s+(?:II|III|IV|V|VI)$/i,'').replace(/\s*\(\d{4}\)\s*$/,'').trim();
 const groups=()=>{const m=new Map();for(const a of library){const key=a.seriesKey||base(a.title).toLowerCase()||String(a.id);if(!m.has(key))m.set(key,[]);m.get(key).push(a)}return [...m.entries()].map(([key,items])=>({key,items}))};
 const oldRender=renderLibrary;
+/* FRAME 97: Library counts saved seasons, while series mode groups them.
+   Make every saved season discoverable without changing any stored records. */
+let libraryDisplayMode='seasons';
+try{
+  const stored=localStorage.getItem('frame_library_display_v1');
+  if(stored==='seasons'||stored==='series')libraryDisplayMode=stored;
+}catch{}
+const viewChooser=document.createElement('section');
+viewChooser.className='frame97-library-view';
+viewChooser.setAttribute('aria-label','Library display preferences and counts');
+viewChooser.innerHTML=
+  '<div class="frame97-library-counts"><strong id="frame97-saved-total"></strong><small id="frame97-series-total"></small></div>'+
+  '<div class="frame97-view-chooser" role="group" aria-label="Group library by">'+
+    '<button type="button" data-frame97-view="seasons">All seasons</button>'+
+    '<button type="button" data-frame97-view="series">By series</button>'+
+  '</div>';
+el('saved').before(viewChooser);
+viewChooser.addEventListener('click',e=>{
+  const button=e.target.closest('[data-frame97-view]');
+  if(!button)return;
+  const mode=button.dataset.frame97View;
+  if(mode!=='seasons'&&mode!=='series')return;
+  if(mode!==libraryDisplayMode){
+    libraryDisplayMode=mode;
+    try{localStorage.setItem('frame_library_display_v1',mode)}catch{}
+    renderLibrary();
+  }
+});
 renderLibrary=function(){
-const filter=el('filter').value,all=groups();
+const selected=el('filter').value,all=groups();
 const categories=['Watching','Plan to Watch','Completed','On Hold','Dropped'];
+const savedTotal=library.length;
+viewChooser.querySelector('#frame97-saved-total').textContent=savedTotal+' saved '+(savedTotal===1?'season':'seasons');
+viewChooser.querySelector('#frame97-series-total').textContent='Across '+all.length+' '+(all.length===1?'anime series':'anime series');
+viewChooser.querySelectorAll('[data-frame97-view]').forEach(b=>{
+  const on=b.dataset.frame97View===libraryDisplayMode;
+  b.classList.toggle('active',on);
+  b.setAttribute('aria-pressed',String(on));
+});
 const sectionFor=g=>{
-const values=g.items.map(x=>x.status||'Plan to Watch');
-if(values.every(x=>x==='Completed'))return 'Completed';
-if(values.includes('Watching'))return 'Watching';
-if(values.includes('Plan to Watch'))return 'Plan to Watch';
-if(values.includes('On Hold'))return 'On Hold';
-if(values.includes('Completed'))return 'Completed';
-if(values.includes('Dropped'))return 'Dropped';
-return 'Plan to Watch';
+  const values=g.items.map(x=>x.status||'Plan to Watch');
+  if(values.every(x=>x==='Completed'))return 'Completed';
+  if(values.includes('Watching'))return 'Watching';
+  if(values.includes('Plan to Watch'))return 'Plan to Watch';
+  if(values.includes('On Hold'))return 'On Hold';
+  if(values.includes('Completed'))return 'Completed';
+  if(values.includes('Dropped'))return 'Dropped';
+  return 'Plan to Watch';
 };
-const shown=all.filter(g=>filter==='All'||g.items.some(a=>a.status===filter));
+const inSeasons=libraryDisplayMode==='seasons';
+const entries=inSeasons?
+  all.flatMap(g=>g.items.map(a=>({key:g.key,items:[a],single:a}))):
+  all;
+const shown=entries.filter(g=>selected==='All'||(inSeasons?((g.single.status||'Plan to Watch')===selected):g.items.some(a=>a.status===selected)));
 const buckets=new Map(categories.map(key=>[key,[]]));
 for(const group of shown){
-const key=filter==='All'?sectionFor(group):filter;
-if(!buckets.has(key))buckets.set(key,[]);
-buckets.get(key).push(group);
+  const key=selected==='All'?(inSeasons?(group.single.status||'Plan to Watch'):sectionFor(group)):selected;
+  if(!buckets.has(key))buckets.set(key,[]);
+  buckets.get(key).push(group);
 }
-const titleOf=g=>g.items[0].seriesName||base(g.items[0].title)||g.items[0].title;
+const titleOf=g=>g.single?(g.single.title||g.single.seriesName||'Anime'):(g.items[0].seriesName||base(g.items[0].title)||g.items[0].title);
 const renderCard=(g,status)=>{
-const a=g.items[0],title=titleOf(g),poster=g.items.find(x=>x.poster)?.poster||'',n=g.items.length;
-const watched=g.items.reduce((sum,x)=>sum+Math.max(0,Number(x.watched)||0),0);
-const total=g.items.reduce((sum,x)=>sum+Math.max(0,Number(x.total)||0),0);
-const verifiedWatched=g.items.reduce((sum,x)=>sum+Math.min(Math.max(0,Number(x.watched)||0),Math.max(0,Number(x.total)||0)),0);
-const complete=g.items.every(x=>x.status==='Completed');
-const percentage=total?Math.min(100,(verifiedWatched/total)*100):0;
-const statusClass=status.toLowerCase().replace(/\s+/g,'-');
-const progressCopy=complete?'All saved seasons completed':(watched+' episodes watched'+(total?' · '+Math.max(0,total-watched)+' remaining':' · Progress saved'));
-return '<article class="anime series-card frame96-library-card" data-group="'+safe(g.key)+'" data-frame96-status="'+safe(statusClass)+'">'+
-'<div class="cover" data-action="open-series">'+(poster?'<img loading="lazy" src="'+safe(poster)+'" alt="">':'')+'</div>'+
-'<div class="frame96-card-info">'+
-'<h3 data-action="open-series">'+safe(title)+'</h3>'+
-'<p class="series-count">'+n+' saved '+(n===1?'season':'seasons')+'</p>'+
-'<span class="frame96-status-chip '+safe(statusClass)+'">'+safe(status)+'</span>'+
-'<div class="frame-collection-meter"><div class="frame-collection-meter-fill '+(complete?'is-green':'is-purple')+'" style="width:'+percentage.toFixed(1)+'%"></div></div>'+
-'<div class="frame-collection-meter-label">'+progressCopy+'</div>'+
-'<div class="frame-collection-actions"><button class="series-open" data-action="open-series">Seasons & episodes ↗</button><button class="frame-remove-collection" type="button" data-remove-group aria-label="Remove this anime from my list">Remove</button></div>'+
-'</div></article>';
+  const a=g.items[0],title=titleOf(g),poster=g.items.find(x=>x.poster)?.poster||'',n=g.items.length;
+  const watched=g.items.reduce((sum,x)=>sum+Math.max(0,Number(x.watched)||0),0);
+  const total=g.items.reduce((sum,x)=>sum+Math.max(0,Number(x.total)||0),0);
+  const verifiedWatched=g.items.reduce((sum,x)=>sum+Math.min(Math.max(0,Number(x.watched)||0),Math.max(0,Number(x.total)||0)),0);
+  const complete=g.items.every(x=>x.status==='Completed');
+  const percentage=total?Math.min(100,(verifiedWatched/total)*100):0;
+  const statusClass=status.toLowerCase().replace(/\s+/g,'-');
+  const progressCopy=complete?'Season marked completed':(watched+' episodes watched'+(total?' · '+Math.max(0,total-watched)+' remaining':' · Progress saved'));
+  const meta=inSeasons?
+    [a.type||'Anime',a.startYear||'',total?total+' episodes':'Episode count pending'].filter(Boolean).join(' · '):
+    n+' saved '+(n===1?'season':'seasons');
+  return '<article class="anime series-card frame96-library-card" data-group="'+safe(g.key)+'"'+(g.single?' data-frame-season="'+safe(String(a.id))+'"':'')+' data-frame96-status="'+safe(statusClass)+'">'+
+  '<div class="cover" data-action="open-series">'+(poster?'<img loading="lazy" src="'+safe(poster)+'" alt="">':'')+'</div>'+
+  '<div class="frame96-card-info">'+
+  '<h3 data-action="open-series">'+safe(title)+'</h3>'+
+  '<p class="series-count">'+safe(meta)+'</p>'+
+  '<span class="frame96-status-chip '+safe(statusClass)+'">'+safe(status)+'</span>'+
+  '<div class="frame-collection-meter"><div class="frame-collection-meter-fill '+(complete?'is-green':'is-purple')+'" style="width:'+percentage.toFixed(1)+'%"></div></div>'+
+  '<div class="frame-collection-meter-label">'+progressCopy+'</div>'+
+  '<div class="frame-collection-actions"><button class="series-open" data-action="open-series">'+(inSeasons?'Open season ↗':'Seasons & episodes ↗')+'</button>'+
+  (inSeasons?'':'<button class="frame-remove-collection" type="button" data-remove-group aria-label="Remove this anime from my list">Remove</button>')+
+  '</div>'+
+  '</div></article>';
 };
 const descriptions={'Watching':'Currently in progress','Plan to Watch':'Saved for later','Completed':'Finished stories','On Hold':'Paused for now','Dropped':'Stopped watching'};
-const order=filter==='All'?categories:[filter];
+const order=selected==='All'?categories:[selected];
 el('saved').innerHTML=order.map(status=>{
-const items=(buckets.get(status)||[]).sort((a,b)=>titleOf(a).localeCompare(titleOf(b),undefined,{sensitivity:'base'}));
-if(!items.length)return '';
-return '<div class="frame96-group-heading" data-frame96-group-heading="'+safe(status)+'">'+
-'<div><small>'+safe(descriptions[status]||'Your collection')+'</small><strong>'+safe(status)+'</strong></div>'+
-'<span class="frame96-group-count">'+items.length+' '+(items.length===1?'anime':'anime')+'</span></div>'+
-items.map(g=>renderCard(g,status)).join('');
+  const items=(buckets.get(status)||[]).sort((a,b)=>titleOf(a).localeCompare(titleOf(b),undefined,{sensitivity:'base'}));
+  if(!items.length)return '';
+  return '<div class="frame96-group-heading" data-frame96-group-heading="'+safe(status)+'">'+
+    '<div><small>'+safe(descriptions[status]||'Your collection')+'</small><strong>'+safe(status)+'</strong></div>'+
+    '<span class="frame96-group-count">'+items.length+' '+(inSeasons?'seasons':'anime')+'</span></div>'+
+    items.map(g=>renderCard(g,status)).join('');
 }).join('');
-el('empty').classList.toggle('hidden',!!shown.length);save();
+const visibleCount=shown.length;
+const countDetail=selected==='All'?'':(' · '+visibleCount+' '+(inSeasons?'seasons':'series')+' in '+selected);
+viewChooser.querySelector('#frame97-series-total').textContent='Across '+all.length+' anime series'+countDetail;
+const empty=el('empty');
+if(!shown.length){
+  empty.innerHTML=savedTotal?'<strong>No anime in this section.</strong>Choose All statuses to see the rest of your saved anime.':
+  '<strong>Your list starts here.</strong>Find an anime in Discover, then tap + to save it.';
+}
+empty.classList.toggle('hidden',!!shown.length);
+save();
 };
 
 
@@ -413,8 +467,11 @@ if(a)saveEntireAnime(a);
 
 let activeKey=null,activeSeasonId=null,seriesRequest=0;
 const sortedGroup=()=>{const g=groups().find(g=>g.key===activeKey);return g?[...g.items].sort((x,y)=>(x.startYear||0)-(y.startYear||0)||String(x.title).localeCompare(String(y.title),undefined,{numeric:true})):[]};
-function openSeries(key){
-const g=groups().find(x=>x.key===key);if(!g)return;activeKey=key;activeSeasonId=String([...g.items].sort((x,y)=>(x.startYear||0)-(y.startYear||0))[0].id);seriesRequest++;
+function openSeries(key,requestedSeasonId){
+const g=groups().find(x=>x.key===key);if(!g)return;activeKey=key;
+const first=[...g.items].sort((x,y)=>(x.startYear||0)-(y.startYear||0))[0];
+const requested=g.items.find(x=>String(x.id)===String(requestedSeasonId));
+activeSeasonId=String((requested||first).id);seriesRequest++;
 el('details').classList.remove('hidden');/* Modal scrolls independently; never lock the entire page. */
 try{renderSeries();loadSeriesEpisodes();}catch(error){console.error('FRAME saved anime open failed',error);el('detail-body').innerHTML='<div class="frame-open-error"><h2>Could not open this anime</h2><p>Your saved progress is safe. Close this panel and try again.</p><button type="button" data-close-error>Back to my list</button></div>';}
 }
@@ -646,7 +703,7 @@ const ids=new Set(group.items.map(a=>String(a.id)));
 library=library.filter(a=>!ids.has(String(a.id)));
 save();renderLibrary();showToast('Removed from your list');
 },true);
-el('saved').addEventListener('click',e=>{const b=e.target.closest('[data-action="open-series"]');if(!b)return;e.stopImmediatePropagation();openSeries(b.closest('[data-group]').dataset.group)},true);
+el('saved').addEventListener('click',e=>{const b=e.target.closest('[data-action="open-series"]');if(!b)return;e.stopImmediatePropagation();const card=b.closest('[data-group]');if(card)openSeries(card.dataset.group,card.dataset.frameSeason)},true);
 el('detail-body').addEventListener('submit',e=>{const form=e.target.closest('[data-franchise-search]');if(!form)return;e.preventDefault();expandSavedSeries(activeKey,new FormData(form).get('search'))});
 el('detail-body').addEventListener('click',e=>{
 if(e.target.closest('[data-close-error]')){el('close-details').click();return}
