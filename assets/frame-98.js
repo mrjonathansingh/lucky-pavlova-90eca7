@@ -7,7 +7,7 @@ const KEY='frame_fresh_library_v1';
 if(!collection||!library)return;
 const escapeHtml=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const normalize=x=>String(x||'').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim().replace(/\s+/g,' ');
-const statusOf=s=>s==='Completed'?'Completed':s==='Plan to Watch'?'Plan to Watch':'Watching';
+const statusOf=s=>['Completed','Plan to Watch','Watching','On Hold','Dropped'].includes(s)?s:'Watching';
 const safePoster=x=>/^https:\/\//i.test(String(x||''))?String(x):'';
 const getSaved=()=>{try{const data=JSON.parse(localStorage.getItem(KEY)||'[]');return Array.isArray(data)?data:[]}catch{return []}};
 const existingNames=items=>new Set(items.map(x=>normalize(x.title)).filter(Boolean));
