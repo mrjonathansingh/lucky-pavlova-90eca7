@@ -522,12 +522,49 @@ document.querySelectorAll('img').forEach(img=>{if(img.complete&&img.naturalWidth
 })();
 
 ;
-/* FRAME module 14 id="frame-worlds-63" */
+/* FRAME module 14 — anime-art atmosphere */
 (()=>{
-const worlds=[['sakura','Sakura dusk','#322039','#a75e89','#f4b4d2'],['neon','Neon city','#0d1b37','#4b58a3','#a9caff'],['forest','Spirit forest','#0b2828','#427966','#a6eac6'],['astral','Astral sky','#211a40','#6153a0','#d9c3ff']];
+'use strict';
+const KEY='frame_fresh_library_v1';
+const worlds=[
+{id:'sakura',name:'Sakura dusk',dark:'#322039',light:'#a75e89',accent:'#f4b4d2'},
+{id:'neon',name:'Neon city',dark:'#0d1b37',light:'#4b58a3',accent:'#a9caff'},
+{id:'forest',name:'Spirit forest',dark:'#0b2828',light:'#427966',accent:'#a6eac6'},
+{id:'astral',name:'Astral sky',dark:'#211a40',light:'#6153a0',accent:'#d9c3ff'}
+];
 let last=-1;
-const sky=document.createElement('div');sky.id='frame-world-backdrop';sky.setAttribute('aria-hidden','true');sky.innerHTML='<div class="frame-world-orb"></div><div class="frame-world-buildings"></div><div class="frame-world-stars"></div>';document.body.prepend(sky);
-window.frameCycleWorld=()=>{let i=Math.floor(Math.random()*worlds.length);if(i===last)i=(i+1)%worlds.length;last=i;const w=worlds[i];document.body.dataset.frameWorld=w[0];document.documentElement.style.setProperty('--world-dark',w[2]);document.documentElement.style.setProperty('--world-light',w[3]);document.documentElement.style.setProperty('--world-accent',w[4]);const label=document.getElementById('frame-world-label');if(label)label.textContent=w[1]};
-const home=document.getElementById('frame-home');if(home)new MutationObserver(()=>{const label=document.getElementById('frame-world-label');if(label&&last>=0)label.textContent=worlds[last][1]}).observe(home,{childList:true});
+const sky=document.createElement('div');sky.id='frame-world-backdrop';sky.setAttribute('aria-hidden','true');
+sky.innerHTML='<div class="frame-world-art"><img alt="" decoding="async"></div><div class="frame-world-orb"></div><div class="frame-world-buildings"></div><div class="frame-world-stars"></div>';
+document.body.prepend(sky);
+function libraryArt(){
+let list=[];try{list=JSON.parse(localStorage.getItem(KEY)||'[]')}catch{}
+if(!Array.isArray(list))return [];
+return list.filter(a=>a&&typeof a.poster==='string'&&/^https:\/\//.test(a.poster)).sort((a,b)=>(b.status==='Watching')-(a.status==='Watching')||Number(b.watched||0)-Number(a.watched||0)).slice(0,14);
+}
+let artworks=libraryArt(),artIndex=-1;
+function updateArtwork(){
+artworks=libraryArt();
+const img=sky.querySelector('.frame-world-art img');
+if(!artworks.length){img.removeAttribute('src');sky.classList.remove('has-art');return}
+artIndex=(artIndex+1)%artworks.length;
+img.src=artworks[artIndex].poster;
+img.onerror=()=>{sky.classList.remove('has-art');img.removeAttribute('src')};
+img.onload=()=>sky.classList.add('has-art');
+}
+window.frameCycleWorld=()=>{
+let i=Math.floor(Math.random()*worlds.length);if(i===last)i=(i+1)%worlds.length;
+last=i;const w=worlds[i];document.body.dataset.frameWorld=w.id;
+document.documentElement.style.setProperty('--world-dark',w.dark);
+document.documentElement.style.setProperty('--world-light',w.light);
+document.documentElement.style.setProperty('--world-accent',w.accent);
+const label=document.getElementById('frame-world-label');if(label)label.textContent=w.name;
+updateArtwork();
+};
+const home=document.getElementById('frame-home');
+if(home)new MutationObserver(()=>{
+const label=document.getElementById('frame-world-label');
+if(label&&last>=0)label.textContent=worlds[last].name;
+}).observe(home,{childList:true});
+window.addEventListener('storage',e=>{if(e.key===KEY)updateArtwork()});
 window.frameCycleWorld();
 })();
