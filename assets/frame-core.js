@@ -143,6 +143,40 @@ const c=new AbortController(),t=setTimeout(()=>c.abort(),7000);
 try{const r=await fetch('https://graphql.anilist.co',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({query:queryText,variables:vars}),signal:c.signal});if(!r.ok)throw Error('AniList unavailable');const j=await r.json();if(j.errors)throw Error('AniList error');return(j.data?.Page?.media||[]).map(a=>({mal_id:'ani-'+a.id,title:a.title.english||a.title.romaji,images:{webp:{image_url:a.coverImage.medium||a.coverImage.large,large_image_url:a.coverImage.extraLarge||a.coverImage.large}},episodes:a.episodes,type:a.format,synopsis:a.description,genres:a.genres,score:a.averageScore,seasonYear:a.seasonYear,releaseStatus:a.status,relations:a.relations?.edges||[],streamingEpisodes:a.streamingEpisodes}))}finally{clearTimeout(t)}
 };
 getAnime=async function(url,mode,q,p=1){const key=mode+'|'+(q||'')+'|'+p;if(cached.has(key))return cached.get(key);let items;try{items=await fallback(mode,q,p)}catch(e){if(p===1){items=await request(url)}else throw e}cached.set(key,items);return items};
+
+/* FRAME 118 Android prewarm. Populates the SAME in-memory catalog used by
+   navigation, so switching pages does not trigger another initial request. */
+let frame118WarmPromise=null;
+const frame118WarmImages=[];
+function frame118PrimePosters(items,limit){
+ for(const a of (Array.isArray(items)?items:[]).slice(0,limit)){
+  const url=a?.images?.webp?.large_image_url||a?.images?.webp?.image_url||a?.poster;
+  if(typeof url!=='string'||!/^https:\/\//.test(url))continue;
+  const poster=new Image();
+  poster.decoding='async';
+  poster.src=url;
+  frame118WarmImages.push(poster);
+ }
+}
+window.frameWarmStartup=function(){
+ if(frame118WarmPromise)return frame118WarmPromise;
+ frame118WarmPromise=(async()=>{
+  // Local library posters are worth warming first: they are the user's own cards.
+  try{frame118PrimePosters(library,18)}catch{}
+  const base='https://api.jikan.moe/v4/top/anime?limit=25&sfw=true';
+  const tasks=['discover','popular','crunchyroll'].map(async mode=>{
+   try{
+    const items=await getAnime(base,mode,null,1);
+    frame118PrimePosters(items,12);
+    return items.length;
+   }catch{return 0}
+  });
+  if(typeof window.frameWarmSchedule==='function')tasks.push(window.frameWarmSchedule());
+  return Promise.allSettled(tasks);
+ })();
+ return frame118WarmPromise;
+};
+
 const oldLoad=load;
 load=async function(mode){const id=++token;clearTimeout(timer);if(frame115ShowCatalogView('browse:'+mode))return;page=1;modeForMore=mode;$('title').textContent=mode==='popular'?'Popular anime':mode==='crunchyroll'?'Crunchyroll picks':'Trending anime';$('subtitle').textContent=mode==='crunchyroll'?'Discover favorites · streaming varies by region':mode==='popular'?'All-time favorites':'Currently trending';$('results').innerHTML='';$('more').classList.add('hidden');notice('Loading anime posters…');try{const url='https://api.jikan.moe/v4/top/anime?limit=25&sfw=true';const data=await getAnime(url,mode,null,1);if(id!==token)return;show(data)}catch(e){if(id!==token)return;notice('Anime catalog unavailable. Try again.',true)}};
 const oldSearch=search;
