@@ -16,7 +16,7 @@ public final class FrameSplashView extends View {
 
     public FrameSplashView(Context context) {
         super(context);
-        setLayerType(View.LAYER_TYPE_SOFTWARE, null);
+        // Use GPU acceleration; software rasterization competes with WebView startup.
     }
 
     @Override protected void onDraw(Canvas canvas) {
@@ -32,7 +32,7 @@ public final class FrameSplashView extends View {
 
         float cx = w / 2f, cy = h * 0.39f, unit = Math.min(w, h) * 0.24f;
         // Moving spectral mist and original floating particles.
-        for (int i = 0; i < 55; i++) {
+        for (int i = 0; i < 36; i++) {
             float seed = i * 17.731f;
             float x = (float)((Math.sin(seed * 1.73 + t * (0.12 + i % 5 * 0.023)) * 0.5 + 0.5) * w);
             float y = (float)((seed * 71.3 - t * (21 + i % 7 * 3)) % (h + 70));
@@ -95,6 +95,6 @@ public final class FrameSplashView extends View {
         p.setTextSize(Math.max(10f, w*.029f));
         p.setColor(Color.rgb(160, 125, 211));
         canvas.drawText("ARISE  •  YOUR ANIME UNIVERSE", cx, h*.74f, p);
-        postInvalidateDelayed(33);
+        postInvalidateDelayed(50);
     }
 }
