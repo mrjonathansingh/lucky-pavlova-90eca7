@@ -446,10 +446,10 @@ const renderCard=(g,status)=>{
     [a.type||'Anime',a.startYear||'',upcoming?'Coming soon':(total?total+' episodes':'Episode count unavailable')].filter(Boolean).join(' · '):
     n+' saved '+(n===1?'season':'seasons');
   return '<article class="anime series-card frame96-library-card" data-group="'+safe(g.key)+'"'+(g.single?' data-frame-season="'+safe(String(a.id))+'"':'')+' data-frame96-status="'+safe(statusClass)+'">'+
-  '<div class="cover" data-action="open-series">'+(poster?'<img loading="lazy" src="'+safe(poster)+'" alt="">':'')+'</div>'+
+  '<div class="cover" data-action="open-series">'+(poster?'<img loading="lazy" decoding="async" src="'+safe(smallerPoster(poster))+'" alt="">':'')+'</div>'+
   '<div class="frame96-card-info">'+
   '<h3 data-action="open-series">'+safe(title)+'</h3>'+
-  '<p class="series-count">'+safe(meta)+'</p>'+
+  '<p class="series-count">'+safe(meta)+'</p>'+(g.items.some(x=>x.synopsis)?'<p class="frame101-library-synopsis">'+safe(String(g.items.find(x=>x.synopsis)?.synopsis||'').replace(/<[^>]*>/g,' ').slice(0,180))+'</p>':'')+
   '<span class="frame96-status-chip '+safe(statusClass)+'">'+safe(status)+'</span>'+(upcoming?'<span class="frame101-coming-soon">COMING SOON</span>':'')+
   '<div class="frame-collection-meter"><div class="frame-collection-meter-fill '+(complete?'is-green':'is-purple')+'" style="width:'+percentage.toFixed(1)+'%"></div></div>'+
   '<div class="frame-collection-meter-label">'+progressCopy+'</div>'+
