@@ -152,7 +152,12 @@
       if(output.dataset.frame121Prepared!==key){renderCalendar();output.dataset.frame121Prepared=key;}
       else updateCountdowns();
       if(cached.complete)return;
-      // Partial warmup: keep already rendered rows visible, while full refresh runs.
+      if(startupSchedulePromise){
+        // Native prewarm owns the remaining pages; don't issue duplicate fetches.
+        startupSchedulePromise.finally(()=>{if(active&&offset===0)updateCountdowns()});
+        return;
+      }
+      // Partial persisted snapshot: keep rows while a full refresh runs.
     }
     try{
       let all=[];
