@@ -7,8 +7,26 @@ android {
         applicationId 'app.frame.anime'
         minSdk 24
         targetSdk 35
-        versionCode 121
-        versionName '121.0'
+        versionCode 122
+        versionName '122.0'
+    }
+    // Only sign production/release APKs when the owner supplies a persistent
+    // keystore through encrypted GitHub Actions secrets. Never commit keys.
+    if (System.getenv('FRAME_RELEASE_STORE_FILE')) {
+        signingConfigs {
+            frameRelease {
+                storeFile file(System.getenv('FRAME_RELEASE_STORE_FILE'))
+                storePassword System.getenv('FRAME_RELEASE_STORE_PASSWORD')
+                keyAlias System.getenv('FRAME_RELEASE_KEY_ALIAS')
+                keyPassword System.getenv('FRAME_RELEASE_KEY_PASSWORD')
+            }
+        }
+        buildTypes {
+            release {
+                signingConfig signingConfigs.frameRelease
+                minifyEnabled false
+            }
+        }
     }
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_17
