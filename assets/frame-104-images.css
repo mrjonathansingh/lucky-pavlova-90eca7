@@ -1,0 +1,19 @@
+/* FRAME 104 — keep high-resolution cover art sharp on touch devices. */
+#discover .anime .cover img,
+#frame-search-screen .anime .cover img,
+#library #saved .frame96-library-card > .cover img{
+  image-rendering:auto!important;
+  filter:none!important;
+}
+@media(hover:none){
+  #discover .anime:hover .cover img,
+  #frame-search-screen .anime:hover .cover img{
+    transform:none!important;
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  #discover .anime .cover img,
+  #frame-search-screen .anime .cover img{
+    transition:none!important;
+  }
+}
