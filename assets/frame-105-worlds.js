@@ -27,6 +27,40 @@
       input.focus();
     }
   });
+
+  const screen=document.getElementById('frame-search-screen');
+  const suggestions=document.createElement('div');
+  suggestions.className='frame107-suggestions';
+  screen?.querySelector('#frame-search-controls')?.after(suggestions);
+  let recent=[];
+  try{recent=JSON.parse(localStorage.getItem('frame107_recent')||'[]');if(!Array.isArray(recent))recent=[]}catch{}
+  function renderSuggestions(){
+    suggestions.replaceChildren();
+    const group=(title,terms)=>{
+      if(!terms.length)return;
+      const h=document.createElement('h3');h.textContent=title;suggestions.append(h);
+      terms.forEach(term=>{const b=document.createElement('button');b.type='button';b.textContent=term;b.onclick=()=>{input.value=term;input.dispatchEvent(new Event('input',{bubbles:true}));input.focus()};suggestions.append(b)});
+    };
+    group('Recent searches',recent);
+    group('Explore titles',['Solo Leveling','Frieren','One Piece','Jujutsu Kaisen']);
+    suggestions.hidden=!!input?.value.trim();
+  }
+  let rememberTimer;
+  input?.addEventListener('input',()=>{
+    renderSuggestions();clearTimeout(rememberTimer);
+    const q=input.value.trim();
+    if(q.length>=2)rememberTimer=setTimeout(()=>{recent=[q,...recent.filter(x=>x!==q)].slice(0,6);try{localStorage.setItem('frame107_recent',JSON.stringify(recent))}catch{}},1200);
+  });
+  renderSuggestions();
+  const searchContent=screen?.querySelector('#frame-search-content');
+  function syncSearch(){
+    if(!screen)return;
+    const active=body.classList.contains('frame-search-mode');
+    if(active){renderSuggestions();if(searchContent)searchContent.hidden=!input.value.trim()}
+  }
+  input?.addEventListener('input',syncSearch);
+  new MutationObserver(syncSearch).observe(body,{attributes:true,attributeFilter:['class']});
+
   // The already functioning nav owns routing; this decorates the active page only.
   function sync(){
     let next='home';
