@@ -41,26 +41,26 @@ jobs:
       - name: Build installable debug APK
         working-directory: android
         run: gradle --no-daemon assembleDebug
-      - name: Prepare FRAME 119 APK
+      - name: Prepare FRAME 120 APK
         run: |
-          cp android/app/build/outputs/apk/debug/app-debug.apk FRAME-119.apk
-          test -s FRAME-119.apk
+          cp android/app/build/outputs/apk/debug/app-debug.apk FRAME-120.apk
+          test -s FRAME-120.apk
       - uses: actions/upload-artifact@v4
         with:
-          name: FRAME-119-Android-APK
-          path: FRAME-119.apk
+          name: FRAME-120-Android-APK
+          path: FRAME-120.apk
           retention-days: 30
       - name: Publish direct APK download
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          if gh release view frame-119-android >/dev/null 2>&1; then
-            gh release upload frame-119-android FRAME-119.apk --clobber
+          if gh release view frame-120-android >/dev/null 2>&1; then
+            gh release upload frame-120-android FRAME-120.apk --clobber
           else
-            gh release create frame-119-android FRAME-119.apk \
-              --title "FRAME 119 — Android APK" \
-              --notes "Installable Android debug build of FRAME 119. Bundles the FRAME interface and artwork locally and caches viewed posters. Internet is required for new anime content. Android 7.0 or newer. APK is debug-signed for testing, not Play Store distribution." \
+            gh release create frame-120-android FRAME-120.apk \
+              --title "FRAME 120 — Android APK" \
+              --notes "Installable Android debug build of FRAME 120. Bundles the FRAME interface and artwork locally and caches viewed posters. Internet is required for new anime content. Android 7.0 or newer. APK is debug-signed for testing, not Play Store distribution." \
               --prerelease \
               --target "${{ github.sha }}"
           fi
