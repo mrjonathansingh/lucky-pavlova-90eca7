@@ -67,14 +67,38 @@ function groupsCount(list){
  for(const x of list)seen.add(groupKey(x));
  return seen.size;
 }
+/* FRAME 102 — category counts follow the whole anime, not each individual season. */
 function countLabels(){
  const list=library(),series=groupsCount(list);
  shell.querySelector('[data-frame101-series]').textContent=String(series);
  shell.querySelector('[data-frame101-seasons]').textContent=String(list.length);
+ const grouped=new Map();
+ for(const entry of list){
+   const key=groupKey(entry);
+   if(!grouped.has(key))grouped.set(key,[]);
+   grouped.get(key).push(entry);
+ }
+ const counts=Object.fromEntries(statusValues.map(status=>[status,0]));
+ counts.All=grouped.size;
+ for(const entries of grouped.values()){
+   const released=entries.filter(a=>a.releaseStatus!=='NOT_YET_RELEASED');
+   const eligible=released.length?released:entries;
+   const statuses=eligible.map(a=>a.status||'Plan to Watch');
+   let status='Plan to Watch';
+   if(released.length&&released.every(a=>a.status==='Completed'))status='Completed';
+   else if(statuses.includes('Watching'))status='Watching';
+   else if(statuses.includes('On Hold'))status='On Hold';
+   else if(statuses.includes('Dropped')&&!statuses.includes('Plan to Watch'))status='Dropped';
+   else if(statuses.includes('Completed')&&statuses.includes('Plan to Watch'))status='Watching';
+   else if(statuses.includes('Up to Date')&&!statuses.includes('Plan to Watch'))status='Up to Date';
+   else if(statuses.includes('Plan to Watch'))status='Plan to Watch';
+   else if(statuses.includes('Completed'))status='Completed';
+   else if(statuses.includes('Dropped'))status='Dropped';
+   counts[status]++;
+ }
  for(const value of statusValues){
-  const records=value==='All'?list:list.filter(a=>(a.status||'Plan to Watch')===value);
-  const out=shell.querySelector('[data-frame101-stat="'+value+'"]');
-  if(out)out.textContent=String(value==='All'?groupsCount(list):groupsCount(records));
+   const out=shell.querySelector('[data-frame101-stat="'+value+'"]');
+   if(out)out.textContent=String(counts[value]||0);
  }
  const selected=savedFilter?.value||'All';
  for(const btn of filters.querySelectorAll('[data-frame101-status]')){
@@ -159,6 +183,17 @@ try{
   localStorage.setItem(key,'yes');
   const button=shell.querySelector('.frame97-view-chooser [data-frame97-view="series"]');
   if(button&&!button.classList.contains('active'))button.click();
+ }
+}catch{}
+
+/* FRAME 102 — start the poster gallery in By series mode once.
+   The user's choice after the upgrade is retained. */
+try{
+ const key='frame102_gallery_default_done_v1';
+ if(localStorage.getItem(key)!=='yes'){
+  localStorage.setItem(key,'yes');
+  const series=shell.querySelector('.frame97-view-chooser [data-frame97-view="series"]');
+  if(series&&!series.classList.contains('active'))series.click();
  }
 }catch{}
 
