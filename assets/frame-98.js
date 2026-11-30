@@ -7,7 +7,7 @@ const KEY='frame_fresh_library_v1';
 if(!collection||!library)return;
 const escapeHtml=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const normalize=x=>String(x||'').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim().replace(/\s+/g,' ');
-const statusOf=s=>['Completed','Plan to Watch','Watching','On Hold','Dropped'].includes(s)?s:'Watching';
+const statusOf=s=>['Completed','Plan to Watch','Watching','Up to Date','On Hold','Dropped'].includes(s)?s:'Watching';
 const safePoster=x=>/^https:\/\//i.test(String(x||''))?String(x):'';
 const getSaved=()=>{try{const data=JSON.parse(localStorage.getItem(KEY)||'[]');return Array.isArray(data)?data:[]}catch{return []}};
 const existingNames=items=>new Set(items.map(x=>normalize(x.title)).filter(Boolean));
@@ -211,7 +211,7 @@ function renderRows(){
     '<small>'+escapeHtml(r.item.sourceStatus)+'</small>'+
     '<span class="frame98-match-flag '+(r.already?'saved':isConfident?'matched':'review')+'">'+flag+'</span>'+
     (best?'<label>Catalog match<select class="frame98-candidate" data-index="'+i+'">'+r.options.map((m,j)=>'<option value="'+j+'" '+(j===r.chosen?'selected':'')+'>'+escapeHtml(nameOf(m))+(m.seasonYear?' · '+m.seasonYear:'')+'</option>').join('')+'</select></label>':'<p class="frame98-error">'+escapeHtml(r.error||'Official anime listing not found. Search again or check the screenshot title.')+'</p>')+
-    (best&&!r.already?'<label>Restore status<select class="frame98-status" data-index="'+i+'">'+['Watching','Plan to Watch','Completed','On Hold'].map(s=>'<option '+(s===r.item.status?'selected':'')+'>'+escapeHtml(s)+'</option>').join('')+'</select></label>':'')+
+    (best&&!r.already?'<label>Restore status<select class="frame98-status" data-index="'+i+'">'+['Watching','Up to Date','Plan to Watch','Completed','On Hold'].map(s=>'<option '+(s===r.item.status?'selected':'')+'>'+escapeHtml(s)+'</option>').join('')+'</select></label>':'')+
     '</div></div>';
  }).join('');
  updateSummary();
