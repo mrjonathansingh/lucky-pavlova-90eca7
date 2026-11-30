@@ -450,7 +450,7 @@ const renderCard=(g,status)=>{
   '<div class="frame96-card-info">'+
   '<h3 data-action="open-series">'+safe(title)+'</h3>'+
   '<p class="series-count">'+safe(meta)+'</p>'+
-  '<span class="frame96-status-chip '+safe(statusClass)+'">'+safe(status)+'</span>'+
+  '<span class="frame96-status-chip '+safe(statusClass)+'">'+safe(status)+'</span>'+(upcoming?'<span class="frame101-coming-soon">COMING SOON</span>':'')+
   '<div class="frame-collection-meter"><div class="frame-collection-meter-fill '+(complete?'is-green':'is-purple')+'" style="width:'+percentage.toFixed(1)+'%"></div></div>'+
   '<div class="frame-collection-meter-label">'+progressCopy+'</div>'+
   '<div class="frame-collection-actions"><button class="series-open" data-action="open-series">'+(inSeasons?'Open season ↗':'Seasons & episodes ↗')+'</button>'+
@@ -482,6 +482,38 @@ save();
 
 
 /* FRAME 101 — save an anime/franchise with clear, verified device feedback. */
+/* FRAME 101 — add missing metadata only; never overwrite tracking or watch statuses.
+   Used by the on-demand catalog refresher in the library. */
+window.frameMergeVerifiedAnimeMetadata=function(records){
+ if(!Array.isArray(records)||!records.length)return 0;
+ let updated=0;
+ for(const patch of records){
+  const entry=library.find(a=>String(a.id)===String(patch.id));
+  if(!entry)continue;
+  let changed=false;
+  if(!entry.synopsis&&typeof patch.synopsis==='string'&&patch.synopsis.length>15){
+   entry.synopsis=patch.synopsis.slice(0,2500);changed=true;
+  }
+  if(!validEpisodes(entry.total)&&validEpisodes(patch.total)){
+   entry.total=validEpisodes(patch.total);changed=true;
+  }
+  if(!entry.poster&&typeof patch.poster==='string'&&/^https:\/\//.test(patch.poster)){
+   entry.poster=patch.poster;changed=true;
+  }
+  if(!entry.releaseStatus&&typeof patch.releaseStatus==='string'){
+   entry.releaseStatus=patch.releaseStatus;changed=true;
+  }
+  if(!entry.releaseDate&&patch.releaseDate?.year){
+   entry.releaseDate=patch.releaseDate;changed=true;
+  }
+  if(!entry.startYear&&patch.releaseDate?.year){
+   entry.startYear=patch.releaseDate.year;changed=true;
+  }
+  if(changed)updated++;
+ }
+ if(updated){save();renderLibrary()}
+ return updated;
+};
 const savingSeries=new Set();
 function frameAnnounceSave(title,added,already,success=true){
  if(!success){showToast('Could not save to this device. Check browser storage.');return}
@@ -639,12 +671,12 @@ const items=sortedGroup(),selected=items.find(x=>String(x.id)===activeSeasonId)|
 activeSeasonId=String(selected.id);
 const name=selected.seriesName||base(selected.title)||selected.title,watched=finiteWatch(selected.watched),total=finiteWatch(selected.total),pct=total?Math.min(100,Math.round(watched/total*100)):0;
 el('detail-body').innerHTML='<div class="frame-series-header frame-series-cinematic"><div class="frame-series-art">'+(selected.poster?'<img src="'+safe(selected.poster)+'" alt="" referrerpolicy="no-referrer">':'')+'</div><div class="frame-series-overlay"></div><div class="frame-series-content"><div class="frame-kicker">FRAME ORIGINAL TRACKER / YOUR LIBRARY</div><h2>'+safe(name)+'</h2><p>'+items.length+' saved '+(items.length===1?'season':'seasons')+' <span class="frame-series-separator">·</span> '+watched+' episodes watched</p><div class="frame-series-hero-meter"><span style="width:'+pct+'%"></span></div><div class="frame-series-hero-footer"><span>SEASON '+(items.indexOf(selected)+1)+' IN PROGRESS</span><strong>'+pct+'%</strong></div></div></div>'+
-'<div class="frame-season-strip">'+items.map((x,i)=>'<button class="frame-season-tile '+(String(x.id)===activeSeasonId?'active':'')+'" data-select-season="'+safe(x.id)+'">'+(x.poster?'<img src="'+safe(x.poster)+'" loading="lazy" alt="">':'<div class="frame-no-poster"></div>')+'<strong>'+safe(x.title||'Season '+(i+1))+'</strong><small>'+(x.total==null?'Count pending':safe(x.total)+' episodes')+'</small></button>').join('')+'</div><button type="button" class="frame-find-seasons" data-find-seasons>Find missing seasons</button>'+
+'<div class="frame-season-strip">'+items.map((x,i)=>'<button class="frame-season-tile '+(String(x.id)===activeSeasonId?'active':'')+'" data-select-season="'+safe(x.id)+'">'+(x.poster?'<img src="'+safe(x.poster)+'" loading="lazy" decoding="async" alt="">':'<div class="frame-no-poster"></div>')+'<strong>'+safe(x.title||'Season '+(i+1))+'</strong><small>'+(x.releaseStatus==='NOT_YET_RELEASED'?'Coming soon · Release date '+(x.releaseDate?.year||'TBA'):(validEpisodes(x.total)?safe(validEpisodes(x.total))+' episodes':'Episode count unavailable'))+'</small></button>').join('')+'</div><button type="button" class="frame-find-seasons" data-find-seasons>Find missing seasons</button>'+
 '<div id="frame-season-discovery" class="frame-season-discovery" hidden></div><div class="frame-series-tabs"><button class="active" data-series-tab="episodes">▷ Episodes</button><button data-series-tab="details">Season details</button></div>'+
 '<div class="frame-progress-head"><h3>Season progress</h3><span>'+pct+'%</span></div><div class="frame-progress-bar"><div style="width:'+pct+'%"></div></div>'+
 '<div class="frame-progress-foot"><strong>'+watched+' watched</strong><span>'+(total?Math.max(0,total-watched)+' left':'Total unknown')+'</span></div>'+
 '<div class="frame-season-actions"><label><span>Jump to episode</span><input data-series-edit="watched" inputmode="numeric" type="number" min="0" max="99999" value="'+watched+'"></label><label><span>Status</span><select data-series-edit="status">'+['Plan to Watch','Watching','Up to Date','Completed','On Hold','Dropped'].map(v=>'<option '+(selected.status===v?'selected':'')+'>'+v+'</option>').join('')+'</select></label></div>'+
-'<div id="frame-season-description" hidden><h3>About this season</h3><p>'+safe(selected.synopsis||'No official description available for this season.')+'</p></div><div class="frame-episode-title"><h3>Episodes</h3><span>'+safe(selected.title)+'</span></div><div id="frame-episode-results" class="frame-episode-results"><p class="frame-episode-loading">Loading episode titles…</p></div>';
+'<div id="frame-season-description"><h3>About this season</h3><p>'+safe(selected.synopsis||'Description not available yet. Use Refresh missing details in My List to retry.')+'</p></div><div class="frame-episode-title"><h3>Episodes</h3><span>'+safe(selected.title)+'</span></div><div id="frame-episode-results" class="frame-episode-results"><p class="frame-episode-loading">Loading episode titles…</p></div>';
 }
 const episodeCache=new Map();
 const EPISODE_STORE='frame_episode_titles_v1';
@@ -695,6 +727,7 @@ return null;
 async function loadSeriesEpisodes(){
 const req=++seriesRequest,id=activeSeasonId,items=sortedGroup(),a=items.find(x=>String(x.id)===id),target=el('frame-episode-results');
 if(!a||!target)return;
+if(a.releaseStatus==='NOT_YET_RELEASED'){target.innerHTML='<p class="frame101-upcoming-note"><strong>Coming soon</strong> · This season is not released yet. Release date '+(a.releaseDate?.year||'TBA')+'. Episode information will appear when confirmed.</p>';return}
 const cacheKey=String(a.id),cached=episodeCache.get(cacheKey);
 let total=finiteWatch(a.total)||finiteWatch(cached?.total)||0,verifiedTotal=0,malId=String(a.id).startsWith('ani-')?(cached?.malId||null):Number(a.id);
 const map=new Map((cached?.episodes||[]).filter(x=>Number(x.n)>0&&(!total||Number(x.n)<=total)).map(x=>[x.n,x]));
