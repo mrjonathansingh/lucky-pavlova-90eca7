@@ -24,6 +24,20 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.10.2'
+      - name: Bundle FRAME website into the APK
+        run: |
+          set -euo pipefail
+          mkdir -p android/app/src/main/assets/frame_site/assets
+          cp index.html android/app/src/main/assets/frame_site/
+          cp -R assets/. android/app/src/main/assets/frame_site/assets/
+          for f in manifest.webmanifest sw.js; do
+            if [ -f "$f" ]; then cp "$f" android/app/src/main/assets/frame_site/; fi
+          done
+          find . -maxdepth 1 -type f \( -name '*.png' -o -name '*.ico' -o -name '*.svg' \) -exec cp {} android/app/src/main/assets/frame_site/ \;
+          test -s android/app/src/main/assets/frame_site/index.html
+          test -s android/app/src/main/assets/frame_site/assets/frame-core.js
+          echo "Bundled FRAME site:"
+          du -sh android/app/src/main/assets/frame_site
       - name: Build installable debug APK
         working-directory: android
         run: gradle --no-daemon assembleDebug
