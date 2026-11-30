@@ -549,3 +549,23 @@ body[data-frame-section="search"] #frame-search-screen .frame-search-title{font-
  body:is([data-frame-section="discover"],[data-frame-section="library"],[data-frame-section="search"]) nav.bottom{left:8px!important;right:8px!important;bottom:max(7px,env(safe-area-inset-bottom))!important;width:auto!important;border-radius:24px!important;padding:6px!important;backdrop-filter:blur(20px);border:1px solid var(--frame105-edge)!important}
  body:is([data-frame-section="discover"],[data-frame-section="library"],[data-frame-section="search"]) nav.bottom button[data-nav]{flex:1;min-width:0;padding:8px 4px!important}
 }
+
+/* FRAME 107: distinct archive and search experiences */
+body[data-frame-section="library"] .app>.hero,body[data-frame-section="library"] .app>.search,body[data-frame-section="library"] .app>.tabs,body[data-frame-section="search"] .app>.hero,body[data-frame-section="search"] .app>.tabs{display:none!important}
+body[data-frame-section="library"] .app::before{height:390px;background:linear-gradient(0deg,#071210 0%,#07121000 65%),linear-gradient(90deg,#04130eea,#04130e55),url("https://cdn.wallpapersafari.com/66/76/EDKMoQ.jpg") 85% 30%/cover no-repeat;opacity:.48}
+body[data-frame-section="library"] .frame106-library-title{padding:35px 0 24px!important}
+body[data-frame-section="library"] .frame106-library-title h1{color:#eafff2!important;font-size:clamp(36px,8vw,64px)!important}
+body[data-frame-section="library"] .frame106-library-title small{color:#d4c58b!important}
+body[data-frame-section="library"] #library .library-head{margin-top:12px!important}
+body[data-frame-section="search"]{--frame105-edge:#69748280;--frame105-light:#d9e0ea;background:#090b10!important}
+body[data-frame-section="search"] #frame-world-backdrop{background:radial-gradient(ellipse at top,#202630,#090b10 65%)!important}
+body[data-frame-section="search"] #frame-search-screen .frame-search-title{font:700 25px system-ui!important;margin:0 0 8px!important}
+body[data-frame-section="search"] #frame-search-screen .search{border-color:#697482!important;box-shadow:none!important;background:#151922!important;border-radius:14px!important}
+body[data-frame-section="search"] nav.bottom{background:#11151ded!important;border-color:#697482!important;box-shadow:none!important}
+body[data-frame-section="search"] nav.bottom button.on{background:#303743!important;color:#fff!important;box-shadow:none!important}
+body[data-frame-section="search"] nav.bottom button.on span{color:#e1e7ef!important}
+.frame107-suggestions{margin:20px 0 24px}
+.frame107-suggestions h3{font-size:14px;color:#dce3ed;margin:18px 0 10px}
+.frame107-suggestions button{border:1px solid #434b58;background:#181d26;color:#e1e7ef;border-radius:20px;padding:9px 13px;margin:0 6px 8px 0}
+body[data-frame-section="discover"] .tabs [data-view="library"]{display:none!important}
+body[data-frame-section="discover"] .app::before{mask-image:linear-gradient(#000 65%,transparent)}
