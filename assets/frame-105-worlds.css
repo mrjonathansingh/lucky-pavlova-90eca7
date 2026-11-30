@@ -615,24 +615,56 @@ body[data-frame-section="library"] .frame106-library-title small{color:#a9e7ce!i
 body[data-frame-section="library"] .frame106-library-title h1{color:#edf9f3!important}
 body[data-frame-section="library"] nav.bottom{border-color:#498c7466!important}
 
-/* FRAME 112 — locally hosted original statue artwork, My List only. */
-body[data-frame-section="library"] .app::before{
- height:clamp(380px,100vw,520px);
- background:linear-gradient(0deg,#090b0d 0%,#090b0d00 48%),linear-gradient(90deg,#06110f70 0%,#06110f12 58%,#06110f45 100%),url("./frame-112-statue.webp") center 65px / min(100%,540px) auto no-repeat,#090f0e!important;
- filter:none;opacity:1;mask-image:none;pointer-events:none;
-}
-body[data-frame-section="library"] .frame106-library-title{min-height:clamp(180px,55vw,280px);box-sizing:border-box;text-shadow:0 2px 12px #000,0 1px 4px #000;}
-body[data-frame-section="library"] .app>header.top{background:#07150fd9!important;}
 
-/* FRAME 113 — frame the statue without enlarging the small image; soften edges. */
-body[data-frame-section="library"] .app::before{
- height:clamp(350px,94vw,505px);
- background:
- linear-gradient(180deg,transparent 35%,#090b0d22 60%,#090b0d 97%),
- radial-gradient(ellipse 43% 49% at 50% 49%,transparent 40%,#090f0e55 78%,#090f0e 100%),
- url("./frame-112-statue.webp") center 78px / min(80%,360px) auto no-repeat,#090f0e!important;
- opacity:1;filter:none;mask-image:linear-gradient(#000 72%,transparent 100%);
+/* FRAME 114 — approved Monarch's Vault concept, using the original preview artwork. */
+body[data-frame-section="library"]{--frame105-edge:#286b5966;--frame105-light:#64e9c6;--frame105-glow:#36c7a51a;background:#04110f!important;color:#f3faf6!important}
+body[data-frame-section="library"] #frame-world-backdrop,
+body[data-frame-universe="shadow"][data-frame-section="library"] #frame-world-backdrop{
+ background:linear-gradient(180deg,#03100e,#061916 42%,#030e0d)!important;
 }
-body[data-frame-section="library"] .frame106-library-title{min-height:clamp(160px,48vw,240px);text-shadow:0 2px 12px #000,0 1px 5px #000;}
-body[data-frame-universe="shadow"][data-frame-section="library"] #frame-world-backdrop{background:radial-gradient(ellipse at 50% 0%,#101e19,#090b0d 65%)!important;}
-@media(min-width:701px){body[data-frame-section="library"] .app::before{background-position:center,center,center 78px!important;}}
+body[data-frame-section="library"] .app::before{
+ content:"";position:absolute;inset:0 0 auto;height:clamp(360px,100vw,565px);z-index:-1;pointer-events:none;
+ background:
+ linear-gradient(180deg,#03100e33 0%,transparent 22%,transparent 60%,#04110f 99%),
+ linear-gradient(90deg,#03100e66 0%,transparent 36%,transparent 85%,#03100e22 100%),
+ url("./frame-114-statue.webp") left 26px / 122% auto no-repeat,#04110f!important;
+ filter:none;opacity:1;mask-image:linear-gradient(#000 72%,transparent 100%);
+}
+body[data-frame-section="library"] .app>header.top,
+body[data-frame-universe="shadow"][data-frame-section="library"] .app>header.top{
+ background:linear-gradient(180deg,#03100e7a,transparent)!important;box-shadow:none!important;border:0!important;min-height:76px!important;
+}
+body[data-frame-section="library"] .app>header.top::before{display:none!important}
+body[data-frame-section="library"] .app>header.top .frame-build{color:#bdc5c3!important}
+body[data-frame-section="library"] .frame106-library-title{
+ min-height:clamp(158px,43vw,260px);box-sizing:border-box;padding:18px 0 10px!important;
+ text-shadow:0 2px 8px #000,0 1px 3px #000;
+}
+body[data-frame-section="library"] .frame106-library-title h1{font-size:clamp(32px,8vw,58px)!important;color:#fff!important;letter-spacing:-.7px;line-height:1.08}
+body[data-frame-section="library"] .frame106-library-title small{color:#e2d392!important;letter-spacing:1px}
+body[data-frame-section="library"] #library .heading.library-head{margin:12px 0 14px!important}
+body[data-frame-section="library"] #library .heading.library-head h2{color:#f7fcf8!important}
+body[data-frame-section="library"] #library :is(.frame101-overview,.frame101-library-controls,.frame101-secondary){
+ background:#061512ed!important;border-color:#31584c88!important;box-shadow:none!important;
+}
+body[data-frame-section="library"] #library .frame101-secondary{background:transparent!important}
+body[data-frame-section="library"] #library .frame101-overview-copy small{color:#5ce4c4!important}
+body[data-frame-section="library"] #library .frame101-overview-copy p{color:#b8cac4!important}
+body[data-frame-section="library"] #library .frame101-overview-numbers>span{background:#071e18!important;border-color:#266d58!important;color:#63dfbe!important}
+body[data-frame-section="library"] #library .frame101-overview-numbers strong{color:#65ecca!important}
+body[data-frame-section="library"] #library :is(.frame101-status-filters button,.frame97-view-chooser,.frame101-tools-button,.frame101-library-search){
+ background:#101c1b!important;border-color:#3c5350!important;color:#e2ebe7!important;
+}
+body[data-frame-section="library"] #library :is(.frame101-status-filters button.active,.frame97-view-chooser button.active){
+ background:linear-gradient(120deg,#e5d99d,#c9bd76)!important;color:#071710!important;border-color:#6cae8d!important;
+}
+body[data-frame-section="library"] #library .frame101-status-filters button>span{background:#09523f!important;color:#c5ffec!important}
+body[data-frame-section="library"] #library .frame101-secondary-right #frame-command-sort{background:#07382d!important;color:#65ecca!important;border-color:#1c6954!important}
+body[data-frame-section="library"] nav.bottom{background:#071715ed!important;border-color:#42635a!important;box-shadow:none!important}
+body[data-frame-section="library"] nav.bottom button.on{background:#08382d!important;color:#65ecca!important;box-shadow:inset 0 0 0 1px #249d7a!important}
+body[data-frame-section="library"] nav.bottom button.on span{color:#65ecca!important}
+@media(min-width:701px){
+ body[data-frame-section="library"] .app::before{
+ background:linear-gradient(180deg,transparent 38%,#04110f 100%),linear-gradient(90deg,#04110f 0%,#04110f44 35%,transparent 70%,#04110f 100%),url("./frame-114-statue.webp") right top / min(90%,1086px) auto no-repeat,#04110f!important;
+ }
+}
