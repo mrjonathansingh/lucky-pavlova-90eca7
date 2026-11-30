@@ -179,7 +179,7 @@ const generation=++detailGeneration,a=catalog.find(x=>String(x.mal_id)===id)||li
 $('details').classList.remove('hidden');/* Modal scrolls independently; never lock the entire page. */
 const title=a.title_english||a.title,poster=img(a,true);
 $('detail-body').innerHTML='<div class="detail-head">'+(poster?'<img src="'+esc(poster)+'" alt="">':'')+'<div><h2>'+esc(title)+'</h2><p>Series overview</p><button class="detail-add" id="detail-save">Save to my list</button></div></div><h3>About</h3><p id="synopsis">'+esc(cleanTitle(a.synopsis)||'Loading description…')+'</p><h3>Seasons</h3><div id="season-list" class="season-loading">Finding seasons…</div><h3 id="episode-heading">Episodes</h3><div id="episode-guide" class="section-note">Choose a season to see its episodes.</div>';
-$('detail-save').onclick=()=>{if(library.some(x=>String(x.id)===id)){showToast('Already saved');return}library.unshift({id,title,poster,total:a.episodes??a.total??null,watched:0,status:'Plan to Watch',type:a.type||'Anime',synopsis:a.synopsis||''});save();showToast('Saved to your list')};
+$('detail-save').onclick=async()=>{const button=$('detail-save');if(!button)return;button.disabled=true;button.textContent='Saving anime & seasons…';await saveEntireAnime(a);if(button.isConnected){button.disabled=false;button.textContent=inLibrary(a)?'✓ Saved to My List':'Save to My List'}};
 try{
 const fallbackSeason={id:id.startsWith('ani-')?Number(id.slice(4)):0,idMal:id.startsWith('ani-')?null:Number(id),title:{english:title,romaji:title},coverImage:{large:poster},description:a.synopsis||'',episodes:Number(a.episodes||a.total)||null,format:a.type||'TV',seasonYear:null,startDate:{year:null},streamingEpisodes:[]};
 let aniId=null,seasons=[];
@@ -471,29 +471,89 @@ save();
 };
 
 
+/* FRAME 101 — save an anime/franchise with clear, verified device feedback. */
 const savingSeries=new Set();
-async function saveEntireAnime(a){
-const id=String(a.mal_id??a.id),title=a.title_english||a.title||'Anime';
-if(savingSeries.has(id))return;savingSeries.add(id);showToast('Finding all seasons…');
-try{
-const aniId=id.startsWith('ani-')?Number(id.slice(4)):await malToAni(id);
-const seasons=aniId?await collectSeasons(aniId):[];
-if(!seasons.length)throw Error('No connected seasons returned');
-const existing=seasons.map(m=>library.find(x=>String(x.id)===String(m.idMal)||String(x.id)==='ani-'+m.id)).filter(Boolean);
-const seriesKey=existing.find(x=>x.seriesKey)?.seriesKey||('series-'+seasons[0].id);
-const seriesName=existing.find(x=>x.seriesName)?.seriesName||seasons[0].title.english||seasons[0].title.romaji||base(title);
-let added=0;
-for(const m of seasons){
-const sid=m.idMal?String(m.idMal):'ani-'+m.id;
-let entry=library.find(x=>String(x.id)===sid||String(x.id)==='ani-'+m.id);
-if(entry){entry.seriesKey=seriesKey;entry.seriesName=seriesName;entry.startYear=m.startDate?.year||m.seasonYear||0;if(entry.total==null&&m.episodes!=null)entry.total=m.episodes;continue}
-library.push({id:sid,seriesKey,seriesName,startYear:m.startDate?.year||m.seasonYear||0,title:m.title.english||m.title.romaji||title,poster:m.coverImage?.large||img(a),total:m.episodes??null,watched:0,status:'Plan to Watch',type:m.format||'TV',synopsis:cleanTitle(m.description||'')});added++;
+function frameAnnounceSave(title,added,already,success=true){
+ if(!success){showToast('Could not save to this device. Check browser storage.');return}
+ const message=added>0?'Saved to My List ✓':already?'Already in My List ✓':'Saved to My List ✓';
+ showToast(message);
+ window.dispatchEvent(new CustomEvent('frame:series-saved',{detail:{title,added,already}}));
+ for(const button of document.querySelectorAll('#results .add')){
+  const id=button.closest('[data-id]')?.dataset.id;
+  const anime=catalog.find(x=>String(x.mal_id)===id);
+  if(anime&&inLibrary(anime)){
+   button.classList.add('saved');
+   button.textContent='✓';
+   button.disabled=false;
+   button.setAttribute('aria-label','Saved to My List');
+   button.setAttribute('aria-pressed','true');
+   const card=button.closest('.anime');
+   if(card&&!card.querySelector('.frame101-saved-tag')){
+    card.querySelector('h3')?.insertAdjacentHTML('afterend','<span class="frame101-saved-tag">✓ Saved to My List</span>');
+   }
+  }
+ }
 }
-save();renderLibrary();showToast(added?added+' seasons saved':'All available seasons saved');
-}catch{
-if(!library.some(x=>String(x.id)===id)){library.push({id,title,poster:img(a),total:a.episodes??a.total??null,watched:0,status:'Plan to Watch',type:a.type||'Anime'});save();renderLibrary()}
-showToast('Saved anime. More seasons checked when opened');
-}finally{savingSeries.delete(id);document.querySelectorAll('#results .add').forEach(b=>{const item=b.closest('[data-id]');if(item&&library.some(x=>String(x.id)===item.dataset.id)){b.classList.add('saved');b.textContent='✓'}})}
+async function saveEntireAnime(a){
+ const id=String(a.mal_id??a.id),title=a.title_english||a.title||'Anime';
+ if(savingSeries.has(id))return;
+ savingSeries.add(id);
+ const button=document.querySelector('#results [data-id="'+CSS.escape(id)+'"] .add');
+ if(button){button.disabled=true;button.textContent='…';button.setAttribute('aria-label','Saving '+title)}
+ showToast('Checking available seasons…');
+ let added=0,already=0,lookupSucceeded=false;
+ try{
+  const aniId=id.startsWith('ani-')?Number(id.slice(4)):await malToAni(id);
+  const seasons=aniId?await collectSeasons(aniId):[];
+  if(seasons.length){
+   lookupSucceeded=true;
+   const existing=seasons.map(m=>library.find(x=>String(x.id)===String(m.idMal)||String(x.id)==='ani-'+m.id)).filter(Boolean);
+   const seriesKey=existing.find(x=>x.seriesKey)?.seriesKey||('series-'+seasons[0].id);
+   const seriesName=existing.find(x=>x.seriesName)?.seriesName||seasons[0].title.english||seasons[0].title.romaji||base(title);
+   for(const m of seasons){
+    const sid=m.idMal?String(m.idMal):'ani-'+m.id;
+    const entry=library.find(x=>String(x.id)===sid||String(x.id)==='ani-'+m.id);
+    const releaseStatus=m.status||'';
+    const releaseDate=m.startDate?.year?{year:m.startDate.year,month:m.startDate.month||null,day:m.startDate.day||null}:null;
+    if(entry){
+      already++;
+      entry.seriesKey=entry.seriesKey||seriesKey;
+      entry.seriesName=entry.seriesName||seriesName;
+      entry.startYear=entry.startYear||m.startDate?.year||m.seasonYear||0;
+      if(entry.total==null&&Number(m.episodes)>0)entry.total=Number(m.episodes);
+      if(!entry.synopsis&&m.description)entry.synopsis=cleanTitle(m.description);
+      if(!entry.releaseStatus&&releaseStatus)entry.releaseStatus=releaseStatus;
+      if(!entry.releaseDate&&releaseDate)entry.releaseDate=releaseDate;
+      continue;
+    }
+    library.push({
+      id:sid,seriesKey,seriesName,startYear:m.startDate?.year||m.seasonYear||0,
+      title:m.title.english||m.title.romaji||title,poster:m.coverImage?.large||img(a,true),
+      total:Number(m.episodes)>0?Number(m.episodes):null,watched:0,status:'Plan to Watch',
+      type:m.format||'TV',synopsis:cleanTitle(m.description||''),releaseStatus,releaseDate
+    });
+    added++;
+   }
+  }
+ }catch(error){console.warn('FRAME franchise search unavailable; saving the identified anime',error)}
+ if(!lookupSucceeded){
+  const existing=library.find(x=>String(x.id)===id);
+  if(existing)already++;
+  else{
+   library.push({id,title,poster:img(a,true),total:Number(a.episodes??a.total)>0?Number(a.episodes??a.total):null,
+     watched:0,status:'Plan to Watch',type:a.type||'Anime',synopsis:cleanTitle(a.synopsis||'')});
+   added++;
+  }
+ }
+ const ok=save();
+ renderLibrary();
+ frameAnnounceSave(title,added,already,ok);
+ if(ok&&!lookupSucceeded)showToast('✓ Anime saved — check for additional seasons inside its page');
+ if(!ok&&added){ // Do not leave an unsaved entry visually marked as persisted.
+   library=JSON.parse(localStorage.getItem(KEY)||'[]');renderLibrary();
+ }
+ savingSeries.delete(id);
+ if(button&&button.isConnected){button.disabled=false;if(!inLibrary(a)){button.classList.remove('saved');button.textContent='+'}}
 }
 el('results').addEventListener('click',e=>{
 const button=e.target.closest('[data-action="add"]');if(!button)return;
