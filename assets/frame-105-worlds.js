@@ -52,8 +52,26 @@
     updateCountdowns();
   }
   function updateCountdowns(){calendar.querySelectorAll('[data-airing]').forEach(el=>{let minutes=Math.ceil((Number(el.dataset.airing)*1000-Date.now())/60000);el.textContent=minutes<=0?'Aired':Math.floor(minutes/1440)+'d '+Math.floor(minutes%1440/60)+'h '+minutes%60+'m remaining'})}
-  // FRAME 118: warm the current schedule without opening its screen.
-  // Uses the same cache as loadCalendar, so the first tap can be immediate.
+  /* FRAME 121: build the hidden Schedule rows during launch and persist them.
+     Never modify active navigation while populating the archive. */
+  const scheduleStorageKey='frame121_schedule_v1';
+  const currentWeekKey=()=>{
+    const start=new Date();start.setHours(0,0,0,0);
+    return start.toDateString();
+  };
+  const saveSchedule=(key,all,complete)=>{
+    try{
+      localStorage.setItem(scheduleStorageKey,
+        JSON.stringify({key,time:Date.now(),complete,entries:all}));
+    }catch{}
+  };
+  const storedSchedule=(()=>{
+    try{
+      const hit=JSON.parse(localStorage.getItem(scheduleStorageKey)||'null');
+      return hit&&hit.key===currentWeekKey()&&Date.now()-hit.time<45*60000&&
+        Array.isArray(hit.entries)?hit:null;
+    }catch{return null}
+  })();
   let startupSchedulePromise=null;
   window.frameWarmSchedule=function(){
     if(startupSchedulePromise)return startupSchedulePromise;
@@ -61,37 +79,81 @@
       const start=new Date();start.setHours(0,0,0,0);
       const end=new Date(start);end.setDate(end.getDate()+7);
       const key=start.toDateString();
-      if(weekCache.has(key))return;
+      const last=new Date(end);last.setDate(last.getDate()-1);
+      calendar.querySelector('[data-range]').textContent=dayFormat.format(start)+' – '+dayFormat.format(last);
+      if(storedSchedule){
+        entries=storedSchedule.entries;
+        weekCache.set(key,{entries,time:Date.now(),complete:storedSchedule.complete});
+        renderCalendar();
+        output.dataset.frame121Prepared=key;
+        const initial=Array.from(output.querySelectorAll('img')).slice(0,18);
+        for(const img of initial){img.loading='eager';img.decoding='async'}
+        if(storedSchedule.complete)return true;
+      }
       const query='query($page:Int,$start:Int,$end:Int){Page(page:$page,perPage:50){pageInfo{hasNextPage} airingSchedules(airingAt_greater:$start,airingAt_lesser:$end,sort:TIME){airingAt episode media{id idMal isAdult title{english romaji} coverImage{large}}}}}';
       const all=[];
       try{
+        // At least one full page of Schedule is populated before startup reveal.
         for(let page=1;page<=20;page++){
-          const r=await fetch('https://graphql.anilist.co',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({query,variables:{page,start:Math.floor(start/1000)-1,end:Math.floor(end/1000)}})});
+          const r=await fetch('https://graphql.anilist.co',{method:'POST',
+            headers:{'Content-Type':'application/json','Accept':'application/json'},
+            body:JSON.stringify({query,variables:{page,start:Math.floor(start/1000)-1,
+              end:Math.floor(end/1000)}})});
           if(!r.ok)throw Error('Schedule warmup unavailable');
           const json=await r.json();
           if(json.errors||!json.data?.Page)throw Error('Schedule warmup unavailable');
           all.push(...json.data.Page.airingSchedules.filter(e=>e.media&&!e.media.isAdult));
-          if(!json.data.Page.pageInfo.hasNextPage)break;
-        }
-        weekCache.set(key,{time:Date.now(),entries:all});
-        for(const entry of all.slice(0,12)){
-          const url=entry.media?.coverImage?.large;
-          if(typeof url==='string'&&/^https:\/\//.test(url)){
-            const img=new Image();img.src=url;
+          const complete=!json.data.Page.pageInfo.hasNextPage;
+          if(page===1){
+            entries=all.slice();
+            weekCache.set(key,{entries:entries.slice(),time:Date.now(),complete});
+            renderCalendar();
+            output.dataset.frame121Prepared=key;
+            for(const img of Array.from(output.querySelectorAll('img')).slice(0,18)){
+              img.loading='eager';img.decoding='async';
+            }
+            saveSchedule(key,entries,complete);
+            // Signal first usable Schedule without blocking on remaining weeks' entries.
+            window.dispatchEvent(new Event('frame:schedule-first-page'));
+          }
+          if(complete){
+            entries=all;weekCache.set(key,{entries:all,time:Date.now(),complete:true});
+            saveSchedule(key,all,true);
+            if(!active||offset===0){renderCalendar();output.dataset.frame121Prepared=key;}
+            return true;
           }
         }
-      }catch{/* Normal schedule navigation retains its own retry UI. */}
+        // The API caps pagination at 20; don't call this a complete week.
+        entries=all;weekCache.set(key,{entries:all,time:Date.now(),complete:false});
+        saveSchedule(key,all,false);
+        if(!active||offset===0){renderCalendar();output.dataset.frame121Prepared=key;}
+      }catch{/* The last saved schedule stays available if refresh fails. */}
+      return !!output.children.length;
     })();
     return startupSchedulePromise;
   };
+  window.frameScheduleFirstPageReady=function(){
+    return output.dataset.frame121Prepared===currentWeekKey() &&
+      (!!output.querySelector('.frame108-airing')||!entries.length);
+  };
   async function loadCalendar(){
-    const id=++requestId;airingController?.abort();airingController=new AbortController();const signal=airingController.signal;filter.disabled=true;output.textContent='Loading airing schedule…';
+    const id=++requestId;airingController?.abort();airingController=new AbortController();
+    const signal=airingController.signal;
+    filter.disabled=true;
+    if(!output.querySelector('.frame108-airing'))output.textContent='Loading airing schedule…';
     const start=new Date();start.setHours(0,0,0,0);start.setDate(start.getDate()+offset);
     const end=new Date(start);end.setDate(end.getDate()+7);
     const last=new Date(end);last.setDate(last.getDate()-1);
     calendar.querySelector('[data-range]').textContent=dayFormat.format(start)+' – '+dayFormat.format(last);
     const query='query($page:Int,$start:Int,$end:Int){Page(page:$page,perPage:50){pageInfo{hasNextPage} airingSchedules(airingAt_greater:$start,airingAt_lesser:$end,sort:TIME){airingAt episode media{id idMal isAdult title{english romaji} coverImage{large}}}}}';
-    const key=start.toDateString();const cached=weekCache.get(key);if(cached&&Date.now()-cached.time<300000){entries=cached.entries;filter.disabled=false;renderCalendar();return;}
+    const key=start.toDateString();const cached=weekCache.get(key);
+    if(cached&&Date.now()-cached.time<300000){
+      entries=cached.entries;filter.disabled=false;
+      if(output.dataset.frame121Prepared!==key){renderCalendar();output.dataset.frame121Prepared=key;}
+      else updateCountdowns();
+      if(cached.complete)return;
+      // Partial warmup: keep already rendered rows visible, while full refresh runs.
+    }
     try{
       let all=[];
       for(let page=1;page<=20;page++){
@@ -102,8 +164,8 @@
         all.push(...json.data.Page.airingSchedules.filter(e=>e.media&&!e.media.isAdult));
         if(!json.data.Page.pageInfo.hasNextPage)break;
       }
-      if(id!==requestId)return;entries=all;weekCache.set(key,{time:Date.now(),entries:all});filter.disabled=false;renderCalendar();
-    }catch{if(id!==requestId)return;filter.disabled=false;output.textContent='Could not load airing data. ';const retry=document.createElement('button');retry.textContent='Retry';retry.onclick=loadCalendar;output.append(retry)}
+      if(id!==requestId)return;entries=all;weekCache.set(key,{time:Date.now(),entries:all,complete:true});filter.disabled=false;renderCalendar();output.dataset.frame121Prepared=key;saveSchedule(key,all,true);
+    }catch{if(id!==requestId)return;filter.disabled=false;if(!output.querySelector('.frame108-airing')){output.textContent='Could not load airing data. ';const retry=document.createElement('button');retry.textContent='Retry';retry.onclick=loadCalendar;output.append(retry)}}
   }
   calendar.addEventListener('click',e=>{const b=e.target.closest('[data-offset]');if(b){offset+=Number(b.dataset.offset);loadCalendar()}});
   filter.addEventListener('change',renderCalendar);
