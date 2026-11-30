@@ -28,6 +28,7 @@ final class FramePosterCache {
     private static final int MAX_SINGLE_BYTES = 3 * 1024 * 1024;
     private static final long MAX_CACHE_BYTES = 90L * 1024 * 1024;
     private final File directory;
+    private final java.util.concurrent.ConcurrentHashMap<String,Object> posterLocks = new java.util.concurrent.ConcurrentHashMap<>();
 
     FramePosterCache(Context context) {
         directory = new File(context.getFilesDir(), "frame-posters-v1");
@@ -46,6 +47,9 @@ final class FramePosterCache {
                host.equals("media.kitsu.app") ||
                host.equals("images.weserv.nl") ||
                host.equals("cdn.anilist.co") ||
+               host.equals("image.tmdb.org") ||
+               host.equals("i.imgur.com") ||
+               host.equals("media.kitsu.io") ||
                host.endsWith(".myanimelist.net") ||
                host.endsWith(".anilist.co");
     }
@@ -90,6 +94,16 @@ final class FramePosterCache {
         if (!allowed(uri)) return null;
         String url = uri.toString();
         String name = hash(url);
+        // Deduplicate simultaneous identical poster requests. The original
+        // implementation fetched the same URL repeatedly during prewarm.
+        Object lock = posterLocks.computeIfAbsent(name, key -> new Object());
+        synchronized (lock) {
+            try { return interceptLocked(url, name); }
+            finally { posterLocks.remove(name, lock); }
+        }
+    }
+
+    private WebResourceResponse interceptLocked(String url, String name) {
         File target = new File(directory, name + ".img");
         File typeFile = new File(directory, name + ".mime");
         try {
@@ -104,7 +118,9 @@ final class FramePosterCache {
             connection = (HttpURLConnection)new URL(url).openConnection();
             connection.setConnectTimeout(5500);
             connection.setReadTimeout(7500);
-            connection.setInstanceFollowRedirects(true);
+            // Never follow CDN redirects into untrusted/private network hosts.
+            // If the CDN redirects, WebView can decide how to handle the URL.
+            connection.setInstanceFollowRedirects(false);
             connection.setRequestProperty("User-Agent", "FRAME-Android/119");
             if (connection.getResponseCode() != 200) return null;
             String contentType = connection.getContentType();
