@@ -199,6 +199,17 @@ try{
  }
 }catch{}
 
+/* FRAME 103 — a franchise gets one poster by default, independent of previous
+   season-view preferences. The user's choice afterward stays persistent. */
+try{
+ const key='frame103_series_view_selected_v1';
+ if(localStorage.getItem(key)!=='yes'){
+  localStorage.setItem(key,'yes');
+  const bySeries=shell.querySelector('.frame97-view-chooser [data-frame97-view="series"]');
+  if(bySeries&&!bySeries.classList.contains('active'))bySeries.click();
+ }
+}catch{}
+
 /* Explicit banner confirms storage succeeded and works on every viewport. */
 const receipt=document.createElement('aside');
 receipt.className='frame101-save-confirmation';
