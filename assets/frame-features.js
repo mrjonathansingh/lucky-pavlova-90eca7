@@ -38,10 +38,15 @@ const name=g=>g.items[0].seriesName||base(g.items[0].title)||g.items[0].title;
 const poster=g=>g.items.find(a=>a.poster)?.poster||'';
 const img=g=>poster(g)?'<img loading="lazy" src="'+esc(poster(g))+'" alt="">':'';
 let featuredIndex=0;
+let frame115HomeSnapshot='';
+const frame115HomeSignature=()=>{
+ try{return localStorage.getItem('frame_fresh_library_v1')||'[]'}
+ catch{return 'unavailable'}
+};
 function navigate(section){
 document.body.classList.toggle('frame-home-mode',section==='home');
 document.querySelectorAll('.bottom [data-nav]').forEach(b=>b.classList.toggle('on',b.dataset.nav===section));
-if(section==='home'){render();window.scrollTo(0,0)}
+if(section==='home'){if(!home.children.length||frame115HomeSnapshot!==frame115HomeSignature())render();window.scrollTo(0,0)}
 }
 function openGroup(key,seasonId,episode){
 navigate('library');
@@ -63,6 +68,7 @@ if(++attempts<18)setTimeout(jump,350);
 setTimeout(jump,100);
 }
 function render(){
+frame115HomeSnapshot=frame115HomeSignature();
 const all=groups(),watching=all.filter(g=>g.items.some(a=>a.status==='Watching')),planned=all.filter(g=>g.items.some(a=>a.status==='Plan to Watch')),completed=all.filter(g=>g.items.every(a=>a.status==='Completed'));
 const watchingQueue=[...watching.filter(g=>g.items.some(a=>Number(a.watched)>0)),...watching.filter(g=>!g.items.some(a=>Number(a.watched)>0))];
 const current=watchingQueue.length?watchingQueue[featuredIndex%watchingQueue.length]:null;
