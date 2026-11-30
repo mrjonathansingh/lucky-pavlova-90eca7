@@ -88,10 +88,10 @@ show=function(items){oldShow(items);$('more').classList.toggle('hidden',!items.l
 const oldFallback=fallback;
 fallback=async function(mode,q,p=1){
 const vars=q?{search:q,perPage:30,page:p}:{sort:mode==='popular'?'POPULARITY_DESC':mode==='crunchyroll'?'POPULARITY_DESC':'TRENDING_DESC',perPage:30,page:p};
-const fields='id idMal title{romaji english} description(asHtml:false) coverImage{extraLarge large medium} episodes format genres averageScore streamingEpisodes{site url}';
+const fields='id idMal title{romaji english} description(asHtml:false) coverImage{extraLarge large medium} episodes format genres averageScore seasonYear status relations{edges{relationType node{id type}}} streamingEpisodes{site url}';
 const queryText=q?'query($search:String,$perPage:Int,$page:Int){Page(page:$page,perPage:$perPage){media(type:ANIME,search:$search,isAdult:false){'+fields+'}}}':'query($sort:[MediaSort],$perPage:Int,$page:Int){Page(page:$page,perPage:$perPage){media(type:ANIME,sort:$sort,isAdult:false){'+fields+'}}}';
 const c=new AbortController(),t=setTimeout(()=>c.abort(),7000);
-try{const r=await fetch('https://graphql.anilist.co',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({query:queryText,variables:vars}),signal:c.signal});if(!r.ok)throw Error('AniList unavailable');const j=await r.json();if(j.errors)throw Error('AniList error');return(j.data?.Page?.media||[]).map(a=>({mal_id:'ani-'+a.id,title:a.title.english||a.title.romaji,images:{webp:{image_url:a.coverImage.medium||a.coverImage.large,large_image_url:a.coverImage.extraLarge||a.coverImage.large}},episodes:a.episodes,type:a.format,synopsis:a.description,genres:a.genres,score:a.averageScore,streamingEpisodes:a.streamingEpisodes}))}finally{clearTimeout(t)}
+try{const r=await fetch('https://graphql.anilist.co',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({query:queryText,variables:vars}),signal:c.signal});if(!r.ok)throw Error('AniList unavailable');const j=await r.json();if(j.errors)throw Error('AniList error');return(j.data?.Page?.media||[]).map(a=>({mal_id:'ani-'+a.id,title:a.title.english||a.title.romaji,images:{webp:{image_url:a.coverImage.medium||a.coverImage.large,large_image_url:a.coverImage.extraLarge||a.coverImage.large}},episodes:a.episodes,type:a.format,synopsis:a.description,genres:a.genres,score:a.averageScore,seasonYear:a.seasonYear,releaseStatus:a.status,relations:a.relations?.edges||[],streamingEpisodes:a.streamingEpisodes}))}finally{clearTimeout(t)}
 };
 getAnime=async function(url,mode,q,p=1){const key=mode+'|'+(q||'')+'|'+p;if(cached.has(key))return cached.get(key);let items;try{items=await fallback(mode,q,p)}catch(e){if(p===1){items=await request(url)}else throw e}cached.set(key,items);return items};
 const oldLoad=load;
@@ -141,27 +141,64 @@ const franchiseCache=new Map();
 const cleanTitle=t=>String(t||'').replace(/<[^>]*>/g,'').replace(/&amp;/g,'&').replace(/&quot;/g,'"').replace(/&#39;/g,"'").replace(/\s+/g,' ').trim();
 const baseTitle=t=>cleanTitle(t).replace(/\s*[:\-]?\s*(?:season|series|part)\s*\d+.*$/i,'').replace(/\s+(?:II|III|IV|V|VI)$/i,'').replace(/\s*\(\d{4}\)\s*$/,'').trim().toLowerCase();
 const originalShow=show;
-/* FRAME 101 — show one card per anime franchise, never separate season search tiles. */
+/* FRAME 101 — connected sequels share one search tile, seasons live inside. */
 show=function(items){
- const seen=new Map(),groups=[];
- const q=frameRoot(query);
- for(const a of items){
-  let key=frameRoot(a.title_english||a.title)||String(a.mal_id);
-  if(key.length<4)key=String(a.mal_id);
-  if(seen.has(key)){
-   const g=seen.get(key);g.count++;
-   if(q&&frameRoot(a.title_english||a.title)===q&&!g.exact){g.a=a;g.exact=true}
-   continue;
-  }
-  const g={a,count:1,exact:!!q&&key===q};seen.set(key,g);groups.push(g);
+ const list=Array.isArray(items)?items:[];
+ const parent=new Map();
+ const anilistIds=new Set();
+ const find=id=>{
+  if(!parent.has(id))parent.set(id,id);
+  const value=parent.get(id);
+  if(value===id)return id;
+  const root=find(value);parent.set(id,root);return root;
+ };
+ const join=(a,b)=>{const x=find(a),y=find(b);if(x!==y)parent.set(y,x)};
+ for(const item of list){
+  const id=String(item.mal_id);
+  if(id.startsWith('ani-'))anilistIds.add(id);
+  parent.set(id,id);
  }
- if(q)groups.sort((a,b)=>Number(b.exact)-Number(a.exact));
- catalog=items;
- $('results').innerHTML=groups.map(g=>card(g.a).replace('</article>','<span class="frame101-series-hint">View all seasons ↗</span></article>')).join('');
- $('notice').classList.toggle('hidden',!!groups.length);
- if(!groups.length)notice('No anime found. Try a different title.');
- $('more').classList.toggle('hidden',!groups.length);
+ const titleRoots=new Map();
+ for(const item of list){
+  const id=String(item.mal_id);
+  const root=frameRoot(item.title_english||item.title);
+  if(root.length>=4){
+   if(titleRoots.has(root))join(id,titleRoots.get(root));
+   else titleRoots.set(root,id);
+  }
+ }
+ for(const item of list){
+  const id=String(item.mal_id);
+  for(const edge of item.relations||[]){
+   if(!['PREQUEL','SEQUEL'].includes(edge.relationType)||edge.node?.type!=='ANIME')continue;
+   const linked='ani-'+edge.node.id;
+   if(anilistIds.has(id)&&anilistIds.has(linked))join(id,linked);
+  }
+ }
+ const groups=new Map(),q=frameRoot(query);
+ for(const item of list){
+  const key=find(String(item.mal_id));
+  let group=groups.get(key);
+  if(!group){group={items:[],a:item,exact:false};groups.set(key,group)}
+  group.items.push(item);
+  const root=frameRoot(item.title_english||item.title);
+  const exact=!!q&&(root===q||normSeriesTitle(item.title_english||item.title)===normSeriesTitle(query));
+  if(exact&&!group.exact){group.a=item;group.exact=true}
+ }
+ const arr=[...groups.values()].sort((a,b)=>Number(b.exact)-Number(a.exact));
+ catalog=list;
+ $('results').innerHTML=arr.map(g=>{
+  const cardHtml=card(g.a);
+  const description=String(g.a.synopsis||'').replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim();
+  return cardHtml.replace('</article>',
+   (description?'<p class="frame101-result-synopsis">'+esc(description.slice(0,180))+'</p>':'')+
+   '<span class="frame101-series-hint">View series &amp; all seasons ↗</span></article>');
+ }).join('');
+ $('notice').classList.toggle('hidden',!!arr.length);
+ if(!arr.length)notice('No anime found. Try a different title.');
+ $('more').classList.toggle('hidden',!arr.length);
 };
+function normSeriesTitle(x){return String(x||'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim()}
 const oldMore=$('more');const freshMore=oldMore.cloneNode(true);oldMore.replaceWith(freshMore);freshMore.addEventListener('click',async()=>{if(loadingMore)return;loadingMore=true;freshMore.disabled=true;freshMore.textContent='Loading…';try{const next=page+1,q=modeForMore==='search'?query:null,items=await getAnime('https://api.jikan.moe/v4/top/anime?limit=25&sfw=true&page='+next,modeForMore,q,next);page=next;catalog.push(...items);show(catalog);if(!items.length)freshMore.classList.add('hidden')}catch{showToast('Unable to load more right now')}finally{loadingMore=false;freshMore.disabled=false;freshMore.textContent='Load more anime'}});
 async function aniQuery(query,variables){const c=new AbortController(),timer=setTimeout(()=>c.abort(),8000);try{const r=await fetch('https://graphql.anilist.co',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({query,variables}),signal:c.signal});if(!r.ok)throw Error('Catalog unavailable');const j=await r.json();if(j.errors?.length)throw Error('Catalog error');return j.data}finally{clearTimeout(timer)}}
 const seasonFields='id idMal title{english romaji} coverImage{large medium} description(asHtml:false) episodes format seasonYear status startDate{year month day} nextAiringEpisode{airingAt episode} relations{edges{relationType node{id type format}}} streamingEpisodes{title url site}';
