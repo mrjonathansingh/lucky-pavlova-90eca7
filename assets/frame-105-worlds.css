@@ -614,3 +614,12 @@ body[data-frame-section="schedule"] #frame108-calendar header small{color:#76e4e
 body[data-frame-section="library"] .frame106-library-title small{color:#a9e7ce!important}
 body[data-frame-section="library"] .frame106-library-title h1{color:#edf9f3!important}
 body[data-frame-section="library"] nav.bottom{border-color:#498c7466!important}
+
+/* FRAME 112 — locally hosted original statue artwork, My List only. */
+body[data-frame-section="library"] .app::before{
+ height:clamp(380px,100vw,520px);
+ background:linear-gradient(0deg,#090b0d 0%,#090b0d00 48%),linear-gradient(90deg,#06110f70 0%,#06110f12 58%,#06110f45 100%),url("./frame-112-statue.webp") center 65px / min(100%,540px) auto no-repeat,#090f0e!important;
+ filter:none;opacity:1;mask-image:none;pointer-events:none;
+}
+body[data-frame-section="library"] .frame106-library-title{min-height:clamp(180px,55vw,280px);box-sizing:border-box;text-shadow:0 2px 12px #000,0 1px 4px #000;}
+body[data-frame-section="library"] .app>header.top{background:#07150fd9!important;}
