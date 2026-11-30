@@ -736,3 +736,42 @@
   #library .frame101-status-filters button,
   .frame101-save-confirmation{transition:none!important}
 }
+
+/* New concise summaries stay in the content column on wide library cards. */
+#library #saved .frame96-card-info > .frame101-library-synopsis{
+  grid-column:1!important;
+  margin:0 0 9px!important;
+  color:#b9a8ce;
+  font-size:12px!important;
+  line-height:1.5!important;
+  max-width:540px;
+}
+#results .frame101-result-synopsis,
+#frame-search-screen #results .frame101-result-synopsis{
+  margin:7px 0 2px;
+  color:#b5a8c5;
+  font-size:11px;
+  line-height:1.48;
+  display:-webkit-box;
+  -webkit-line-clamp:3;
+  line-clamp:3;
+  -webkit-box-orient:vertical;
+  overflow:hidden;
+}
+#library .frame101-fold-inner #frame-command-sort,
+#library .frame101-insights #frame-command-group{
+  display:none!important;
+}
+@media(max-width:700px){
+  #library #saved .frame96-card-info > .frame101-library-synopsis{
+    font-size:10.5px!important;
+    line-height:1.4!important;
+    -webkit-line-clamp:2;
+    line-clamp:2;
+  }
+  #results .frame101-result-synopsis{
+    font-size:10.5px;
+    -webkit-line-clamp:2;
+    line-clamp:2;
+  }
+}
