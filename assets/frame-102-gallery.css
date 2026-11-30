@@ -1,0 +1,437 @@
+/* FRAME 102 — screenshot-inspired poster collection
+   3 across on phones, 4 across on laptops and desktops.
+   Actual status section headings and season tracking remain interactive. */
+
+/* Gallery grid; override the earlier wide list card rules. */
+#library #saved.grid{
+  display:grid!important;
+  grid-template-columns:repeat(3,minmax(0,1fr))!important;
+  align-items:start!important;
+  justify-items:stretch!important;
+  column-gap:8px!important;
+  row-gap:11px!important;
+  max-width:1120px!important;
+  margin-top:16px!important;
+  overflow:visible!important;
+  min-width:0!important;
+}
+#library #saved .frame96-group-heading{
+  --frame102-accent:#a88cbe;
+  position:relative!important;
+  grid-column:1/-1!important;
+  display:flex!important;
+  flex-direction:row!important;
+  align-items:center!important;
+  justify-content:space-between!important;
+  gap:8px!important;
+  width:100%!important;
+  padding:15px 3px 4px!important;
+  margin:24px 0 0!important;
+  border:0!important;
+  border-top:4px solid var(--frame102-accent)!important;
+  border-radius:2px 2px 0 0!important;
+  background:transparent!important;
+  min-height:0!important;
+}
+#library #saved .frame96-group-heading:first-child{
+  margin-top:3px!important;
+}
+#library #saved .frame96-group-heading > div{min-width:0!important}
+#library #saved .frame96-group-heading small{
+  display:none!important;
+}
+#library #saved .frame96-group-heading strong{
+  display:inline-flex!important;
+  align-items:center!important;
+  max-width:100%!important;
+  min-height:25px!important;
+  padding:5px 11px!important;
+  font-family:Inter,system-ui,sans-serif!important;
+  font-size:11px!important;
+  line-height:1.2!important;
+  letter-spacing:1px!important;
+  text-transform:uppercase!important;
+  font-weight:900!important;
+  border:1px solid #8771948a!important;
+  border-radius:999px!important;
+  color:#f4edfa!important;
+  background:#38323fe0!important;
+  white-space:nowrap!important;
+}
+#library #saved .frame96-group-count{
+  flex:none!important;
+  border:0!important;
+  border-radius:0!important;
+  background:none!important;
+  padding:0 2px!important;
+  color:#ad9cb9!important;
+  font-size:10px!important;
+  font-weight:800!important;
+  white-space:nowrap!important;
+  text-align:right!important;
+}
+#library #saved .frame96-group-heading[data-frame96-group-heading="Watching"]{
+  --frame102-accent:#f0c23b;
+}
+#library #saved .frame96-group-heading[data-frame96-group-heading="Up to Date"]{
+  --frame102-accent:#69cf56;
+}
+#library #saved .frame96-group-heading[data-frame96-group-heading="Completed"]{
+  --frame102-accent:#a35dff;
+}
+#library #saved .frame96-group-heading[data-frame96-group-heading="Plan to Watch"]{
+  --frame102-accent:#a39bb5;
+}
+#library #saved .frame96-group-heading[data-frame96-group-heading="On Hold"]{
+  --frame102-accent:#e28c43;
+}
+#library #saved .frame96-group-heading[data-frame96-group-heading="Dropped"]{
+  --frame102-accent:#7f748a;
+}
+#library #saved .series-card.frame96-library-card{
+  --frame102-accent:#9e83b8;
+  box-sizing:border-box!important;
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:stretch!important;
+  justify-content:flex-start!important;
+  position:relative!important;
+  width:100%!important;
+  max-width:100%!important;
+  min-width:0!important;
+  min-height:0!important;
+  height:auto!important;
+  padding:0!important;
+  margin:0!important;
+  gap:0!important;
+  border:1px solid #5d4a6b80!important;
+  border-radius:9px!important;
+  overflow:visible!important;
+  background:#110c1c!important;
+  box-shadow:0 5px 15px #0005!important;
+  transition:transform .16s,border-color .16s!important;
+  isolation:isolate!important;
+}
+#library #saved .series-card.frame96-library-card[data-frame96-status="watching"]{
+  --frame102-accent:#f0c23b;
+}
+#library #saved .series-card.frame96-library-card[data-frame96-status="up-to-date"]{
+  --frame102-accent:#69cf56;
+}
+#library #saved .series-card.frame96-library-card[data-frame96-status="completed"]{
+  --frame102-accent:#a35dff;
+}
+#library #saved .series-card.frame96-library-card[data-frame96-status="plan-to-watch"]{
+  --frame102-accent:#a39bb5;
+}
+#library #saved .series-card.frame96-library-card[data-frame96-status="on-hold"]{
+  --frame102-accent:#e28c43;
+}
+#library #saved .series-card.frame96-library-card[data-frame96-status="dropped"]{
+  --frame102-accent:#7f748a;
+}
+#library #saved .series-card.frame96-library-card:hover{
+  transform:translateY(-2px)!important;
+  border-color:#ae79d4aa!important;
+}
+#library #saved .series-card.frame96-library-card > .cover{
+  position:relative!important;
+  display:block!important;
+  flex:none!important;
+  box-sizing:border-box!important;
+  width:100%!important;
+  max-width:100%!important;
+  height:auto!important;
+  min-height:0!important;
+  margin:0!important;
+  border:0!important;
+  border-bottom:5px solid var(--frame102-accent)!important;
+  border-radius:8px 8px 0 0!important;
+  aspect-ratio:2/3!important;
+  overflow:hidden!important;
+  cursor:pointer!important;
+  background:radial-gradient(circle at 55% 35%,#3d234f,#130b20)!important;
+  box-shadow:none!important;
+}
+#library #saved .series-card.frame96-library-card > .cover img{
+  display:block!important;
+  position:relative!important;
+  box-sizing:border-box!important;
+  width:100%!important;
+  max-width:100%!important;
+  height:100%!important;
+  min-height:0!important;
+  aspect-ratio:auto!important;
+  object-fit:cover!important;
+  object-position:center top!important;
+  border-radius:0!important;
+  margin:0!important;
+  background:#1c1129;
+}
+#library #saved .series-card.frame96-library-card > .cover:focus-visible{
+  outline:3px solid #e7c3ff!important;
+  outline-offset:2px!important;
+  z-index:5;
+}
+#library #saved .frame102-poster-fallback{
+  display:grid;
+  place-items:center;
+  height:100%;
+  min-height:140px;
+  color:#a594b3;
+  text-align:center;
+  font-size:10px;
+  font-weight:800;
+  letter-spacing:1px;
+}
+#library #saved .series-card.frame96-library-card > .frame96-card-info{
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:stretch!important;
+  justify-content:flex-start!important;
+  flex:none!important;
+  box-sizing:border-box!important;
+  width:100%!important;
+  max-width:100%!important;
+  min-width:0!important;
+  height:auto!important;
+  min-height:0!important;
+  margin:0!important;
+  padding:8px 7px 9px!important;
+  gap:3px!important;
+  grid-template-columns:none!important;
+  grid-template-rows:none!important;
+  background:linear-gradient(180deg,#1c1328,#130e1f)!important;
+  border-radius:0 0 8px 8px!important;
+}
+#library #saved .frame96-card-info > h3{
+  display:-webkit-box!important;
+  width:100%!important;
+  max-width:100%!important;
+  min-height:31px!important;
+  max-height:38px!important;
+  margin:0!important;
+  color:#f1eafa!important;
+  font-family:Inter,system-ui,sans-serif!important;
+  font-size:11px!important;
+  font-weight:800!important;
+  line-height:1.36!important;
+  letter-spacing:-.12px!important;
+  -webkit-box-orient:vertical!important;
+  -webkit-line-clamp:2!important;
+  line-clamp:2!important;
+  overflow:hidden!important;
+  overflow-wrap:anywhere!important;
+  cursor:pointer;
+}
+#library #saved .frame96-card-info > .series-count{
+  display:block!important;
+  min-height:0!important;
+  max-height:20px!important;
+  margin:0!important;
+  color:#a99cbb!important;
+  font-size:9px!important;
+  font-weight:650!important;
+  line-height:1.3!important;
+  white-space:nowrap!important;
+  text-overflow:ellipsis!important;
+  overflow:hidden!important;
+}
+#library #saved .frame96-card-info > .frame101-library-synopsis,
+#library #saved .frame96-card-info > .frame96-status-chip,
+#library #saved .frame96-card-info > .frame-curation-badges,
+#library #saved .frame96-card-info > .frame-collection-meter-label{
+  display:none!important;
+}
+#library #saved .frame96-card-info > .frame-collection-meter{
+  display:block!important;
+  position:relative!important;
+  box-sizing:border-box!important;
+  grid-column:auto!important;
+  width:100%!important;
+  max-width:100%!important;
+  height:3px!important;
+  min-height:3px!important;
+  margin:5px 0 0!important;
+  border-radius:0!important;
+  background:#443551!important;
+  overflow:hidden!important;
+}
+#library #saved .frame96-card-info .frame-collection-meter-fill{
+  height:100%!important;
+  background:var(--frame102-accent)!important;
+}
+#library #saved .frame96-card-info > .frame101-coming-soon{
+  display:block!important;
+  margin:2px 0!important;
+  padding:4px 5px!important;
+  text-align:center!important;
+  white-space:normal!important;
+  font-size:8px!important;
+  letter-spacing:.4px!important;
+}
+#library #saved .frame96-card-info > .frame-collection-actions{
+  display:none!important;
+}
+#library #saved .series-card.frame96-library-card .frame102-options-trigger{
+  display:grid!important;
+  place-items:center!important;
+  position:absolute!important;
+  z-index:11!important;
+  left:6px!important;
+  top:6px!important;
+  right:auto!important;
+  bottom:auto!important;
+  width:27px!important;
+  min-width:27px!important;
+  height:27px!important;
+  min-height:27px!important;
+  padding:0!important;
+  margin:0!important;
+  border:1px solid #b59cce73!important;
+  border-radius:8px!important;
+  background:#100b1de8!important;
+  color:#f0dffa!important;
+  box-shadow:0 2px 6px #0007!important;
+  line-height:1!important;
+  font-size:21px!important;
+  font-weight:850!important;
+  cursor:pointer!important;
+}
+#library #saved .series-card.frame96-library-card .frame102-options-trigger:focus-visible{
+  outline:2px solid #d8aafa!important;
+  outline-offset:2px!important;
+}
+#library #saved .series-card.frame96-library-card.frame102-menu-open{
+  z-index:25!important;
+}
+#library #saved .series-card.frame96-library-card.frame102-menu-open .frame96-card-info > .frame-collection-actions{
+  display:flex!important;
+  position:absolute!important;
+  z-index:18!important;
+  grid-column:auto!important;
+  grid-row:auto!important;
+  top:38px!important;
+  bottom:auto!important;
+  left:5px!important;
+  right:5px!important;
+  width:auto!important;
+  height:auto!important;
+  min-height:0!important;
+  padding:9px!important;
+  margin:0!important;
+  flex-direction:column!important;
+  align-items:stretch!important;
+  justify-content:flex-start!important;
+  gap:6px!important;
+  border:1px solid #9d79b7ba!important;
+  border-radius:10px!important;
+  background:#180f28f7!important;
+  box-shadow:0 7px 22px #000c!important;
+}
+#library #saved .series-card.frame96-library-card.frame102-menu-open .frame96-card-info > .frame-collection-actions button{
+  display:block!important;
+  width:100%!important;
+  max-width:100%!important;
+  min-height:35px!important;
+  height:auto!important;
+  padding:8px 6px!important;
+  margin:0!important;
+  border-radius:7px!important;
+  font-size:10px!important;
+  line-height:1.3!important;
+  white-space:normal!important;
+  text-align:center!important;
+}
+#library #saved .series-card.frame96-library-card.frame102-menu-open .frame96-card-info > .frame-collection-actions .frame-remove-collection{
+  border:1px solid #83576f!important;
+  text-decoration:none!important;
+  color:#e3afc6!important;
+  background:#301e2d!important;
+}
+#library #saved .series-card.frame96-library-card .frame-curation-favorite{
+  position:absolute!important;
+  z-index:10!important;
+  top:6px!important;
+  right:6px!important;
+  left:auto!important;
+  width:27px!important;
+  height:27px!important;
+  min-width:27px!important;
+  min-height:27px!important;
+  padding:0!important;
+  border:1px solid #b29ac6a0!important;
+  border-radius:8px!important;
+  background:#170e28e9!important;
+  color:#e3d4ef!important;
+  box-shadow:0 3px 7px #0008!important;
+  font-size:19px!important;
+}
+
+/* Give quick access to sections without making the poster gallery a giant list. */
+#library .frame101-library-shell{
+  margin-bottom:13px!important;
+}
+#library .frame101-status-filters button{
+  white-space:nowrap!important;
+}
+#library .frame97-view-chooser [data-frame97-view="series"].active{
+  background:#b99add!important;
+  color:#1a1124!important;
+}
+@media(min-width:720px){
+  #library #saved.grid{
+    grid-template-columns:repeat(4,minmax(0,1fr))!important;
+    column-gap:14px!important;
+    row-gap:17px!important;
+  }
+  #library #saved .frame96-card-info > h3{
+    font-size:13px!important;
+    min-height:35px!important;
+  }
+  #library #saved .frame96-card-info > .series-count{
+    font-size:11px!important;
+  }
+  #library #saved .series-card.frame96-library-card > .frame96-card-info{
+    padding:11px 10px 12px!important;
+  }
+  #library #saved .series-card.frame96-library-card .frame102-options-trigger,
+  #library #saved .series-card.frame96-library-card .frame-curation-favorite{
+    width:32px!important;
+    height:32px!important;
+    min-width:32px!important;
+    min-height:32px!important;
+  }
+  #library #saved .frame96-group-heading strong{
+    font-size:13px!important;
+    padding:7px 14px!important;
+  }
+}
+@media(max-width:380px){
+  #library #saved.grid{
+    column-gap:5px!important;
+    row-gap:8px!important;
+  }
+  #library #saved .frame96-card-info > h3{
+    font-size:10px!important;
+    min-height:29px!important;
+  }
+  #library #saved .frame96-card-info > .series-count{
+    font-size:8px!important;
+  }
+  #library #saved .series-card.frame96-library-card > .frame96-card-info{
+    padding:7px 6px 8px!important;
+  }
+  #library #saved .series-card.frame96-library-card .frame102-options-trigger,
+  #library #saved .series-card.frame96-library-card .frame-curation-favorite{
+    width:25px!important;height:25px!important;min-width:25px!important;min-height:25px!important;
+    font-size:17px!important;
+  }
+  #library #saved .frame96-group-heading{
+    padding-top:12px!important;
+    margin-top:19px!important;
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  #library #saved .series-card.frame96-library-card{transition:none!important}
+}
