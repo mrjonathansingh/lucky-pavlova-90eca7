@@ -60,7 +60,9 @@ const search=shell.querySelector('#frame101-find-saved');
 const clear=shell.querySelector('[data-frame101-clear]');
 let pending=false;
 function groupKey(a){
- return String(a.seriesKey||a.seriesName||a.title||a.id||'').toLowerCase();
+ const key=String(a.id||'');
+ const match=window.frameGetSeriesGroups?.().find(g=>g.items.some(x=>String(x.id)===key));
+ return String(match?.key||a.seriesKey||a.seriesName||a.title||a.id||'').toLowerCase();
 }
 function groupsCount(list){
  const seen=new Set();
@@ -119,7 +121,7 @@ noResults.querySelector('button').addEventListener('click',()=>{
 });
 const getCardNames=card=>{
  const key=card.dataset.group;
- const matches=library().filter(a=>groupKey(a)===String(key).toLowerCase());
+ const matches=window.frameGetSeriesGroups?.().find(g=>String(g.key)===String(key))?.items||library().filter(a=>groupKey(a)===String(key).toLowerCase());
  return [card.querySelector('h3')?.textContent,...matches.map(a=>a.title),...matches.map(a=>a.seriesName)]
    .filter(Boolean).map(norm).join(' ');
 };
