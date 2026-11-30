@@ -3,6 +3,7 @@ package app.frame.anime;
 import android.app.Activity;
 import android.os.Bundle;
 import android.content.Intent;
+import android.content.ActivityNotFoundException;
 import android.graphics.Bitmap;
 import android.graphics.Color;
 import android.net.Uri;
@@ -14,6 +15,7 @@ import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.webkit.WebChromeClient;
+import android.webkit.ValueCallback;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
@@ -27,6 +29,8 @@ public class MainActivity extends Activity {
     private static final String HOME = "https://" + SITE_HOST + SITE_PATH + "?v=115";
     private WebView web;
     private LinearLayout connectionError;
+    private static final int FILE_PICKER_REQUEST = 1150;
+    private ValueCallback<Uri[]> pendingFileSelection;
 
     private int dp(int size) {
         return (int) (size * getResources().getDisplayMetrics().density + 0.5f);
@@ -49,7 +53,32 @@ public class MainActivity extends Activity {
         settings.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
         settings.setAllowFileAccess(false);
         settings.setJavaScriptCanOpenWindowsAutomatically(false);
-        web.setWebChromeClient(new WebChromeClient());
+        // A WebView does not provide an Android file picker automatically.
+        // This enables FRAME's existing JSON backup restore input on phones.
+        web.setWebChromeClient(new WebChromeClient() {
+            @Override
+            public boolean onShowFileChooser(WebView view, ValueCallback<Uri[]> filePathCallback,
+                                             FileChooserParams fileChooserParams) {
+                if (pendingFileSelection != null) {
+                    pendingFileSelection.onReceiveValue(null);
+                    pendingFileSelection = null;
+                }
+                pendingFileSelection = filePathCallback;
+                try {
+                    Intent intent = fileChooserParams.createIntent();
+                    startActivityForResult(intent, FILE_PICKER_REQUEST);
+                    return true;
+                } catch (ActivityNotFoundException error) {
+                    pendingFileSelection.onReceiveValue(null);
+                    pendingFileSelection = null;
+                    return false;
+                } catch (Exception error) {
+                    pendingFileSelection.onReceiveValue(null);
+                    pendingFileSelection = null;
+                    return false;
+                }
+            }
+        });
         web.setWebViewClient(new WebViewClient() {
             private boolean isFrame(Uri uri) {
                 return uri != null && "https".equalsIgnoreCase(uri.getScheme())
@@ -137,6 +166,16 @@ public class MainActivity extends Activity {
     }
 
     @Override
+    protected void onActivityResult(int requestCode, int resultCode, Intent intent) {
+        super.onActivityResult(requestCode, resultCode, intent);
+        if (requestCode != FILE_PICKER_REQUEST) return;
+        if (pendingFileSelection == null) return;
+        Uri[] chosen = WebChromeClient.FileChooserParams.parseResult(resultCode, intent);
+        pendingFileSelection.onReceiveValue(chosen);
+        pendingFileSelection = null;
+    }
+
+    @Override
     public void onBackPressed() {
         if (connectionError != null && connectionError.getVisibility() == View.VISIBLE) {
             web.loadUrl(HOME);
@@ -149,6 +188,10 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onDestroy() {
+        if (pendingFileSelection != null) {
+            pendingFileSelection.onReceiveValue(null);
+            pendingFileSelection = null;
+        }
         if (web != null) {
             web.destroy();
             web = null;
