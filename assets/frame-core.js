@@ -560,7 +560,7 @@ window.frameMergeVerifiedAnimeMetadata=function(records){
 };
 const savingSeries=new Set();
 function frameAnnounceSave(title,added,already,success=true){
- if(!success){showToast('Could not save to this device. Check browser storage.');return}
+ if(!success){showToast('Could not save to this device. Check browser storage.');window.dispatchEvent(new CustomEvent('frame:series-save-failed',{detail:{title}}));return}
  const message=added>0?'Saved to My List ✓':already?'Already in My List ✓':'Saved to My List ✓';
  showToast(message);
  window.dispatchEvent(new CustomEvent('frame:series-saved',{detail:{title,added,already}}));
