@@ -161,7 +161,7 @@ show=function(items){
  const titleRoots=new Map();
  for(const item of list){
   const id=String(item.mal_id);
-  const root=frameRoot(item.title_english||item.title);
+  const root=frameSeriesRoot(item.title_english||item.title);
   if(root.length>=4){
    if(titleRoots.has(root))join(id,titleRoots.get(root));
    else titleRoots.set(root,id);
@@ -175,13 +175,13 @@ show=function(items){
    if(anilistIds.has(id)&&anilistIds.has(linked))join(id,linked);
   }
  }
- const groups=new Map(),q=frameRoot(query);
+ const groups=new Map(),q=frameSeriesRoot(query);
  for(const item of list){
   const key=find(String(item.mal_id));
   let group=groups.get(key);
   if(!group){group={items:[],a:item,exact:false};groups.set(key,group)}
   group.items.push(item);
-  const root=frameRoot(item.title_english||item.title);
+  const root=frameSeriesRoot(item.title_english||item.title);
   const exact=!!q&&(root===q||normSeriesTitle(item.title_english||item.title)===normSeriesTitle(query));
   if(exact&&!group.exact){group.a=item;group.exact=true}
  }
