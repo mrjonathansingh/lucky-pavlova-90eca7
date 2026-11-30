@@ -571,34 +571,46 @@ body[data-frame-section="discover"] .tabs [data-view="library"]{display:none!imp
 body[data-frame-section="discover"] .app::before{mask-image:linear-gradient(#000 65%,transparent)}
 
 /* FRAME 108 — Monarch Vault, Amber Chronicle */
-body[data-frame-section="library"]{--frame105-edge:#a891624d;--frame105-light:#d8c39a;--frame105-glow:#c8ac641a;background:#090b0d!important}
-body[data-frame-section="library"] #frame-world-backdrop{background:radial-gradient(ellipse at 80% 0%,#252117,#090b0d 65%)!important}
-body[data-frame-section="library"] .app::before{background:radial-gradient(ellipse at 85% 15%,#a38b4626,transparent 65%),linear-gradient(180deg,#15130e,#090b0d)!important;filter:none;opacity:1;mask-image:linear-gradient(#000,transparent)}
+body[data-frame-section="library"]{--frame105-edge:#498c744d;--frame105-light:#a9e7ce;--frame105-glow:#c8ac641a;background:#090b0d!important}
+body[data-frame-section="library"] #frame-world-backdrop{background:radial-gradient(ellipse at 80% 0%,#142820,#090b0d 65%)!important}
+body[data-frame-section="library"] .app::before{background:radial-gradient(ellipse at 85% 15%,#448c7026,transparent 65%),linear-gradient(180deg,#101d18,#090b0d)!important;filter:none;opacity:1;mask-image:linear-gradient(#000,transparent)}
 body[data-frame-section="library"] .frame106-library-title{padding:20px 0 10px!important}
 body[data-frame-section="library"] .frame106-library-title h1{color:#f1eadc!important}
 body[data-frame-section="library"] #library{min-width:0;max-width:100%;overflow:hidden}
 body[data-frame-section="library"] #library :is(.frame101-overview,.frame101-library-controls,.frame101-secondary,.frame96-library-card,.frame96-card-info,.frame101-fold,.frame101-metadata-box,.frame98-entry){background:#131619!important;border-color:#a891623b!important;box-shadow:none!important;min-width:0;max-width:100%}
 body[data-frame-section="library"] #library :is(.frame101-status-filters button,.frame97-view-chooser,.frame101-tools-button,.frame101-library-search){background:#191c20!important;border-color:#6c685c!important;color:#e2ddcf!important}
-body[data-frame-section="library"] #library :is(.frame101-status-filters button.active,.frame97-view-chooser button.active){background:#d7c39b!important;color:#151411!important}
+body[data-frame-section="library"] #library :is(.frame101-status-filters button.active,.frame97-view-chooser button.active){background:#a9e7ce!important;color:#151411!important}
 body[data-frame-section="library"] nav.bottom{background:#111417ed!important;border-color:#a8916266!important;box-shadow:none!important}
 body[data-frame-section="library"] nav.bottom button.on{background:#202c27!important;color:#a3e4bf!important;box-shadow:inset 0 0 0 1px #72a88a77!important}
 body[data-frame-section="schedule"]{background:#0d0d10!important;color:#f1e9d9!important}
-body[data-frame-section="schedule"] #frame-world-backdrop{background:radial-gradient(ellipse at top,#36281c,#0d0d10 60%)!important}
+body[data-frame-section="schedule"] #frame-world-backdrop{background:radial-gradient(ellipse at top,#163b49,#0d0d10 60%)!important}
 body[data-frame-section="schedule"] .app>:is(.hero,.search,.tabs,#frame-home,#discover,#library,#frame-search-screen,.frame-trending){display:none!important}
 #frame108-calendar[hidden]{display:none!important}
 #frame108-calendar{padding:20px 0 30px}
-#frame108-calendar header small{color:#ddba80;letter-spacing:2px;font-weight:800}
+#frame108-calendar header small{color:#8cdeeb;letter-spacing:2px;font-weight:800}
 #frame108-calendar h1{font:700 clamp(34px,7vw,60px) Georgia,serif;margin:10px 0}
 #frame108-calendar p,#frame108-calendar small{color:#bcb3a4}
 .frame108-tools{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:24px 0}
 .frame108-tools strong{font-size:12px;text-align:center}
-#frame108-calendar button{padding:9px 12px;border:1px solid #88704c;background:#201b16;color:#f4d39e;border-radius:10px}
-.frame108-filter{display:block;margin:16px 0 24px;color:#e5c996}
+#frame108-calendar button{padding:9px 12px;border:1px solid #386b79;background:#10232c;color:#a8f0fa;border-radius:10px}
+.frame108-filter{display:block;margin:16px 0 24px;color:#a8e3e9}
 #frame108-calendar h2{font:700 21px Georgia,serif;margin:22px 0 12px}
-.frame108-airing{display:flex;align-items:center;gap:12px;padding:10px;margin:8px 0;background:#171719;border:1px solid #524638;border-radius:13px}
+.frame108-airing{display:flex;align-items:center;gap:12px;padding:10px;margin:8px 0;background:#171719;border:1px solid #284955;border-radius:13px}
 .frame108-airing img{width:48px;height:68px;object-fit:cover;border-radius:7px}
 .frame108-airing div{flex:1;min-width:0;display:grid;gap:5px}
 .frame108-airing small{font-size:11px}
-body[data-frame-section="schedule"] nav.bottom{background:#191612!important;border-color:#9c794c!important}
-body[data-frame-section="schedule"] nav.bottom button.on{background:#49351e!important;color:#f4d39e!important}
+body[data-frame-section="schedule"] nav.bottom{background:#101d25!important;border-color:#417989!important}
+body[data-frame-section="schedule"] nav.bottom button.on{background:#17404e!important;color:#a8f0fa!important}
 @media(max-width:700px){body[data-frame-section="schedule"] nav.bottom{left:8px!important;right:8px!important;bottom:7px!important;width:auto!important;border-radius:24px!important;padding:6px!important}body[data-frame-section="schedule"] nav.bottom button[data-nav]{flex:1;padding:8px 4px!important}}
+
+/* 110: unified cool spectrum */
+body[data-frame-section="schedule"]{--world-accent:#76e4ee!important;--frame-accent:#76e4ee!important;color:#eafaff!important;background:#09151c!important}
+body[data-frame-section="schedule"] .app>header.top{height:90px!important;min-height:90px!important;padding:19px 13px!important;background:#0c202b!important;border:0!important;border-bottom:1px solid #386b79!important;border-radius:0!important;box-shadow:none!important}
+body[data-frame-section="schedule"] .app>header.top::before,body[data-frame-section="schedule"] .app>header.top::after,body[data-frame-section="schedule"] .frame95-header-action{display:none!important}
+body[data-frame-section="schedule"] .app>header.top .frame-build,body[data-frame-section="schedule"] .app>header.top .logo i,body[data-frame-section="schedule"] nav.bottom button.on span{color:#76e4ee!important;text-shadow:0 0 12px #76e4ee66!important}
+body[data-frame-section="schedule"] .frame108-airing{background:#101d25}
+body[data-frame-section="schedule"] #frame108-calendar small,body[data-frame-section="schedule"] #frame108-calendar p{color:#a6c3ce}
+body[data-frame-section="schedule"] #frame108-calendar header small{color:#76e4ee}
+body[data-frame-section="library"] .frame106-library-title small{color:#a9e7ce!important}
+body[data-frame-section="library"] .frame106-library-title h1{color:#edf9f3!important}
+body[data-frame-section="library"] nav.bottom{border-color:#498c7466!important}
