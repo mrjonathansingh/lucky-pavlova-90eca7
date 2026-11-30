@@ -408,7 +408,79 @@ $('filter').addEventListener('change',()=>renderLibrary());save();load('discover
 const el=id=>document.getElementById(id);
 const safe=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const base=t=>String(t||'').replace(/\s*[:\-–]?\s*(?:season|series|part)\s*\d+.*$/i,'').replace(/\s+(?:II|III|IV|V|VI)$/i,'').replace(/\s*\(\d{4}\)\s*$/,'').trim();
-const groups=()=>{const m=new Map();for(const a of library){const key=a.seriesKey||base(a.title).toLowerCase()||String(a.id);if(!m.has(key))m.set(key,[]);m.get(key).push(a)}return [...m.entries()].map(([key,items])=>({key,items}))};
+/* FRAME 103 — group one anime franchise, regardless of old per-season save keys.
+   Keep every saved season record intact: title grouping changes display only. */
+function frameSeriesRoot(value){
+ let name=String(value||'').normalize('NFKD').replace(/[\u0300-\u036f]/g,'')
+ .toLowerCase().replace(/&/g,' and ').replace(/['’]/g,'').replace(/[^\p{L}\p{N}]+/gu,' ').replace(/\s+/g,' ').trim();
+ if(!name)return '';
+ // Known alternative names and recognizable franchise sequels from FRAME lists.
+ const aliases=[
+  [/^(?:solo leveling|ore dake level up na ken)\b/,'solo leveling'],
+  [/^(?:demon slayer|kimetsu no yaiba)\b/,'demon slayer'],
+  [/^(?:attack on titan|shingeki no kyojin)\b/,'attack on titan'],
+  [/^(?:naruto|naruto shippuden)\b/,'naruto'],
+  [/^(?:dragon ball)\b/,'dragon ball'],
+  [/^(?:my hero academia|boku no hero academia)\b/,'my hero academia'],
+  [/^(?:overlord)\b/,'overlord'],
+  [/^(?:jujutsu kaisen)\b/,'jujutsu kaisen'],
+  [/^(?:black clover)\b/,'black clover'],
+  [/^(?:one punch man)\b/,'one punch man'],
+  [/^(?:mushoku tensei|jobless reincarnation)\b/,'mushoku tensei'],
+  [/^(?:the rising of the shield hero|tate no yuusha no nariagari)\b/,'the rising of the shield hero'],
+  [/^(?:fairy tail)\b/,'fairy tail'],
+  [/^(?:tokyo ghoul)\b/,'tokyo ghoul'],
+  [/^(?:food wars|shokugeki no soma)\b/,'food wars'],
+  [/^(?:sword art online)\b/,'sword art online'],
+  [/^(?:the eminence in shadow|kage no jitsuryokusha)\b/,'the eminence in shadow'],
+  [/^(?:re zero|re zero starting life in another world)\b/,'re zero'],
+  [/^(?:danmachi|is it wrong to try to pick up girls in a dungeon)\b/,'danmachi'],
+  [/^(?:that time i got reincarnated as a slime|tensei shitara slime datta ken)\b/,'that time i got reincarnated as a slime']
+ ];
+ for(const [rx,label] of aliases)if(rx.test(name))return label;
+ name=name
+  .replace(/\b(?:the\s+)?(?:second|third|fourth|fifth|sixth|final)\s+season\b.*$/,'')
+  .replace(/\b(?:season|series|part|cour)\s*(?:\d+|one|two|three|four|five)\b.*$/,'')
+  .replace(/\bs(?:0?[2-9]|1\d)\b.*$/,'')
+  .replace(/\b(?:2nd|3rd|4th|5th|6th)\s+season\b.*$/,'')
+  .replace(/\s+(?:ii|iii|iv|v|vi|vii|viii|ix)\s*$/,'')
+  .replace(/\s+\d{4}\s*$/,'')
+  .trim();
+ return name.replace(/\s+/g,' ');
+}
+const groups=()=>{
+ const records=library.filter(x=>x&&x.id!=null);
+ const parents=records.map((_,i)=>i);
+ const find=i=>parents[i]===i?i:(parents[i]=find(parents[i]));
+ const join=(i,j)=>{const a=find(i),b=find(j);if(a!==b)parents[b]=a};
+ const keys=new Map(),roots=new Map();
+ records.forEach((entry,i)=>{
+  const key=String(entry.seriesKey||'').trim().toLowerCase();
+  const candidates=[entry.seriesName,entry.title].map(frameSeriesRoot).filter(x=>x.length>=4);
+  if(key){
+   if(keys.has(key))join(i,keys.get(key));else keys.set(key,i);
+  }
+  for(const root of candidates){
+   if(roots.has(root))join(i,roots.get(root));else roots.set(root,i);
+  }
+ });
+ const grouped=new Map();
+ records.forEach((entry,i)=>{
+  const root=find(i);
+  if(!grouped.has(root))grouped.set(root,[]);
+  grouped.get(root).push(entry);
+ });
+ return [...grouped.values()].map(items=>{
+  const original=items.find(x=>x.seriesKey)?.seriesKey;
+  const root=frameSeriesRoot(items.find(x=>x.seriesName)?.seriesName||items[0].title);
+  const key=String(original||root||items[0].id);
+  const candidates=items.map(x=>x.seriesName||x.title).filter(Boolean);
+  const nice=candidates.sort((a,b)=>String(a).length-String(b).length)[0]||'Anime';
+  const label=(items.find(x=>x.seriesName)?.seriesName)||base(nice)||nice;
+  return {key,items,name:label};
+ });
+};
+window.frameGetSeriesGroups=()=>groups().map(g=>({key:g.key,name:g.name,items:g.items}));
 const oldRender=renderLibrary;
 /* FRAME 97: Library counts saved seasons, while series mode groups them.
    Make every saved season discoverable without changing any stored records. */
@@ -480,7 +552,7 @@ for(const group of shown){
   if(!buckets.has(key))buckets.set(key,[]);
   buckets.get(key).push(group);
 }
-const titleOf=g=>g.single?(g.single.title||g.single.seriesName||'Anime'):(g.items[0].seriesName||base(g.items[0].title)||g.items[0].title);
+const titleOf=g=>g.single?(g.single.title||g.single.seriesName||'Anime'):(g.name||g.items[0].seriesName||base(g.items[0].title)||g.items[0].title);
 const renderCard=(g,status)=>{
   const a=g.items[0],title=titleOf(g),poster=g.items.find(x=>x.poster)?.poster||'',n=g.items.length;
   const releasedItems=g.items.filter(x=>x.releaseStatus!=='NOT_YET_RELEASED');
@@ -778,7 +850,7 @@ renderSeries();loadSeriesEpisodes();
 function renderSeries(){
 const items=sortedGroup(),selected=items.find(x=>String(x.id)===activeSeasonId)||items[0];if(!selected)return;
 activeSeasonId=String(selected.id);
-const name=selected.seriesName||base(selected.title)||selected.title,watched=finiteWatch(selected.watched),total=finiteWatch(selected.total),pct=total?Math.min(100,Math.round(watched/total*100)):0;
+const name=groups().find(g=>g.key===activeKey)?.name||selected.seriesName||base(selected.title)||selected.title,watched=finiteWatch(selected.watched),total=finiteWatch(selected.total),pct=total?Math.min(100,Math.round(watched/total*100)):0;
 el('detail-body').innerHTML='<div class="frame-series-header frame-series-cinematic"><div class="frame-series-art">'+(selected.poster?'<img src="'+safe(selected.poster)+'" alt="" referrerpolicy="no-referrer">':'')+'</div><div class="frame-series-overlay"></div><div class="frame-series-content"><div class="frame-kicker">FRAME ORIGINAL TRACKER / YOUR LIBRARY</div><h2>'+safe(name)+'</h2><p>'+items.length+' saved '+(items.length===1?'season':'seasons')+' <span class="frame-series-separator">·</span> '+watched+' episodes watched</p><div class="frame-series-hero-meter"><span style="width:'+pct+'%"></span></div><div class="frame-series-hero-footer"><span>SEASON '+(items.indexOf(selected)+1)+' · '+(selected.status==='Completed'?'COMPLETED':selected.status==='Up to Date'?'UP TO DATE':'IN PROGRESS')+'</span><strong>'+pct+'%</strong></div></div></div>'+
 '<div class="frame-season-strip">'+items.map((x,i)=>'<button class="frame-season-tile '+(String(x.id)===activeSeasonId?'active':'')+'" data-select-season="'+safe(x.id)+'">'+(x.poster?'<img src="'+safe(x.poster)+'" loading="lazy" decoding="async" alt="">':'<div class="frame-no-poster"></div>')+'<strong>'+safe(x.title||'Season '+(i+1))+'</strong><small>'+(x.releaseStatus==='NOT_YET_RELEASED'?'Coming soon · Release date '+(x.releaseDate?.year||'TBA'):(validEpisodes(x.total)?safe(validEpisodes(x.total))+' episodes':'Episode count unavailable'))+'</small></button>').join('')+'</div><button type="button" class="frame-find-seasons" data-find-seasons>Find missing seasons</button>'+
 '<div id="frame-season-discovery" class="frame-season-discovery" hidden></div><div class="frame-series-tabs"><button class="active" data-series-tab="episodes">▷ Episodes</button><button data-series-tab="details">Season details</button></div>'+
