@@ -3,6 +3,12 @@ package app.frame.anime;
 import android.app.Activity;
 import android.os.Bundle;
 import android.content.Intent;
+import android.provider.DocumentsContract;
+import android.widget.Toast;
+import android.webkit.JavascriptInterface;
+import org.json.JSONObject;
+import java.io.OutputStream;
+import java.nio.charset.StandardCharsets;
 import android.content.ActivityNotFoundException;
 import android.graphics.Bitmap;
 import android.graphics.Color;
@@ -45,6 +51,8 @@ public class MainActivity extends Activity {
     private boolean launchPageLoaded = false;
     private boolean startupFailed = false;
     private static final int FILE_PICKER_REQUEST = 1150;
+    private static final int BACKUP_CREATE_REQUEST = 1220;
+    private String pendingBackupJson;
     private ValueCallback<Uri[]> pendingFileSelection;
 
     private int dp(int size) {
@@ -77,6 +85,15 @@ public class MainActivity extends Activity {
         settings.setJavaScriptCanOpenWindowsAutomatically(false);
         // A WebView does not provide an Android file picker automatically.
         // This enables FRAME's existing JSON backup restore input on phones.
+        // The export action is only exposed to FRAME's bundled HTTPS origin.
+        // JavascriptInterface methods may be invoked from frames, so validate
+        // the actual document host and the payload before starting the picker.
+        web.addJavascriptInterface(new Object() {
+            @JavascriptInterface
+            public void saveBackup(String json) {
+                runOnUiThread(() -> saveFrameBackup(json));
+            }
+        }, "FRAMEAndroidBackup");
         web.setWebChromeClient(new WebChromeClient() {
             @Override
             public boolean onShowFileChooser(WebView view, ValueCallback<Uri[]> filePathCallback,
@@ -291,6 +308,36 @@ public class MainActivity extends Activity {
         }
     }
 
+    private void saveFrameBackup(String json) {
+        if (web == null || json == null || json.length() > 5_000_000) {
+            Toast.makeText(this, "Backup too large or unavailable", Toast.LENGTH_LONG).show();
+            return;
+        }
+        Uri here = Uri.parse(web.getUrl() == null ? "" : web.getUrl());
+        if (!"https".equalsIgnoreCase(here.getScheme()) ||
+            !SITE_HOST.equalsIgnoreCase(here.getHost()) ||
+            here.getPath() == null || !here.getPath().startsWith(SITE_PATH)) {
+            Toast.makeText(this, "Backup is available inside FRAME only", Toast.LENGTH_LONG).show();
+            return;
+        }
+        try {
+            JSONObject parsed = new JSONObject(json);
+            if (!"FRAME".equals(parsed.optString("app")) ||
+                parsed.optJSONArray("library") == null)
+                throw new IllegalArgumentException("Invalid FRAME backup");
+            pendingBackupJson = json;
+            Intent save = new Intent(Intent.ACTION_CREATE_DOCUMENT);
+            save.addCategory(Intent.CATEGORY_OPENABLE);
+            save.setType("application/json");
+            save.putExtra(Intent.EXTRA_TITLE, "FRAME-anime-backup.json");
+            startActivityForResult(save, BACKUP_CREATE_REQUEST);
+        } catch (Exception problem) {
+            pendingBackupJson = null;
+            Toast.makeText(this, "Could not prepare backup: " + problem.getMessage(),
+                Toast.LENGTH_LONG).show();
+        }
+    }
+
     private void showConnectionError() {
         if (web == null || connectionError == null) return;
         showingLaunch = false;
@@ -305,8 +352,23 @@ public class MainActivity extends Activity {
     @Override
     protected void onActivityResult(int requestCode, int resultCode, Intent intent) {
         super.onActivityResult(requestCode, resultCode, intent);
-        if (requestCode != FILE_PICKER_REQUEST) return;
-        if (pendingFileSelection == null) return;
+        if (requestCode == BACKUP_CREATE_REQUEST) {
+            String content = pendingBackupJson;
+            pendingBackupJson = null;
+            if (resultCode != RESULT_OK || intent == null || intent.getData() == null ||
+                content == null) return;
+            try (OutputStream out = getContentResolver().openOutputStream(intent.getData(), "w")) {
+                if (out == null) throw new IOException("Destination unavailable");
+                out.write(content.getBytes(StandardCharsets.UTF_8));
+                out.flush();
+                Toast.makeText(this, "FRAME backup saved", Toast.LENGTH_LONG).show();
+            } catch (Exception error) {
+                Toast.makeText(this, "Backup could not be saved: " + error.getMessage(),
+                    Toast.LENGTH_LONG).show();
+            }
+            return;
+        }
+        if (requestCode != FILE_PICKER_REQUEST || pendingFileSelection == null) return;
         Uri[] chosen = WebChromeClient.FileChooserParams.parseResult(resultCode, intent);
         pendingFileSelection.onReceiveValue(chosen);
         pendingFileSelection = null;
@@ -329,6 +391,7 @@ public class MainActivity extends Activity {
             pendingFileSelection.onReceiveValue(null);
             pendingFileSelection = null;
         }
+        pendingBackupJson = null;
         mainHandler.removeCallbacksAndMessages(null);
         if (web != null) {
             web.destroy();
