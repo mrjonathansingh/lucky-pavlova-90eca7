@@ -25,7 +25,7 @@
   calendar.id='frame108-calendar';calendar.hidden=true;
   calendar.innerHTML='<header><small>THE ANIME CHRONICLE</small><h1>Airing schedule</h1><p>Seven days of upcoming episodes · your local time</p></header><div class="frame108-tools"><button type="button" data-offset="-7">‹ Previous</button><strong data-range></strong><button type="button" data-offset="7">Next ›</button></div><label class="frame108-filter"><input type="checkbox"> My anime only</label><div data-airings aria-live="polite"></div><small>Source: AniList · original airing times, not guaranteed streaming availability.</small>';
   library.after(calendar);
-  let offset=0,entries=[],requestId=0,active=false;
+  let offset=0,entries=[],requestId=0,active=false,airingController=null;const weekCache=new Map();
   const output=calendar.querySelector('[data-airings]'), filter=calendar.querySelector('input');
   const dayFormat=new Intl.DateTimeFormat(undefined,{weekday:'long',month:'short',day:'numeric'});
   const timeFormat=new Intl.DateTimeFormat(undefined,{hour:'numeric',minute:'2-digit'});
@@ -53,24 +53,25 @@
   }
   function updateCountdowns(){calendar.querySelectorAll('[data-airing]').forEach(el=>{let minutes=Math.ceil((Number(el.dataset.airing)*1000-Date.now())/60000);el.textContent=minutes<=0?'Aired':Math.floor(minutes/1440)+'d '+Math.floor(minutes%1440/60)+'h '+minutes%60+'m remaining'})}
   async function loadCalendar(){
-    const id=++requestId;output.textContent='Loading airing schedule…';
+    const id=++requestId;airingController?.abort();airingController=new AbortController();const signal=airingController.signal;filter.disabled=true;output.textContent='Loading airing schedule…';
     const start=new Date();start.setHours(0,0,0,0);start.setDate(start.getDate()+offset);
     const end=new Date(start);end.setDate(end.getDate()+7);
     const last=new Date(end);last.setDate(last.getDate()-1);
     calendar.querySelector('[data-range]').textContent=dayFormat.format(start)+' – '+dayFormat.format(last);
     const query='query($page:Int,$start:Int,$end:Int){Page(page:$page,perPage:50){pageInfo{hasNextPage} airingSchedules(airingAt_greater:$start,airingAt_lesser:$end,sort:TIME){airingAt episode media{id idMal isAdult title{english romaji} coverImage{large}}}}}';
+    const key=start.toDateString();const cached=weekCache.get(key);if(cached&&Date.now()-cached.time<300000){entries=cached.entries;filter.disabled=false;renderCalendar();return;}
     try{
       let all=[];
       for(let page=1;page<=20;page++){
-        const response=await fetch('https://graphql.anilist.co',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({query,variables:{page,start:Math.floor(start/1000)-1,end:Math.floor(end/1000)}})});
+        const response=await fetch('https://graphql.anilist.co',{method:'POST',signal,headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({query,variables:{page,start:Math.floor(start/1000)-1,end:Math.floor(end/1000)}})});
         if(!response.ok)throw Error('Schedule unavailable');
         const json=await response.json();if(json.errors||!json.data?.Page)throw Error('Schedule unavailable');
         if(id!==requestId)return;
         all.push(...json.data.Page.airingSchedules.filter(e=>e.media&&!e.media.isAdult));
         if(!json.data.Page.pageInfo.hasNextPage)break;
       }
-      if(id!==requestId)return;entries=all;renderCalendar();
-    }catch{if(id!==requestId)return;output.textContent='Could not load airing data. ';const retry=document.createElement('button');retry.textContent='Retry';retry.onclick=loadCalendar;output.append(retry)}
+      if(id!==requestId)return;entries=all;weekCache.set(key,{time:Date.now(),entries:all});filter.disabled=false;renderCalendar();
+    }catch{if(id!==requestId)return;filter.disabled=false;output.textContent='Could not load airing data. ';const retry=document.createElement('button');retry.textContent='Retry';retry.onclick=loadCalendar;output.append(retry)}
   }
   calendar.addEventListener('click',e=>{const b=e.target.closest('[data-offset]');if(b){offset+=Number(b.dataset.offset);loadCalendar()}});
   filter.addEventListener('change',renderCalendar);
@@ -85,15 +86,15 @@
       body.dataset.frameSection='schedule';
       nav.querySelectorAll('[data-nav]').forEach(n=>n.classList.toggle('on',n===b));
       window.scrollTo(0,0);loadCalendar();
-    }else{active=false;calendar.hidden=true;delete body.dataset.frameSection;}
+    }else{active=false;calendar.hidden=true;requestId++;airingController?.abort();body.dataset.frameSection=b.dataset.nav==='search'?'search':b.dataset.nav;}
   },true);
   // The already functioning nav owns routing; this decorates the active page only.
   function sync(){
     if(active){body.dataset.frameSection='schedule';return;}
     let next='home';
     if(body.classList.contains('frame-search-mode')||nav.querySelector('[data-nav="search"].on'))next='search';
-    else if(!library.classList.contains('hidden')||nav.querySelector('[data-nav="library"].on'))next='library';
     else if(body.classList.contains('frame-home-mode')||nav.querySelector('[data-nav="home"].on'))next='home';
+    else if(!library.classList.contains('hidden')||nav.querySelector('[data-nav="library"].on'))next='library';
     else if(!discover.classList.contains('hidden'))next='discover';
     body.dataset.frameSection=next;
     const brand=document.querySelector('.frame100-desktop-brand');
