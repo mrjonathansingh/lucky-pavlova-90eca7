@@ -42,7 +42,48 @@ const imagePriority=priority?' loading="eager" fetchpriority="high"':' loading="
 const episodes=validEpisodes(a.episodes??a.total);
 return '<article class="anime" data-id="'+esc(id)+'"><div class="cover" data-action="details">'+(poster?'<img'+imagePriority+' decoding="async" referrerpolicy="no-referrer" src="'+esc(poster)+'"'+fallbackAttribute+' alt="'+esc(title)+'" onerror="if(this.dataset.posterFallback){const fallback=this.dataset.posterFallback;delete this.dataset.posterFallback;this.src=fallback}else{this.style.display=\'none\'}">':'')+'<button class="add '+(present?'saved':'')+'" data-action="'+(saved?'remove':'add')+'" aria-label="'+(saved?'Remove':'Add')+' '+esc(title)+'">'+(saved?'×':present?'✓':'+')+'</button></div><h3 data-action="details">'+esc(title)+'</h3>'+(present&&!saved?'<span class="frame101-saved-tag">✓ Saved to My List</span>':'')+'<p>'+esc(a.type||'Anime')+' · '+(episodes==null?'Episode count pending':esc(episodes)+' episodes')+'</p>'+(saved?'<select class="status" data-action="status" aria-label="Watch status"><option'+(a.status==='Plan to Watch'?' selected':'')+'>Plan to Watch</option><option'+(a.status==='Watching'?' selected':'')+'>Watching</option><option'+(a.status==='Completed'?' selected':'')+'>Completed</option><option'+(a.status==='On Hold'?' selected':'')+'>On Hold</option></select><div class="progress"><button data-action="minus" aria-label="Previous episode">−</button><span>'+Number(a.watched||0)+' / '+esc(episodes??'—')+'</span><button data-action="plus" aria-label="Next episode">+</button></div><input class="episode-input" type="number" min="0" max="99999" inputmode="numeric" value="'+Number(a.watched||0)+'" data-action="jump" aria-label="Set watched episode number">':'')+'</article>'}
 function renderLibrary(){const f=$('filter').value,items=library.filter(a=>f==='All'||a.status===f);$('saved').innerHTML=items.map(a=>card(a,true)).join('');$('empty').classList.toggle('hidden',!!items.length);save()}
-function setView(v){view=v==='library'?'library':v==='popular'?'popular':v==='crunchyroll'?'crunchyroll':'discover';$('discover').classList.toggle('hidden',view==='library');$('library').classList.toggle('hidden',view!=='library');document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('on',b.dataset.view===view));document.querySelectorAll('[data-nav]').forEach(b=>b.classList.toggle('on',b.dataset.nav===(view==='library'?'library':'discover')));if(view==='library'){clearTimeout(timer);token++;if(controller)controller.abort();renderLibrary();return}if(!query)load(view);else search(query)}
+/* FRAME 115.2 — retain already drawn poster DOM while navigating. */
+const frame115CatalogViews=new Map();
+let frame115ActiveCatalogKey=null;
+let frame115LastLibrarySignature='';
+function frame115LibrarySignature(){
+ try{return [localStorage.getItem('frame_fresh_library_v1')||'',
+  localStorage.getItem('frame_library_metadata_v1')||'',
+  localStorage.getItem('frame_library_display_v1')||'',
+  $('filter').value].join('::')}
+ catch{return String(Date.now())}
+}
+function frame115ShowCatalogView(key){
+ const grid=$('results'),more=$('more'),noticeNode=$('notice');
+ if(frame115ActiveCatalogKey===key&&grid.children.length>0){
+  $('notice').classList.add('hidden');
+  return true;
+ }
+ if(frame115ActiveCatalogKey&&grid.children.length){
+  const existing=document.createDocumentFragment();
+  while(grid.firstChild)existing.appendChild(grid.firstChild);
+  frame115CatalogViews.set(frame115ActiveCatalogKey,{
+   nodes:existing,items:catalog.slice(),page,modeForMore,
+   moreHidden:more.classList.contains('hidden'),
+   title:$('title').textContent,subtitle:$('subtitle').textContent
+  });
+  if(frame115CatalogViews.size>8)frame115CatalogViews.delete(frame115CatalogViews.keys().next().value);
+ }
+ frame115ActiveCatalogKey=key;
+ const hit=frame115CatalogViews.get(key);
+ if(!hit||!hit.nodes?.childNodes.length)return false;
+ grid.replaceChildren(hit.nodes);
+ catalog=hit.items.slice();
+ page=hit.page;
+ modeForMore=hit.modeForMore;
+ $('title').textContent=hit.title;
+ $('subtitle').textContent=hit.subtitle;
+ more.classList.toggle('hidden',hit.moreHidden);
+ noticeNode.classList.add('hidden');
+ frame115CatalogViews.delete(key);
+ return true;
+}
+function setView(v){view=v==='library'?'library':v==='popular'?'popular':v==='crunchyroll'?'crunchyroll':'discover';$('discover').classList.toggle('hidden',view==='library');$('library').classList.toggle('hidden',view!=='library');document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('on',b.dataset.view===view));document.querySelectorAll('[data-nav]').forEach(b=>b.classList.toggle('on',b.dataset.nav===(view==='library'?'library':'discover')));if(view==='library'){clearTimeout(timer);token++;if(controller)controller.abort();if(!$('saved').children.length||frame115LastLibrarySignature!==frame115LibrarySignature())renderLibrary();return}if(!query)load(view);else search(query)}
 function notice(msg,retry=false){$('notice').classList.remove('hidden');$('notice').innerHTML=esc(msg)+(retry?'<div><button id="retry" type="button">Try again</button></div>':'');$('retry')?.addEventListener('click',()=>query?search(query):load(view))}
 const episodeCountCache=new Map();
 async function fillMissingCounts(items){
@@ -103,9 +144,9 @@ try{const r=await fetch('https://graphql.anilist.co',{method:'POST',headers:{'Co
 };
 getAnime=async function(url,mode,q,p=1){const key=mode+'|'+(q||'')+'|'+p;if(cached.has(key))return cached.get(key);let items;try{items=await fallback(mode,q,p)}catch(e){if(p===1){items=await request(url)}else throw e}cached.set(key,items);return items};
 const oldLoad=load;
-load=async function(mode){page=1;modeForMore=mode;const id=++token;$('title').textContent=mode==='popular'?'Popular anime':mode==='crunchyroll'?'Crunchyroll picks':'Trending anime';$('subtitle').textContent=mode==='crunchyroll'?'Discover favorites · streaming varies by region':mode==='popular'?'All-time favorites':'Currently trending';$('results').innerHTML='';$('more').classList.add('hidden');notice('Loading anime posters…');try{const url='https://api.jikan.moe/v4/top/anime?limit=25&sfw=true';const data=await getAnime(url,mode,null,1);if(id!==token)return;show(data)}catch(e){if(id!==token)return;notice('Anime catalog unavailable. Try again.',true)}};
+load=async function(mode){const id=++token;clearTimeout(timer);if(frame115ShowCatalogView('browse:'+mode))return;page=1;modeForMore=mode;$('title').textContent=mode==='popular'?'Popular anime':mode==='crunchyroll'?'Crunchyroll picks':'Trending anime';$('subtitle').textContent=mode==='crunchyroll'?'Discover favorites · streaming varies by region':mode==='popular'?'All-time favorites':'Currently trending';$('results').innerHTML='';$('more').classList.add('hidden');notice('Loading anime posters…');try{const url='https://api.jikan.moe/v4/top/anime?limit=25&sfw=true';const data=await getAnime(url,mode,null,1);if(id!==token)return;show(data)}catch(e){if(id!==token)return;notice('Anime catalog unavailable. Try again.',true)}};
 const oldSearch=search;
-search=async function(q){page=1;modeForMore='search';const id=++token;view='discover';$('discover').classList.remove('hidden');$('library').classList.add('hidden');$('title').textContent='Search results';$('subtitle').textContent='Anime catalog';$('results').innerHTML='';$('more').classList.add('hidden');notice('Searching…');try{const data=await getAnime('https://api.jikan.moe/v4/anime?'+new URLSearchParams({q,limit:25,sfw:true}),'search',q,1);if(id!==token)return;show(data)}catch(e){if(id!==token)return;notice('Search unavailable. Try again.',true)}};
+search=async function(q){const id=++token;if(frame115ShowCatalogView('search:'+q.toLowerCase()))return;page=1;modeForMore='search';view='discover';$('discover').classList.remove('hidden');$('library').classList.add('hidden');$('title').textContent='Search results';$('subtitle').textContent='Anime catalog';$('results').innerHTML='';$('more').classList.add('hidden');notice('Searching…');try{const data=await getAnime('https://api.jikan.moe/v4/anime?'+new URLSearchParams({q,limit:25,sfw:true}),'search',q,1);if(id!==token)return;show(data)}catch(e){if(id!==token)return;notice('Search unavailable. Try again.',true)}};
 $('more').addEventListener('click',async()=>{if(loadingMore)return;loadingMore=true;$('more').disabled=true;$('more').textContent='Loading…';const next=page+1;try{const q=modeForMore==='search'?query:null;const items=await getAnime('https://api.jikan.moe/v4/top/anime?limit=25&sfw=true&page='+next,modeForMore,q,next);page=next;delete $('more').dataset.pageError;catalog.push(...items);$('results').insertAdjacentHTML('beforeend',items.map(a=>card(a)).join(''));$('more').classList.toggle('hidden',items.length===0)}catch{showToast('Could not load more anime');$('more').dataset.pageError='1'}finally{loadingMore=false;$('more').disabled=false;$('more').textContent='Load more anime'}});
 $('close-details').addEventListener('click',()=>{$('details').classList.add('hidden');document.body.style.overflow=''});
 async function openDetails(id){
@@ -611,6 +652,7 @@ if(!shown.length){
 }
 empty.classList.toggle('hidden',!!shown.length);
 save();
+frame115LastLibrarySignature=frame115LibrarySignature();
 };
 
 
