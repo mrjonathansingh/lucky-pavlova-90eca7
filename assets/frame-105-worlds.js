@@ -93,12 +93,17 @@
       const query='query($page:Int,$start:Int,$end:Int){Page(page:$page,perPage:50){pageInfo{hasNextPage} airingSchedules(airingAt_greater:$start,airingAt_lesser:$end,sort:TIME){airingAt episode media{id idMal isAdult title{english romaji} coverImage{large}}}}}';
       const all=[];
       try{
-        // At least one full page of Schedule is populated before startup reveal.
-        for(let page=1;page<=20;page++){
-          const r=await fetch('https://graphql.anilist.co',{method:'POST',
-            headers:{'Content-Type':'application/json','Accept':'application/json'},
-            body:JSON.stringify({query,variables:{page,start:Math.floor(start/1000)-1,
-              end:Math.floor(end/1000)}})});
+        // Startup downloads only the first usable page. The full seven-day
+        // schedule is fetched on opening the tab, never during cold launch.
+        for(let page=1;page<=1;page++){
+          const c=new AbortController(),timeout=setTimeout(()=>c.abort(),8500);
+          let r;
+          try{
+            r=await fetch('https://graphql.anilist.co',{method:'POST',signal:c.signal,
+              headers:{'Content-Type':'application/json','Accept':'application/json'},
+              body:JSON.stringify({query,variables:{page,start:Math.floor(start/1000)-1,
+                end:Math.floor(end/1000)}})});
+          }finally{clearTimeout(timeout)}
           if(!r.ok)throw Error('Schedule warmup unavailable');
           const json=await r.json();
           if(json.errors||!json.data?.Page)throw Error('Schedule warmup unavailable');
@@ -147,17 +152,13 @@
     calendar.querySelector('[data-range]').textContent=dayFormat.format(start)+' – '+dayFormat.format(last);
     const query='query($page:Int,$start:Int,$end:Int){Page(page:$page,perPage:50){pageInfo{hasNextPage} airingSchedules(airingAt_greater:$start,airingAt_lesser:$end,sort:TIME){airingAt episode media{id idMal isAdult title{english romaji} coverImage{large}}}}}';
     const key=start.toDateString();const cached=weekCache.get(key);
-    if(cached&&Date.now()-cached.time<300000){
+    if(cached&&Date.now()-cached.time<45*60000){
       entries=cached.entries;filter.disabled=false;
       if(output.dataset.frame121Prepared!==key){renderCalendar();output.dataset.frame121Prepared=key;}
       else updateCountdowns();
       if(cached.complete)return;
-      if(startupSchedulePromise){
-        // Native prewarm owns the remaining pages; don't issue duplicate fetches.
-        startupSchedulePromise.finally(()=>{if(active&&offset===0)updateCountdowns()});
-        return;
-      }
-      // Partial persisted snapshot: keep rows while a full refresh runs.
+      // Partial prewarm snapshot: keep its cards visible and fetch the rest
+      // when Schedule is actually opened.
     }
     try{
       let all=[];
