@@ -517,7 +517,7 @@ el('saved').innerHTML=order.map(status=>{
   const items=(buckets.get(status)||[]).sort((a,b)=>titleOf(a).localeCompare(titleOf(b),undefined,{sensitivity:'base'}));
   if(!items.length)return '';
   return '<div class="frame96-group-heading" data-frame96-group-heading="'+safe(status)+'">'+
-    '<div><small>'+safe(descriptions[status]||'Your collection')+'</small><strong>'+safe(status)+'</strong></div>'+
+    '<div><small>'+safe(descriptions[status]||'Your collection')+'</small><strong>'+safe(status==='Completed'?'Finished':status)+'</strong></div>'+
     '<span class="frame96-group-count">'+items.length+' '+(inSeasons?'seasons':'anime')+'</span></div>'+
     items.map(g=>renderCard(g,status)).join('');
 }).join('');
@@ -779,7 +779,7 @@ function renderSeries(){
 const items=sortedGroup(),selected=items.find(x=>String(x.id)===activeSeasonId)||items[0];if(!selected)return;
 activeSeasonId=String(selected.id);
 const name=selected.seriesName||base(selected.title)||selected.title,watched=finiteWatch(selected.watched),total=finiteWatch(selected.total),pct=total?Math.min(100,Math.round(watched/total*100)):0;
-el('detail-body').innerHTML='<div class="frame-series-header frame-series-cinematic"><div class="frame-series-art">'+(selected.poster?'<img src="'+safe(selected.poster)+'" alt="" referrerpolicy="no-referrer">':'')+'</div><div class="frame-series-overlay"></div><div class="frame-series-content"><div class="frame-kicker">FRAME ORIGINAL TRACKER / YOUR LIBRARY</div><h2>'+safe(name)+'</h2><p>'+items.length+' saved '+(items.length===1?'season':'seasons')+' <span class="frame-series-separator">·</span> '+watched+' episodes watched</p><div class="frame-series-hero-meter"><span style="width:'+pct+'%"></span></div><div class="frame-series-hero-footer"><span>SEASON '+(items.indexOf(selected)+1)+' IN PROGRESS</span><strong>'+pct+'%</strong></div></div></div>'+
+el('detail-body').innerHTML='<div class="frame-series-header frame-series-cinematic"><div class="frame-series-art">'+(selected.poster?'<img src="'+safe(selected.poster)+'" alt="" referrerpolicy="no-referrer">':'')+'</div><div class="frame-series-overlay"></div><div class="frame-series-content"><div class="frame-kicker">FRAME ORIGINAL TRACKER / YOUR LIBRARY</div><h2>'+safe(name)+'</h2><p>'+items.length+' saved '+(items.length===1?'season':'seasons')+' <span class="frame-series-separator">·</span> '+watched+' episodes watched</p><div class="frame-series-hero-meter"><span style="width:'+pct+'%"></span></div><div class="frame-series-hero-footer"><span>SEASON '+(items.indexOf(selected)+1)+' · '+(selected.status==='Completed'?'COMPLETED':selected.status==='Up to Date'?'UP TO DATE':'IN PROGRESS')+'</span><strong>'+pct+'%</strong></div></div></div>'+
 '<div class="frame-season-strip">'+items.map((x,i)=>'<button class="frame-season-tile '+(String(x.id)===activeSeasonId?'active':'')+'" data-select-season="'+safe(x.id)+'">'+(x.poster?'<img src="'+safe(x.poster)+'" loading="lazy" decoding="async" alt="">':'<div class="frame-no-poster"></div>')+'<strong>'+safe(x.title||'Season '+(i+1))+'</strong><small>'+(x.releaseStatus==='NOT_YET_RELEASED'?'Coming soon · Release date '+(x.releaseDate?.year||'TBA'):(validEpisodes(x.total)?safe(validEpisodes(x.total))+' episodes':'Episode count unavailable'))+'</small></button>').join('')+'</div><button type="button" class="frame-find-seasons" data-find-seasons>Find missing seasons</button>'+
 '<div id="frame-season-discovery" class="frame-season-discovery" hidden></div><div class="frame-series-tabs"><button class="active" data-series-tab="episodes">▷ Episodes</button><button data-series-tab="details">Season details</button></div>'+
 '<div class="frame-progress-head"><h3>Season progress</h3><span>'+pct+'%</span></div><div class="frame-progress-bar"><div style="width:'+pct+'%"></div></div>'+
@@ -846,8 +846,18 @@ if(total&&start>total)start=Math.floor((total-1)/50)*50+1;
 function stillHere(){return req===seriesRequest&&el('frame-episode-results')===target}
 function persist(){episodeCache.set(cacheKey,{episodes:[...map.values()],total,malId});saveEpisodeTitles()}
 function updateTotal(n){
-if(!Number.isFinite(n)||!n||n<=0)return;
-if(verifiedTotal>0){total=verifiedTotal;return}if(validEpisodes(a.total)){total=validEpisodes(a.total);return}total=n;if(a.total!==n){a.total=n;save();const count=el('detail-body')?.querySelector('.frame-season-tile.active small');if(count)count.textContent=n+' episodes'}
+const verified=validEpisodes(n);
+if(!verified)return;
+if(verifiedTotal>0)total=verifiedTotal;
+else if(validEpisodes(a.total))total=validEpisodes(a.total);
+else total=verified;
+if(a.total!==total){
+  a.total=total;
+  if(finiteWatch(a.watched)>=total)frameRecordProgress(a,a.watched);
+  else{save();renderLibrary()}
+  const count=el('detail-body')?.querySelector('.frame-season-tile.active small');
+  if(count)count.textContent=total+' episodes';
+}
 }
 async function fetchPage(page){
 if(!malId)return false;
@@ -861,7 +871,15 @@ if(!j?.data?.length)return false;
 for(const x of j.data){
 const n=Number(x.mal_id);if(n>0)map.set(n,{n,title:x.title||x.title_japanese||'',filler:!!x.filler,still:x.images?.jpg?.large_image_url||x.images?.jpg?.image_url||x.images?.webp?.image_url||x.image_url||x.screenshot||''});
 }
-const officialCount=Number(j.pagination?.items?.total)||0;if(officialCount>0){verifiedTotal=officialCount;total=officialCount;for(const key of map.keys())if(key>total)map.delete(key)}
+const officialCount=validEpisodes(j.pagination?.items?.total);if(officialCount){
+verifiedTotal=officialCount;total=officialCount;
+if(a.total!==officialCount){
+  a.total=officialCount;
+  if(finiteWatch(a.watched)>=officialCount)frameRecordProgress(a,a.watched);
+  else{save();renderLibrary()}
+}
+for(const key of map.keys())if(key>total)map.delete(key)
+}
 persist();return true;
 }
 function render(){
@@ -1006,7 +1024,7 @@ el('saved').addEventListener('keydown',e=>{
   return;
  }
  const cover=e.target.closest('.cover[data-action="open-series"]');
- if(cover&&(e.key==='Enter'||e.key===' ')){
+ if(cover&&e.target===cover&&(e.key==='Enter'||e.key===' ')){
   e.preventDefault();
   const card=cover.closest('[data-group]');
   if(card)openSeries(card.dataset.group,card.dataset.frameSeason);
