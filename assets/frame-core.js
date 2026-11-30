@@ -449,24 +449,30 @@ viewChooser.querySelectorAll('[data-frame97-view]').forEach(b=>{
   b.classList.toggle('active',on);
   b.setAttribute('aria-pressed',String(on));
 });
+/* FRAME 102 — each franchise appears once in the most relevant section.
+   Future, unreleased seasons don't stop a fully watched released series
+   from appearing under Completed. */
 const sectionFor=g=>{
-  const values=g.items.map(x=>x.status||'Plan to Watch');
-  if(values.every(x=>x==='Completed'))return 'Completed';
+  const released=g.items.filter(a=>a.releaseStatus!=='NOT_YET_RELEASED');
+  const eligible=released.length?released:g.items;
+  const values=eligible.map(a=>a.status||'Plan to Watch');
+  if(released.length&&released.every(a=>a.status==='Completed'))return 'Completed';
   if(values.includes('Watching'))return 'Watching';
-  if(values.includes('Plan to Watch'))return 'Plan to Watch';
   if(values.includes('On Hold'))return 'On Hold';
+  if(values.includes('Dropped')&&!values.includes('Plan to Watch'))return 'Dropped';
+  if(values.includes('Completed')&&values.includes('Plan to Watch'))return 'Watching';
+  if(values.includes('Up to Date')&&!values.includes('Plan to Watch'))return 'Up to Date';
+  if(values.includes('Plan to Watch'))return 'Plan to Watch';
   if(values.includes('Completed'))return 'Completed';
   if(values.includes('Dropped'))return 'Dropped';
   return 'Plan to Watch';
 };
 const inSeasons=libraryDisplayMode==='seasons';
-/* Franchises are grouped within a status, not across different status headings. */
+/* One anime card in series mode; every individual season stays accessible
+   in the series detail view or optional All seasons display. */
 const entries=inSeasons?
  all.flatMap(g=>g.items.map(a=>({key:g.key,items:[a],single:a,category:a.status||'Plan to Watch'}))):
- all.flatMap(g=>categories.flatMap(category=>{
-  const subset=g.items.filter(a=>(a.status||'Plan to Watch')===category);
-  return subset.length?[{key:g.key,items:subset,category}]:[];
- }));
+ all.map(g=>({...g,category:sectionFor(g)}));
 const shown=entries.filter(g=>selected==='All'||g.category===selected);
 const buckets=new Map(categories.map(key=>[key,[]]));
 for(const group of shown){
@@ -477,10 +483,12 @@ for(const group of shown){
 const titleOf=g=>g.single?(g.single.title||g.single.seriesName||'Anime'):(g.items[0].seriesName||base(g.items[0].title)||g.items[0].title);
 const renderCard=(g,status)=>{
   const a=g.items[0],title=titleOf(g),poster=g.items.find(x=>x.poster)?.poster||'',n=g.items.length;
-  const watched=g.items.reduce((sum,x)=>sum+finiteWatch(x.watched),0);
-  const total=g.items.reduce((sum,x)=>sum+finiteWatch(x.total),0);
-  const verifiedWatched=g.items.reduce((sum,x)=>sum+Math.min(finiteWatch(x.watched),finiteWatch(x.total)),0);
-  const complete=g.items.every(x=>x.status==='Completed');
+  const releasedItems=g.items.filter(x=>x.releaseStatus!=='NOT_YET_RELEASED');
+  const tracked=releasedItems.length?releasedItems:g.items;
+  const watched=tracked.reduce((sum,x)=>sum+finiteWatch(x.watched),0);
+  const total=tracked.reduce((sum,x)=>sum+finiteWatch(x.total),0);
+  const verifiedWatched=tracked.reduce((sum,x)=>sum+Math.min(finiteWatch(x.watched),finiteWatch(x.total)),0);
+  const complete=status==='Completed';
   const percentage=total?Math.min(100,(verifiedWatched/total)*100):0;
   const statusClass=status.toLowerCase().replace(/\s+/g,'-');
   const upcoming=g.items.every(x=>x.releaseStatus==='NOT_YET_RELEASED');
@@ -490,14 +498,15 @@ const renderCard=(g,status)=>{
     [a.type||'Anime',a.startYear||'',upcoming?'Coming soon':(total?total+' episodes':'Episode count unavailable')].filter(Boolean).join(' · '):
     n+' saved '+(n===1?'season':'seasons');
   return '<article class="anime series-card frame96-library-card" data-group="'+safe(g.key)+'"'+(g.single?' data-frame-season="'+safe(String(a.id))+'"':'')+' data-frame96-status="'+safe(statusClass)+'">'+
-  '<div class="cover" data-action="open-series">'+(poster?'<img loading="lazy" decoding="async" src="'+safe(smallerPoster(poster))+'" alt="">':'')+'</div>'+
+  '<div class="cover" data-action="open-series" role="button" tabindex="0" aria-label="Open '+safe(title)+' and all its seasons">'+(poster?'<img loading="lazy" decoding="async" src="'+safe(smallerPoster(poster))+'" alt="'+safe(title)+'">':'<div class="frame102-poster-fallback">NO POSTER</div>')+'</div>'+
   '<div class="frame96-card-info">'+
   '<h3 data-action="open-series">'+safe(title)+'</h3>'+
   '<p class="series-count">'+safe(meta)+'</p>'+(g.items.some(x=>x.synopsis)?'<p class="frame101-library-synopsis">'+safe(String(g.items.find(x=>x.synopsis)?.synopsis||'').replace(/<[^>]*>/g,' ').slice(0,180))+'</p>':'')+
   '<span class="frame96-status-chip '+safe(statusClass)+'">'+safe(status)+'</span>'+(upcoming?'<span class="frame101-coming-soon">COMING SOON</span>':'')+
   '<div class="frame-collection-meter"><div class="frame-collection-meter-fill '+(complete?'is-green':'is-purple')+'" style="width:'+percentage.toFixed(1)+'%"></div></div>'+
   '<div class="frame-collection-meter-label">'+progressCopy+'</div>'+
-  '<div class="frame-collection-actions"><button class="series-open" data-action="open-series">'+(inSeasons?'Open season ↗':'Seasons & episodes ↗')+'</button>'+
+  '<button class="frame102-options-trigger" type="button" data-frame102-menu aria-label="More options for '+safe(title)+'" aria-expanded="false">⋯</button>'+
+   '<div class="frame-collection-actions"><button class="series-open" data-action="open-series">'+(inSeasons?'Open season ↗':'Seasons & episodes ↗')+'</button>'+
   (inSeasons?'':'<button class="frame-remove-collection" type="button" data-remove-group aria-label="Remove this anime from my list">Remove</button>')+
   '</div>'+
   '</div></article>';
