@@ -1,4 +1,4 @@
-/* FRAME 105 — section-specific Monarch worlds; no saved-data changes. */
+/* FRAME 106 — section-specific Monarch worlds; no saved-data changes. */
 (()=>{
   'use strict';
   const body=document.body;
@@ -7,32 +7,26 @@
   const discover=document.getElementById('discover');
   const library=document.getElementById('library');
   if(!discover||!library)return;
-  const htmlSafe=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  const blue=document.createElement('section');
-  blue.className='frame105-world-banner frame105-ice-banner';
-  blue.setAttribute('aria-label','Ice blue shadow army discovery');
-  blue.innerHTML=
-    '<div class="frame105-world-art" aria-hidden="true"></div>'+
-    '<div class="frame105-world-content">'+
-      '<span class="frame105-world-kicker"><span class="frame105-world-glyph">✦</span> SHADOW REALM · ICE BLUE</span>'+
-      '<h2>Enter the Shadow Realm</h2>'+
-      '<p>Explore new stories. Summon your next obsession.</p>'+
-      '<span class="frame105-world-meta">DISCOVER · THE BLUE LEGION</span>'+
-    '</div>';
-  discover.insertBefore(blue,discover.firstChild);
-  const green=document.createElement('section');
-  green.className='frame105-world-banner frame105-emerald-banner';
-  green.setAttribute('aria-label','Emerald shadow legion watchlist');
-  green.innerHTML=
-    '<div class="frame105-world-art" aria-hidden="true"></div>'+
-    '<div class="frame105-world-content">'+
-      '<span class="frame105-world-kicker"><span class="frame105-world-glyph">✦</span> SHADOW LEGION · EMERALD</span>'+
-      '<h2>My Shadow Archive</h2>'+
-      '<p>Your anime. Your progress. Your legion of stories.</p>'+
-      '<span class="frame105-world-meta">MY LIST · EVERY SEASON, ONE DESTINY</span>'+
-    '</div>';
-  library.insertBefore(green,library.firstChild);
-
+  const heading=document.querySelector('.hero h1');
+  if(heading)heading.innerHTML='Find your next<br><em>obsession.</em>';
+  const archive=document.createElement('header');
+  archive.className='frame106-library-title';
+  archive.innerHTML='<small>SHADOW LEGION · EMERALD</small><h1>My Shadow Archive</h1><p>Your anime. Your progress. Your legion of stories.</p>';
+  library.prepend(archive);
+  const input=document.getElementById('query');
+  const searchLabel=input?.closest('.search');
+  searchLabel?.addEventListener('click',()=>{
+    if(body.dataset.frameSection==='discover'){
+      nav.querySelector('[data-nav="search"]')?.click();
+      input.focus();
+    }
+  });
+  input?.addEventListener('focus',()=>{
+    if(body.dataset.frameSection==='discover'&&!body.classList.contains('frame-search-mode')){
+      nav.querySelector('[data-nav="search"]')?.click();
+      input.focus();
+    }
+  });
   // The already functioning nav owns routing; this decorates the active page only.
   function sync(){
     let next='home';
