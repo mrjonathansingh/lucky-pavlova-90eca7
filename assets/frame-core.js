@@ -870,6 +870,8 @@ const g=groups().find(x=>x.key===activeKey);if(!g)return;
 const canonical=g.items[0]?.seriesName||base(g.items[0]?.title)||m.title?.english||m.title?.romaji||'Anime';
 library.push({id:sid,seriesKey:activeKey,seriesName:canonical,startYear:m.startDate?.year||m.seasonYear||0,title:m.title?.english||m.title?.romaji||canonical,poster:m.coverImage?.large||'',total:validEpisodes(m.episodes),watched:0,status:'Plan to Watch',type:m.format||'TV',synopsis:cleanTitle(m.description||''),releaseStatus:m.status||'',releaseDate:m.startDate?.year?{year:m.startDate.year,month:m.startDate.month||null,day:m.startDate.day||null}:null});
 save();renderLibrary();seasonDiscoveryCandidates.delete(String(id));showToast('Added to your library');
+const previous=el('frame-season-discovery')?.querySelector('[data-add-discovered="'+String(id)+'"]');
+previous?.closest('.frame-discovery-result')?.remove();
 renderSeries();loadSeriesEpisodes();
 }
 
