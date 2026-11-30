@@ -190,13 +190,14 @@ getAnime=async function(url,mode,q,p=1){
  try{return await promise}finally{frame119Requests.delete(key);}
 };
 
-/* FRAME 119: prepare the user's visible posters first, then cached browse
-   data. Do not hammer the APIs or wait for the entire schedule at launch. */
-let frame119WarmPromise=null;
-const frame119WarmImages=[];
-function frame119PrimePosters(items,limit){
- const work=(Array.isArray(items)?items:[]).slice(0,limit);
- return Promise.allSettled(work.map(a=>new Promise(resolve=>{
+/* FRAME 120: assemble and decode initial pages while the native intro covers
+   a VISIBLE WebView. The user's library and its episode progress are untouched. */
+let frame120WarmPromise=null;
+const frame120PosterHandles=[];
+window.frame120Startup={home:false,discover:false,library:false,started:0};
+function frame120PrimePosters(items,limit){
+ const entries=(Array.isArray(items)?items:[]).slice(0,limit);
+ return Promise.allSettled(entries.map(a=>new Promise(resolve=>{
   const url=a?.images?.webp?.large_image_url||
     a?.images?.webp?.image_url||a?.poster;
   if(typeof url!=='string'||!/^https:\/\//.test(url)){resolve(false);return;}
@@ -205,51 +206,68 @@ function frame119PrimePosters(items,limit){
   poster.onload=()=>resolve(true);
   poster.onerror=()=>resolve(false);
   poster.src=url;
-  frame119WarmImages.push(poster);
-  if(frame119WarmImages.length>65)frame119WarmImages.shift();
+  frame120PosterHandles.push(poster);
+  if(frame120PosterHandles.length>110)frame120PosterHandles.shift();
   if(poster.complete)resolve(poster.naturalWidth>0);
  })));
 }
+function frame120Bound(task,maxMs){
+ return Promise.race([task,new Promise(resolve=>setTimeout(resolve,maxMs))]);
+}
+function frame120WatchImage(el){
+ return new Promise(resolve=>{
+  if(el.complete){resolve(el.naturalWidth>0);return;}
+  el.addEventListener('load',()=>resolve(true),{once:true});
+  el.addEventListener('error',()=>resolve(false),{once:true});
+ });
+}
 window.frameWarmStartup=function(){
- if(frame119WarmPromise)return frame119WarmPromise;
- window.frame119WarmState={phase:'home',home:false,catalogs:false,started:Date.now()};
- frame119WarmPromise=(async()=>{
+ if(frame120WarmPromise)return frame120WarmPromise;
+ window.frame120Startup.started=Date.now();
+ frame120WarmPromise=(async()=>{
+  const state=window.frame120Startup;
   const home=document.getElementById('frame-home');
-  const displayed=Array.from(home?.querySelectorAll('img')||[]).slice(0,6);
-  for(const el of displayed){el.loading='eager';el.fetchPriority='high';}
-  const localPosterTask=frame119PrimePosters(library,8);
-  // Use browser cache and settle the visible home images before warming network lists.
-  const visibleTask=Promise.allSettled(displayed.map(el=>new Promise(done=>{
-    if(el.complete){done(el.naturalWidth>0);return;}
-    el.addEventListener('load',()=>done(true),{once:true});
-    el.addEventListener('error',()=>done(false),{once:true});
-  })));
-  await Promise.race([visibleTask,new Promise(resolve=>setTimeout(resolve,3200))]);
-  window.frame119WarmState.home=true;
-  window.frame119WarmState.phase='catalogs';
-  // Discover is first. Other tabs use the same persisted 2-hour cache.
-  const base='https://api.jikan.moe/v4/top/anime?limit=25&sfw=true';
-  for(const mode of ['discover','popular','crunchyroll']){
-    try{
-      const items=await getAnime(base,mode,null,1);
-      // Don't await entire poster catalog on a slow connection.
-      frame119PrimePosters(items,6);
-    }catch{}
+  // Lazy loading must be overridden before the splash goes away.
+  const homeImages=Array.from(home?.querySelectorAll('img')||[]).slice(0,14);
+  for(const [i,el] of homeImages.entries()){
+   el.loading='eager';
+   if(i<5)el.fetchPriority='high';
   }
-  window.frame119WarmState.catalogs=true;
-  window.frame119WarmState.phase='done';
-  // Schedule is deferred until navigation: it can otherwise issue 20 paged requests.
-  await Promise.race([localPosterTask,new Promise(resolve=>setTimeout(resolve,350))]);
- })().catch(()=>{window.frame119WarmState.phase='error'});
- return frame119WarmPromise;
+  const libraryPosterTask=frame120PrimePosters(library,16);
+  // Library cards are already in the DOM on startup but the section is hidden.
+  // Preload their poster URLs explicitly so My List will not build an empty gallery.
+  const homeTask=frame120Bound(Promise.allSettled(homeImages.slice(0,10).map(frame120WatchImage)),9500);
+  await homeTask;
+  state.home=true;
+  // Popular and Crunchyroll can warm after Discover, using the persistent cache.
+  const base='https://api.jikan.moe/v4/top/anime?limit=25&sfw=true';
+  try{
+   const discover=await getAnime(base,'discover',null,1);
+   await frame120Bound(frame120PrimePosters(discover,10),4500);
+  }catch{}
+  state.discover=true;
+  await frame120Bound(libraryPosterTask,800);
+  state.library=true;
+  // Remaining tabs are best-effort and do not block the opening animation.
+  for(const mode of ['popular','crunchyroll']){
+   try{
+    const items=await getAnime(base,mode,null,1);
+    frame120PrimePosters(items,8);
+   }catch{}
+  }
+ })().catch(()=>{window.frame120Startup.error=true});
+ return frame120WarmPromise;
 };
 window.frameStartupReady=function(){
  const home=document.getElementById('frame-home');
  if(!home||!home.querySelector('.frame-landing-heading'))return false;
- const images=Array.from(home.querySelectorAll('.frame-feature img,.frame-home-row img')).slice(0,5);
- if(!images.length)return true;
- return images.some(el=>el.complete&&el.naturalWidth>0)||
-   images.every(el=>el.complete);
+ // A heading alone was previously considered "ready" even when images had
+ // yet to load. Require the visible above-the-fold pictures to settle.
+ const imgs=Array.from(home.querySelectorAll('.frame-feature img,.frame-home-row img')).slice(0,10);
+ if(imgs.some(el=>!el.complete))return false;
+ const state=window.frame120Startup;
+ if(!state?.home||!state?.discover||!state?.library)return false;
+ return true;
 };
 
 const oldLoad=load;
