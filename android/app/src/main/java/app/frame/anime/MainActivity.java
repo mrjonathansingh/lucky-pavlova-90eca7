@@ -25,12 +25,17 @@ import android.webkit.WebViewClient;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebResourceError;
 import android.webkit.WebResourceResponse;
+import java.io.InputStream;
+import java.io.IOException;
+import java.util.HashMap;
+import java.util.Map;
 
 public class MainActivity extends Activity {
     private static final String SITE_HOST = "mrjonathansingh.github.io";
     private static final String SITE_PATH = "/lucky-pavlova-90eca7/";
     private static final String HOME = "https://" + SITE_HOST + SITE_PATH + "?v=119";
     private WebView web;
+    private FramePosterCache posterCache;
     private LinearLayout connectionError;
     private FrameLayout launchCover;
     private TextView launchStatus;
@@ -54,6 +59,7 @@ public class MainActivity extends Activity {
 
         FrameLayout root = new FrameLayout(this);
         root.setBackgroundColor(Color.rgb(7, 9, 18));
+        posterCache = new FramePosterCache(this);
         web = new WebView(this);
         web.setBackgroundColor(Color.rgb(7, 9, 18));
         web.setVisibility(View.INVISIBLE);
@@ -98,6 +104,43 @@ public class MainActivity extends Activity {
                 return uri != null && "https".equalsIgnoreCase(uri.getScheme())
                     && SITE_HOST.equalsIgnoreCase(uri.getHost())
                     && uri.getPath() != null && uri.getPath().startsWith(SITE_PATH);
+            }
+
+            @Override public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
+                Uri uri = request.getUrl();
+                // Serve FRAME's complete local shell, themes, scripts and artwork from
+                // the APK without fetching the website on every launch. Keep the live
+                // HTTPS origin so existing localStorage data is preserved.
+                if (isFrame(uri) && "GET".equalsIgnoreCase(request.getMethod())) {
+                    String path = uri.getPath().substring(SITE_PATH.length());
+                    if (path.isEmpty()) path = "index.html";
+                    if (!path.contains("..") && path.matches("[A-Za-z0-9_./-]+")) {
+                        try {
+                            InputStream stream = getAssets().open("frame_site/" + path);
+                            String low = path.toLowerCase(java.util.Locale.ROOT);
+                            String type = low.endsWith(".css") ? "text/css" :
+                                low.endsWith(".js") ? "application/javascript" :
+                                low.endsWith(".html") ? "text/html" :
+                                low.endsWith(".webp") ? "image/webp" :
+                                low.endsWith(".png") ? "image/png" :
+                                low.endsWith(".svg") ? "image/svg+xml" :
+                                low.endsWith(".webmanifest") ? "application/manifest+json" :
+                                low.endsWith(".json") ? "application/json" :
+                                "application/octet-stream";
+                            Map<String,String> headers = new HashMap<>();
+                            headers.put("Cache-Control", "no-cache");
+                            headers.put("Access-Control-Allow-Origin", "*");
+                            return new WebResourceResponse(type, "UTF-8", 200, "OK", headers, stream);
+                        } catch (IOException missing) {
+                            // Unknown dynamic paths still use normal browser requests.
+                        }
+                    }
+                }
+                // Download each anime poster once into app-private storage. Saved
+                // posters are served from the device on future launches.
+                if (posterCache != null && "GET".equalsIgnoreCase(request.getMethod()))
+                    return posterCache.intercept(uri);
+                return null;
             }
 
             @Override public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
