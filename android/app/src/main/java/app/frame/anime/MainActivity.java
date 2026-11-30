@@ -29,7 +29,7 @@ import android.webkit.WebResourceResponse;
 public class MainActivity extends Activity {
     private static final String SITE_HOST = "mrjonathansingh.github.io";
     private static final String SITE_PATH = "/lucky-pavlova-90eca7/";
-    private static final String HOME = "https://" + SITE_HOST + SITE_PATH + "?v=115";
+    private static final String HOME = "https://" + SITE_HOST + SITE_PATH + "?v=119";
     private WebView web;
     private LinearLayout connectionError;
     private FrameLayout launchCover;
@@ -151,7 +151,7 @@ public class MainActivity extends Activity {
         connectionError.setBackgroundColor(Color.rgb(7, 9, 18));
 
         TextView headline = new TextView(this);
-        headline.setText("FRAME. 115");
+        headline.setText("FRAME. 119");
         headline.setTextColor(Color.rgb(207, 169, 255));
         headline.setTextSize(28f);
         headline.setGravity(Gravity.CENTER);
@@ -205,21 +205,18 @@ public class MainActivity extends Activity {
             if (showingLaunch && !startupFailed && launchPageLoaded) finishStartup();
             else if (showingLaunch && !startupFailed && launchStatus != null)
                 launchStatus.setText("CONNECTING TO THE ANIME REALM");
-        }, 6500);
+        }, 7800);
     }
 
     private void checkStartupReady() {
         if (web == null || !showingLaunch || startupFailed || !launchPageLoaded) return;
-        web.evaluateJavascript("(function(){var a=document.getElementById('frame-home');"
-            + "if(!a||document.readyState==='loading')return false;"
-            + "var imgs=Array.from(a.querySelectorAll('img')).slice(0,6);"
-            + "return !imgs.length||imgs.filter(function(i){return i.complete&&i.naturalWidth>0}).length"
-            + ">=Math.min(3,imgs.length);})()", value -> {
+        web.evaluateJavascript("(function(){return typeof window.frameStartupReady==='function'"
+            + "&&window.frameStartupReady();})()", value -> {
                 if (!showingLaunch || startupFailed) return;
                 long elapsed = SystemClock.uptimeMillis() - launchStarted;
-                if ("true".equals(value) && elapsed >= 1650) {
+                if ("true".equals(value) && elapsed >= 1350) {
                     finishStartup();
-                } else if (elapsed < 6400) {
+                } else if (elapsed < 7500) {
                     mainHandler.postDelayed(this::checkStartupReady, 230);
                 } else {
                     finishStartup();
