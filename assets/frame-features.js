@@ -7,23 +7,62 @@ const panel=document.createElement('section');panel.innerHTML='<div class="backu
 document.getElementById('export-frame').addEventListener('click',()=>{
 let current=[],old=[];try{current=JSON.parse(localStorage.getItem(KEY)||'[]')}catch{}try{old=JSON.parse(localStorage.getItem(legacy)||'[]')}catch{}
 let metadata={};try{metadata=JSON.parse(localStorage.getItem('frame_library_metadata_v1')||'{}')}catch{}const payload={app:'FRAME',version:2,exportedAt:new Date().toISOString(),library:Array.isArray(current)?current:[],legacy:Array.isArray(old)?old:[],metadata:metadata&&typeof metadata==='object'&&!Array.isArray(metadata)?metadata:{}};
-const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='FRAME-anime-backup.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);
+const json=JSON.stringify(payload,null,2);
+if(navigator.userAgent.includes('FRAMEAndroid115')&&window.FRAMEAndroidBackup?.saveBackup){
+  // Android uses ACTION_CREATE_DOCUMENT: the user chooses where JSON is saved.
+  window.FRAMEAndroidBackup.saveBackup(json);
+  return;
+}
+const blob=new Blob([json],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');
+a.href=url;a.download='FRAME-anime-backup.json';document.body.appendChild(a);a.click();a.remove();
+setTimeout(()=>URL.revokeObjectURL(url),2000);
 });
 document.getElementById('import-frame').addEventListener('change',async e=>{
 const file=e.target.files?.[0];if(!file)return;if(file.size>5e6){alert('Backup file is too large.');return}
 try{const data=JSON.parse(await file.text());if(data.app!=='FRAME'||!Array.isArray(data.library))throw Error('Not a FRAME backup');
 let existing=[];try{existing=JSON.parse(localStorage.getItem(KEY)||'[]')}catch{}
-if(!Array.isArray(existing))existing=[];const ids=new Set(existing.map(x=>String(x.id)));
-for(const item of data.library){if(!item||typeof item!=='object'||item.id==null||typeof item.title!=='string')continue;if(!ids.has(String(item.id))){existing.push(item);ids.add(String(item.id))}}
+if(!Array.isArray(existing))existing=[];
+const entries=new Map(existing.filter(x=>x&&x.id!=null).map(x=>[String(x.id),x]));
+let recovered=0,added=0;
+for(const item of data.library){
+ if(!item||typeof item!=='object'||item.id==null||typeof item.title!=='string')continue;
+ const key=String(item.id),current=entries.get(key);
+ if(!current){existing.push(item);entries.set(key,item);added++;continue;}
+ // Merge watch progress forward; an older backup must not erase newer edits.
+ const safeWatched=v=>Number.isFinite(Number(v))?Math.max(0,Math.floor(Number(v))):0;
+ const incoming=safeWatched(item.watched),present=safeWatched(current.watched);
+ if(incoming>present){
+   current.watched=incoming;
+   if(typeof item.status==='string'&&item.status)current.status=item.status;
+   recovered++;
+ }
+ // Restore metadata only where this device is missing it.
+ for(const field of ['poster','total','synopsis','seriesKey','seriesName','type','releaseStatus','releaseDate']){
+   if((current[field]==null||current[field]==='')&&item[field]!=null&&item[field]!=='')
+     current[field]=item[field];
+ }
+}
 localStorage.setItem(KEY,JSON.stringify(existing));if(data.metadata&&typeof data.metadata==='object'&&!Array.isArray(data.metadata)){let currentMeta={};try{currentMeta=JSON.parse(localStorage.getItem('frame_library_metadata_v1')||'{}')}catch{}localStorage.setItem('frame_library_metadata_v1',JSON.stringify({...data.metadata,...currentMeta}))}if(Array.isArray(data.legacy)&&data.legacy.length&&!localStorage.getItem(legacy))localStorage.setItem(legacy,JSON.stringify(data.legacy));
-alert('Backup restored. '+existing.length+' anime saved.');location.reload();
+alert('Backup restored: '+added+' anime added, '+recovered+' existing progress entries updated. '+existing.length+' saved total.');location.reload();
 }catch(err){alert('Could not restore this backup: '+err.message)}finally{e.target.value=''}
 });
 })();
 
 ;
 /* FRAME module 2  */
-if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js?v=36',{updateViaCache:'none'}).catch(()=>{}))}
+if('serviceWorker' in navigator){
+ window.addEventListener('load',()=>{
+  const nativeApp=navigator.userAgent.includes('FRAMEAndroid115');
+  if(nativeApp){
+    // No network-first service worker inside the APK: Android already bundles
+    // FRAME assets and intercepts poster requests in its persistent disk cache.
+    navigator.serviceWorker.getRegistrations()
+      .then(all=>Promise.all(all.filter(r=>r.scope.includes('/lucky-pavlova-90eca7/')).map(r=>r.unregister())))
+      .catch(()=>{});
+    if('caches' in window)caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('frame-pwa-')).map(k=>caches.delete(k)))).catch(()=>{});
+  }else navigator.serviceWorker.register('./sw.js?v=36',{updateViaCache:'none'}).catch(()=>{});
+ });
+}
 ;
 /* FRAME module 3 id="frame-home-controller" */
 
