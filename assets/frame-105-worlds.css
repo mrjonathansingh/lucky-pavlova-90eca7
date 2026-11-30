@@ -145,7 +145,7 @@ body[data-frame-section="library"] .frame95-header-action{
 }
 .frame105-emerald-banner .frame105-world-art{
  background-position:62% 43%;
- filter:hue-rotate(104deg) brightness(.46) saturate(1.7) contrast(1.25);
+ filter:hue-rotate(-73deg) brightness(.48) saturate(1.6) contrast(1.27);
 }
 .frame105-emerald-banner::before{
  background:
