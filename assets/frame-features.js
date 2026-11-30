@@ -311,14 +311,46 @@ const items=read(),watching=items.filter(a=>a.status==='Watching'),completed=ite
 stats.innerHTML=stat(items.length,'Saved')+stat(watching.length,'Watching')+stat(completed.length,'Completed');
 const active=watching.filter(a=>remaining(a)>0||!Number(a.total)).sort((a,b)=>(Number(b.watched)||0)-(Number(a.watched)||0)).slice(0,4);
 cont.innerHTML=active.length?active.map(a=>'<div class="frame-command-item">'+(poster(a)?'<img src="'+esc(poster(a))+'" alt="">':'')+'<div><strong>'+esc(name(a))+'</strong><small>Watched '+(Number(a.watched)||0)+(Number(a.total)?' / '+Number(a.total):'')+' · Next episode '+((Number(a.watched)||0)+1)+'</small></div><button data-resume="'+esc(a.id)+'">Open</button></div>').join(''):'<p>Set an anime to Watching to see it here.</p>';
-const cards=[...saved.children].filter(x=>x.nodeType===1);
+/* FRAME 101 — sort inside each status section only.
+   Previous implementation moved headers and cards as one list and mixed statuses. */
 const lookup=new Map(items.map((a,i)=>[String(a.id),{a,i}]));
-const getCard=x=>{const b=x.querySelector('[data-id]');if(b&&lookup.has(b.dataset.id))return lookup.get(b.dataset.id);const title=x.querySelector('h3')?.textContent?.trim();return items.map((a,i)=>({a,i})).find(v=>name(v.a)===title)||null};
-const annotated=cards.map((el,i)=>({el,record:getCard(el),i}));
+const titleOfCard=card=>card.querySelector('.frame96-card-info h3, h3')?.textContent?.trim()||'';
+const getCard=card=>{
+  const seasonId=card.dataset.frameSeason||card.querySelector('[data-id]')?.dataset.id;
+  if(seasonId&&lookup.has(String(seasonId)))return lookup.get(String(seasonId));
+  const groupKey=card.dataset.group;
+  if(groupKey){
+    const found=items.map((a,i)=>({a,i})).find(({a})=>(a.seriesKey||base(a.title)||String(a.id))===groupKey);
+    if(found)return found;
+  }
+  const title=titleOfCard(card);
+  return items.map((a,i)=>({a,i})).find(({a})=>name(a)===title)||null;
+};
 const method=sort.value;
-annotated.sort((x,y)=>{const a=x.record?.a,b=y.record?.a;if(!a||!b)return x.i-y.i;if(method==='title')return name(a).localeCompare(name(b));if(method==='progress')return (Number(b.watched)||0)-(Number(a.watched)||0);if(method==='remaining')return remaining(b)-remaining(a);return (y.record?.i||0)-(x.record?.i||0)});
-if(group.value==='franchise')annotated.sort((x,y)=>base(x.record?.a?.seriesName||name(x.record?.a)).localeCompare(base(y.record?.a?.seriesName||name(y.record?.a)))||x.i-y.i);
-if(annotated.some((x,i)=>saved.children[i]!==x.el)){for(const x of annotated)saved.appendChild(x.el)}
+const headers=[...saved.querySelectorAll(':scope > .frame96-group-heading')];
+for(const header of headers){
+  const rows=[];
+  let node=header.nextElementSibling;
+  while(node&&!node.classList.contains('frame96-group-heading')){
+    if(node.matches('.series-card[data-group]'))rows.push(node);
+    node=node.nextElementSibling;
+  }
+  if(rows.length<2)continue;
+  const nextHeader=node;
+  const decorated=rows.map((el,i)=>({el,record:getCard(el),i}));
+  decorated.sort((x,y)=>{
+    const a=x.record?.a,b=y.record?.a;
+    if(method==='title')return titleOfCard(x.el).localeCompare(titleOfCard(y.el),undefined,{sensitivity:'base'})||x.i-y.i;
+    if(!a||!b)return x.i-y.i;
+    if(method==='progress')return (Number(b.watched)||0)-(Number(a.watched)||0)||x.i-y.i;
+    if(method==='remaining')return remaining(b)-remaining(a)||x.i-y.i;
+    return (y.record?.i??0)-(x.record?.i??0)||x.i-y.i;
+  });
+  if(decorated.some((x,i)=>x.el!==rows[i])){
+    const marker=nextHeader||null;
+    for(const row of decorated)saved.insertBefore(row.el,marker);
+  }
+}
 }
 sort.addEventListener('change',update);group.addEventListener('change',update);
 cont.addEventListener('click',e=>{const b=e.target.closest('[data-resume]');if(!b)return;const id=b.dataset.resume;const card=[...saved.children].find(x=>x.querySelector('[data-id="'+CSS.escape(id)+'"]'));if(card){card.scrollIntoView({behavior:'smooth',block:'center'});const click=card.querySelector('.cover,img,h3');if(click)click.click()}else{const original=read().find(a=>String(a.id)===id);if(original){const card=[...saved.children].find(x=>x.textContent.includes(name(original)));card?.scrollIntoView({behavior:'smooth',block:'center'})}}});
