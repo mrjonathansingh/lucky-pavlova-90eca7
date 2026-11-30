@@ -584,6 +584,7 @@ async function saveEntireAnime(a){
  const id=String(a.mal_id??a.id),title=a.title_english||a.title||'Anime';
  if(savingSeries.has(id))return;
  savingSeries.add(id);
+ window.dispatchEvent(new CustomEvent('frame:series-saving',{detail:{title}}));
  const button=document.querySelector('#results [data-id="'+CSS.escape(id)+'"] .add');
  if(button){button.disabled=true;button.textContent='…';button.setAttribute('aria-label','Saving '+title)}
  showToast('Checking available seasons…');
