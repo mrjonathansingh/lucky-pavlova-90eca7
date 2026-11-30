@@ -668,3 +668,50 @@ body[data-frame-section="library"] nav.bottom button.on span{color:#65ecca!impor
  background:linear-gradient(180deg,transparent 38%,#04110f 100%),linear-gradient(90deg,#04110f 0%,#04110f44 35%,transparent 70%,#04110f 100%),url("./frame-114-statue.webp") right top / min(90%,1086px) auto no-repeat,#04110f!important;
  }
 }
+
+/* FRAME 115 — approved Ice Elf Chronicle. Artwork extracted from the approved preview. */
+body[data-frame-section="schedule"]{--world-accent:#48e9f9!important;--frame-accent:#48e9f9!important;background:#04131d!important;color:#f2faff!important}
+body[data-frame-section="schedule"] #frame-world-backdrop,
+body[data-frame-universe="shadow"][data-frame-section="schedule"] #frame-world-backdrop{background:linear-gradient(180deg,#04131d,#041822 58%,#04131d)!important}
+body[data-frame-section="schedule"] .app{position:relative;isolation:isolate}
+body[data-frame-section="schedule"] .app::before{
+ content:"";position:absolute;inset:0 0 auto;height:clamp(320px,68vw,560px);z-index:-1;pointer-events:none;
+ background:linear-gradient(180deg,transparent 36%,#04131d00 60%,#04131d 100%),url("./frame-115-ice.webp") right top / 100% auto no-repeat,#04131d!important;
+ mask-image:linear-gradient(#000 75%,transparent);filter:none;opacity:1;
+}
+body[data-frame-section="schedule"] .app>header.top,
+body[data-frame-universe="shadow"][data-frame-section="schedule"] .app>header.top{
+ position:relative!important;display:flex!important;flex-direction:column!important;align-items:flex-start!important;justify-content:center!important;gap:5px!important;
+ height:auto!important;min-height:0!important;padding:12px 0 8px!important;margin:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;
+}
+body[data-frame-section="schedule"] #frame-universe-open{position:relative!important;inset:auto!important;align-self:flex-start!important;margin:0!important;min-height:32px!important;padding:6px 12px!important;background:#081722c9!important;border-color:#a470ee!important}
+body[data-frame-section="schedule"] .app>header.top .frame-build{color:#48e9f9!important}
+body[data-frame-section="schedule"] #frame108-calendar{position:relative;padding:10px 0 36px}
+body[data-frame-section="schedule"] #frame108-calendar header{background:transparent!important;text-shadow:0 2px 9px #00121d}
+body[data-frame-section="schedule"] #frame108-calendar header small{color:#46edfa!important;letter-spacing:1.7px;font-weight:850}
+body[data-frame-section="schedule"] #frame108-calendar h1{font-size:clamp(30px,7.4vw,58px);line-height:1.07;margin:10px 0 8px;color:#f7fbff}
+body[data-frame-section="schedule"] #frame108-calendar header p{color:#b9d5e2;margin:0;font-size:clamp(13px,3.3vw,17px);line-height:1.35}
+body[data-frame-section="schedule"] .frame108-tools{gap:8px;margin:15px 0 10px}
+body[data-frame-section="schedule"] .frame108-tools strong{font-size:clamp(10px,2.65vw,13px);color:#f4faff;line-height:1.25;flex:1}
+body[data-frame-section="schedule"] #frame108-calendar button{border:1px solid #159db6!important;border-radius:11px;background:linear-gradient(180deg,#073344db,#041d2aeb)!important;color:#53eafb!important;box-shadow:inset 0 0 9px #23c7e51a;padding:8px 12px;min-height:36px;white-space:nowrap}
+body[data-frame-section="schedule"] .frame108-filter{margin:12px 0 15px;color:#9aeffb;font-size:14px;display:flex;align-items:center;gap:8px}
+body[data-frame-section="schedule"] .frame108-filter input{accent-color:#39dbea;width:16px;height:16px;margin:0}
+body[data-frame-section="schedule"] #frame108-calendar h2{display:flex;align-items:center;gap:10px;font:italic 700 clamp(20px,5vw,32px) Georgia,serif;color:#f5fbff;margin:17px 0 11px}
+body[data-frame-section="schedule"] #frame108-calendar h2::before{content:"";width:4px;height:22px;background:#42eafa;transform:skew(-12deg);box-shadow:0 0 11px #21dfff;flex:none}
+body[data-frame-section="schedule"] #frame108-calendar h2::after{content:"";height:1px;flex:1;background:linear-gradient(90deg,#23dffb,#1b7b9733);box-shadow:0 0 7px #25b9d766}
+body[data-frame-section="schedule"] .frame108-airing{background:linear-gradient(115deg,#061c29f5,#041722ed)!important;border:1px solid #156679!important;border-radius:12px;box-shadow:inset 0 -2px 10px #22d4f10c;gap:12px;padding:8px 10px;margin:7px 0;min-width:0}
+body[data-frame-section="schedule"] .frame108-airing img{width:46px;height:53px;object-fit:cover;border-radius:7px;flex:none}
+body[data-frame-section="schedule"] .frame108-airing div{gap:3px}
+body[data-frame-section="schedule"] .frame108-airing div strong{font-size:clamp(13px,3.4vw,17px);line-height:1.2;color:#f2faff}
+body[data-frame-section="schedule"] #frame108-calendar .frame108-airing small{font-size:11px;color:#b1d0de;line-height:1.3}
+body[data-frame-section="schedule"] nav.bottom{background:#041d29f2!important;border-color:#178ca2!important;box-shadow:0 0 12px #1ac9e922!important}
+body[data-frame-section="schedule"] nav.bottom button.on{background:linear-gradient(135deg,#07445a,#063448)!important;color:#55edfc!important;box-shadow:inset 0 0 0 1px #1997af,inset 0 -2px 12px #32dff52e!important}
+body[data-frame-section="schedule"] nav.bottom button.on span{color:#55edfc!important}
+@media(max-width:700px){
+ body[data-frame-section="schedule"] .app::before{inset:0 -16px auto;height:clamp(290px,75vw,440px);background-size:100% auto!important}
+ body[data-frame-section="schedule"] #frame108-calendar button{font-size:12px;padding:8px 10px}
+}
+@media(min-width:701px){
+ body[data-frame-section="schedule"] .app::before{background-size:auto, min(100%,1024px) auto,auto!important}
+ body[data-frame-section="schedule"] #frame108-calendar{padding-top:24px}
+}
