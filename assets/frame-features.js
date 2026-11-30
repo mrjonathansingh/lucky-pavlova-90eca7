@@ -320,6 +320,11 @@ const getCard=card=>{
   if(seasonId&&lookup.has(String(seasonId)))return lookup.get(String(seasonId));
   const groupKey=card.dataset.group;
   if(groupKey){
+    const matched=window.frameGetSeriesGroups?.().find(g=>g.key===groupKey)?.items?.[0];
+    if(matched){
+      const i=items.findIndex(a=>String(a.id)===String(matched.id));
+      if(i>=0)return {a:items[i],i};
+    }
     const found=items.map((a,i)=>({a,i})).find(({a})=>(a.seriesKey||base(a.title)||String(a.id))===groupKey);
     if(found)return found;
   }
@@ -529,7 +534,12 @@ function decorate(){
 pending=false;
 const list=read(KEY,[]),meta=read(META,{}),groups=new Map();
 if(!Array.isArray(list))return;
-for(const a of list){const key=a.seriesKey||base(a.title)||String(a.id);if(!groups.has(key))groups.set(key,[]);groups.get(key).push(a)}
+const actualGroups=window.frameGetSeriesGroups?.();
+if(Array.isArray(actualGroups)){
+ for(const group of actualGroups)groups.set(group.key,group.items);
+}else{
+ for(const a of list){const key=a.seriesKey||base(a.title)||String(a.id);if(!groups.has(key))groups.set(key,[]);groups.get(key).push(a)}
+}
 let shown=0;
 for(const card of saved.querySelectorAll('.series-card[data-group]')){
 const items=(groups.get(card.dataset.group)||[]).filter(x=>!card.dataset.frameSeason||String(x.id)===card.dataset.frameSeason);
