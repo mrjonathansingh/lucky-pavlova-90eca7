@@ -52,6 +52,38 @@
     updateCountdowns();
   }
   function updateCountdowns(){calendar.querySelectorAll('[data-airing]').forEach(el=>{let minutes=Math.ceil((Number(el.dataset.airing)*1000-Date.now())/60000);el.textContent=minutes<=0?'Aired':Math.floor(minutes/1440)+'d '+Math.floor(minutes%1440/60)+'h '+minutes%60+'m remaining'})}
+  // FRAME 118: warm the current schedule without opening its screen.
+  // Uses the same cache as loadCalendar, so the first tap can be immediate.
+  let startupSchedulePromise=null;
+  window.frameWarmSchedule=function(){
+    if(startupSchedulePromise)return startupSchedulePromise;
+    startupSchedulePromise=(async()=>{
+      const start=new Date();start.setHours(0,0,0,0);
+      const end=new Date(start);end.setDate(end.getDate()+7);
+      const key=start.toDateString();
+      if(weekCache.has(key))return;
+      const query='query($page:Int,$start:Int,$end:Int){Page(page:$page,perPage:50){pageInfo{hasNextPage} airingSchedules(airingAt_greater:$start,airingAt_lesser:$end,sort:TIME){airingAt episode media{id idMal isAdult title{english romaji} coverImage{large}}}}}';
+      const all=[];
+      try{
+        for(let page=1;page<=20;page++){
+          const r=await fetch('https://graphql.anilist.co',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({query,variables:{page,start:Math.floor(start/1000)-1,end:Math.floor(end/1000)}})});
+          if(!r.ok)throw Error('Schedule warmup unavailable');
+          const json=await r.json();
+          if(json.errors||!json.data?.Page)throw Error('Schedule warmup unavailable');
+          all.push(...json.data.Page.airingSchedules.filter(e=>e.media&&!e.media.isAdult));
+          if(!json.data.Page.pageInfo.hasNextPage)break;
+        }
+        weekCache.set(key,{time:Date.now(),entries:all});
+        for(const entry of all.slice(0,12)){
+          const url=entry.media?.coverImage?.large;
+          if(typeof url==='string'&&/^https:\/\//.test(url)){
+            const img=new Image();img.src=url;
+          }
+        }
+      }catch{/* Normal schedule navigation retains its own retry UI. */}
+    })();
+    return startupSchedulePromise;
+  };
   async function loadCalendar(){
     const id=++requestId;airingController?.abort();airingController=new AbortController();const signal=airingController.signal;filter.disabled=true;output.textContent='Loading airing schedule…';
     const start=new Date();start.setHours(0,0,0,0);start.setDate(start.getDate()+offset);
