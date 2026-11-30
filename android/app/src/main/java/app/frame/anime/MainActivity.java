@@ -33,7 +33,7 @@ import java.util.Map;
 public class MainActivity extends Activity {
     private static final String SITE_HOST = "mrjonathansingh.github.io";
     private static final String SITE_PATH = "/lucky-pavlova-90eca7/";
-    private static final String HOME = "https://" + SITE_HOST + SITE_PATH + "?v=119";
+    private static final String HOME = "https://" + SITE_HOST + SITE_PATH + "?v=120";
     private WebView web;
     private FramePosterCache posterCache;
     private LinearLayout connectionError;
@@ -62,7 +62,9 @@ public class MainActivity extends Activity {
         posterCache = new FramePosterCache(this);
         web = new WebView(this);
         web.setBackgroundColor(Color.rgb(7, 9, 18));
-        web.setVisibility(View.INVISIBLE);
+        // Keep the WebView VISIBLE behind the fully opaque native splash.
+        // INVISIBLE prevents offscreen layout/lazy poster requests on Android.
+        web.setVisibility(View.VISIBLE);
         launchStarted = SystemClock.uptimeMillis();
         WebSettings settings = web.getSettings();
         settings.setJavaScriptEnabled(true);
@@ -157,7 +159,7 @@ public class MainActivity extends Activity {
                 super.onPageStarted(view, url, icon);
                 launchPageLoaded = false;
                 connectionError.setVisibility(View.GONE);
-                if (!showingLaunch) web.setVisibility(View.VISIBLE);
+                // WebView remains visible under the opaque launch overlay.
             }
 
             @Override public void onPageFinished(WebView view, String url) {
@@ -194,7 +196,7 @@ public class MainActivity extends Activity {
         connectionError.setBackgroundColor(Color.rgb(7, 9, 18));
 
         TextView headline = new TextView(this);
-        headline.setText("FRAME. 119");
+        headline.setText("FRAME. 120");
         headline.setTextColor(Color.rgb(207, 169, 255));
         headline.setTextSize(28f);
         headline.setGravity(Gravity.CENTER);
@@ -244,11 +246,19 @@ public class MainActivity extends Activity {
 
         setContentView(root);
         web.loadUrl(HOME);
+        // Continue checking real poster readiness instead of forcing the
+        // animation off just because the HTML file finished downloading.
+        mainHandler.postDelayed(() -> {
+            if (showingLaunch && !startupFailed && launchStatus != null)
+                launchStatus.setText("PREPARING YOUR SHADOW ARCHIVE");
+        }, 5000);
+        // A very slow/offline image source must not leave the user trapped.
+        // Show the best available view after the bounded startup window.
         mainHandler.postDelayed(() -> {
             if (showingLaunch && !startupFailed && launchPageLoaded) finishStartup();
             else if (showingLaunch && !startupFailed && launchStatus != null)
                 launchStatus.setText("CONNECTING TO THE ANIME REALM");
-        }, 7800);
+        }, 14500);
     }
 
     private void checkStartupReady() {
@@ -257,10 +267,10 @@ public class MainActivity extends Activity {
             + "&&window.frameStartupReady();})()", value -> {
                 if (!showingLaunch || startupFailed) return;
                 long elapsed = SystemClock.uptimeMillis() - launchStarted;
-                if ("true".equals(value) && elapsed >= 1350) {
+                if ("true".equals(value) && elapsed >= 1900) {
                     finishStartup();
-                } else if (elapsed < 7500) {
-                    mainHandler.postDelayed(this::checkStartupReady, 230);
+                } else if (elapsed < 14300) {
+                    mainHandler.postDelayed(this::checkStartupReady, 240);
                 } else {
                     finishStartup();
                 }
