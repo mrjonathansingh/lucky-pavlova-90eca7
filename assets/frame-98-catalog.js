@@ -1,4 +1,4 @@
-/* FRAME 98 — catalog transcribed from user-provided poster screenshots, 29 Nov 2026. */
+/* FRAME 101 — screenshot collection status fidelity. */
 window.FRAME_SCREENSHOT_COLLECTION={
   "version": 1,
   "items": [
@@ -258,91 +258,91 @@ window.FRAME_SCREENSHOT_COLLECTION={
       "title": "Witch Hat Atelier",
       "query": "Tongari Boushi no Atelier",
       "sourceStatus": "Up to Date",
-      "status": "Watching"
+      "status": "Up to Date"
     },
     {
       "title": "Jujutsu Kaisen",
       "query": "Jujutsu Kaisen",
       "sourceStatus": "Up to Date",
-      "status": "Watching"
+      "status": "Up to Date"
     },
     {
       "title": "Gachiakuta",
       "query": "Gachiakuta",
       "sourceStatus": "Up to Date",
-      "status": "Watching"
+      "status": "Up to Date"
     },
     {
       "title": "Tougen Anki",
       "query": "Tougen Anki",
       "sourceStatus": "Up to Date",
-      "status": "Watching"
+      "status": "Up to Date"
     },
     {
       "title": "The Rising of the Shield Hero",
       "query": "The Rising of the Shield Hero",
       "sourceStatus": "Up to Date",
-      "status": "Watching"
+      "status": "Up to Date"
     },
     {
       "title": "Dandadan",
       "query": "Dandadan",
       "sourceStatus": "Up to Date",
-      "status": "Watching"
+      "status": "Up to Date"
     },
     {
       "title": "Kaiju No. 8",
       "query": "Kaiju No. 8",
       "sourceStatus": "Up to Date",
-      "status": "Watching"
+      "status": "Up to Date"
     },
     {
       "title": "Berserk of Gluttony",
       "query": "Berserk of Gluttony",
       "sourceStatus": "Up to Date",
-      "status": "Watching"
+      "status": "Up to Date"
     },
     {
       "title": "I Left My A-Rank Party to Help My Former Students Reach the Dungeon Depths!",
       "query": "I Left My A-Rank Party to Help My Former Students Reach the Dungeon Depths!",
       "sourceStatus": "Up to Date",
-      "status": "Watching"
+      "status": "Up to Date"
     },
     {
       "title": "The Brilliant Healer's New Life in the Shadows",
       "query": "Yami Healer",
       "sourceStatus": "Up to Date",
-      "status": "Watching"
+      "status": "Up to Date"
     },
     {
       "title": "A Returner's Magic Should Be Special",
       "query": "A Returner's Magic Should Be Special",
       "sourceStatus": "Up to Date",
-      "status": "Watching"
+      "status": "Up to Date"
     },
     {
       "title": "Shangri-La Frontier",
       "query": "Shangri-La Frontier",
       "sourceStatus": "Up to Date",
-      "status": "Watching"
+      "status": "Up to Date"
     },
     {
       "title": "Solo Leveling",
       "query": "Solo Leveling",
       "sourceStatus": "Up to Date",
-      "status": "Watching"
+      "status": "Up to Date"
     },
     {
       "title": "The Wrong Way to Use Healing Magic",
       "query": "The Wrong Way to Use Healing Magic",
       "sourceStatus": "Up to Date",
-      "status": "Watching"
+      "status": "Up to Date"
     },
     {
       "title": "The Unwanted Undead Adventurer",
       "query": "Nozomanu Fushi no Boukensha",
       "sourceStatus": "Up to Date",
-      "status": "Watching"
+      "status": "Up to Date"
     },
     {
       "title": "The Legendary Hero Is Dead!",
