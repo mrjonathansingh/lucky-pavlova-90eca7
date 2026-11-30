@@ -38,29 +38,61 @@ jobs:
           test -s android/app/src/main/assets/frame_site/assets/frame-core.js
           echo "Bundled FRAME site:"
           du -sh android/app/src/main/assets/frame_site
-      - name: Build installable debug APK
-        working-directory: android
-        run: gradle --no-daemon assembleDebug
-      - name: Prepare FRAME 121 APK
+      - name: Prepare optional persistent release signing key
+        env:
+          FRAME_KEYSTORE_BASE64: ${{ secrets.FRAME_KEYSTORE_BASE64 }}
+          FRAME_RELEASE_STORE_PASSWORD: ${{ secrets.FRAME_KEYSTORE_PASSWORD }}
+          FRAME_RELEASE_KEY_ALIAS: ${{ secrets.FRAME_KEY_ALIAS }}
+          FRAME_RELEASE_KEY_PASSWORD: ${{ secrets.FRAME_KEY_PASSWORD }}
         run: |
-          cp android/app/build/outputs/apk/debug/app-debug.apk FRAME-121.apk
-          test -s FRAME-121.apk
+          set -euo pipefail
+          if [ -n "${FRAME_KEYSTORE_BASE64:-}" ] && [ -n "${FRAME_RELEASE_STORE_PASSWORD:-}" ] && [ -n "${FRAME_RELEASE_KEY_ALIAS:-}" ] && [ -n "${FRAME_RELEASE_KEY_PASSWORD:-}" ]; then
+            printf '%s' "$FRAME_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/frame-release.jks"
+            test -s "$RUNNER_TEMP/frame-release.jks"
+            echo "FRAME_RELEASE_STORE_FILE=$RUNNER_TEMP/frame-release.jks" >> "$GITHUB_ENV"
+            echo "FRAME_RELEASE_SIGNED=true" >> "$GITHUB_ENV"
+          else
+            echo "FRAME_RELEASE_SIGNED=false" >> "$GITHUB_ENV"
+            echo "::warning::Persistent release signing not configured. Debug-signed APK is for testing only and may NOT upgrade an older APK."
+          fi
+      - name: Build installable APK
+        working-directory: android
+        env:
+          FRAME_RELEASE_STORE_PASSWORD: ${{ secrets.FRAME_KEYSTORE_PASSWORD }}
+          FRAME_RELEASE_KEY_ALIAS: ${{ secrets.FRAME_KEY_ALIAS }}
+          FRAME_RELEASE_KEY_PASSWORD: ${{ secrets.FRAME_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          if [ "${FRAME_RELEASE_SIGNED:-false}" = true ]; then
+            gradle --no-daemon assembleRelease
+          else
+            gradle --no-daemon assembleDebug
+          fi
+      - name: Prepare FRAME 122 APK
+        run: |
+          set -euo pipefail
+          if [ "${FRAME_RELEASE_SIGNED:-false}" = true ]; then
+            cp android/app/build/outputs/apk/release/app-release.apk FRAME-122.apk
+          else
+            cp android/app/build/outputs/apk/debug/app-debug.apk FRAME-122.apk
+          fi
+          test -s FRAME-122.apk
       - uses: actions/upload-artifact@v4
         with:
-          name: FRAME-121-Android-APK
-          path: FRAME-121.apk
+          name: FRAME-122-Android-APK
+          path: FRAME-122.apk
           retention-days: 30
       - name: Publish direct APK download
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          if gh release view frame-121-android >/dev/null 2>&1; then
-            gh release upload frame-121-android FRAME-121.apk --clobber
+          if gh release view frame-122-android >/dev/null 2>&1; then
+            gh release upload frame-122-android FRAME-122.apk --clobber
           else
-            gh release create frame-121-android FRAME-121.apk \
-              --title "FRAME 121 — Android APK" \
-              --notes "Installable Android debug build of FRAME 121. Bundles the FRAME interface and artwork locally and caches viewed posters. Internet is required for new anime content. Android 7.0 or newer. APK is debug-signed for testing, not Play Store distribution." \
+            gh release create frame-122-android FRAME-122.apk \
+              --title "FRAME 122 — Android APK" \
+              --notes "FRAME 122 APK. Bundles FRAME assets, supports Android-native JSON backups and cached posters. For signed releases, configure GitHub Actions keystore secrets; otherwise APK is debug-signed for testing and may not update an installed version." \
               --prerelease \
               --target "${{ github.sha }}"
           fi
