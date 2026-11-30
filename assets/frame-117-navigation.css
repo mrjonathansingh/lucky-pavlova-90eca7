@@ -1,0 +1,110 @@
+/* FRAME 117 — Samsung-safe, fixed-height mobile navigation.
+   Applied after every previous theme stylesheet so page switching cannot change
+   the bar's coordinates, box size, or button row. Desktop sidebar is untouched. */
+@media (max-width:1099px) {
+  :root {
+    --frame117-navigation-gap: max(12px, env(safe-area-inset-bottom, 0px));
+    --frame117-navigation-height: 76px;
+  }
+  html {
+    scroll-padding-bottom: calc(var(--frame117-navigation-height) + var(--frame117-navigation-gap) + 22px);
+  }
+  body nav.bottom,
+  body[data-frame-universe] nav.bottom,
+  body[data-frame-section="home"] nav.bottom,
+  body[data-frame-section="discover"] nav.bottom,
+  body[data-frame-section="library"] nav.bottom,
+  body[data-frame-section="search"] nav.bottom,
+  body[data-frame-section="schedule"] nav.bottom {
+    box-sizing:border-box!important;
+    position:fixed!important;
+    inset:auto 9px var(--frame117-navigation-gap) 9px!important;
+    top:auto!important;
+    right:9px!important;
+    bottom:var(--frame117-navigation-gap)!important;
+    left:9px!important;
+    display:grid!important;
+    grid-template-columns:repeat(4,minmax(0,1fr))!important;
+    grid-auto-rows:62px!important;
+    align-content:center!important;
+    align-items:center!important;
+    justify-content:stretch!important;
+    gap:0!important;
+    width:auto!important;
+    max-width:none!important;
+    height:var(--frame117-navigation-height)!important;
+    min-height:var(--frame117-navigation-height)!important;
+    max-height:var(--frame117-navigation-height)!important;
+    margin:0!important;
+    padding:6px!important;
+    border-width:1px!important;
+    border-style:solid!important;
+    border-radius:22px!important;
+    transform:none!important;
+    transition:background-color .15s,border-color .15s,box-shadow .15s!important;
+    overflow:hidden!important;
+    z-index:500!important;
+    touch-action:manipulation;
+    contain:layout;
+  }
+  body nav.bottom > button[data-nav],
+  body[data-frame-universe] nav.bottom > button[data-nav],
+  body[data-frame-section="schedule"] nav.bottom > button[data-nav] {
+    box-sizing:border-box!important;
+    display:flex!important;
+    flex-direction:column!important;
+    flex:1 1 0!important;
+    align-items:center!important;
+    justify-content:center!important;
+    gap:3px!important;
+    width:100%!important;
+    min-width:0!important;
+    max-width:100%!important;
+    height:62px!important;
+    min-height:62px!important;
+    max-height:62px!important;
+    margin:0!important;
+    padding:6px 2px!important;
+    border-radius:16px!important;
+    font-size:11px!important;
+    font-weight:750!important;
+    line-height:1.12!important;
+    text-align:center!important;
+    white-space:nowrap;
+    transform:none!important;
+  }
+  body nav.bottom > button[data-nav] > span {
+    box-sizing:border-box!important;
+    display:block!important;
+    flex:none!important;
+    width:auto!important;
+    min-width:0!important;
+    height:23px!important;
+    min-height:23px!important;
+    margin:0!important;
+    padding:0!important;
+    font-size:21px!important;
+    line-height:23px!important;
+    text-align:center!important;
+  }
+  /* Search is intentionally hidden in FRAME 115; do not make it reappear. */
+  body nav.bottom > button[data-nav][hidden] {
+    display:none!important;
+  }
+  body .app,
+  body[data-frame-universe] .app {
+    padding-bottom:calc(var(--frame117-navigation-height) + var(--frame117-navigation-gap) + 42px)!important;
+  }
+  body .toast {
+    bottom:calc(var(--frame117-navigation-height) + var(--frame117-navigation-gap) + 16px)!important;
+  }
+  #details:not(.hidden) {
+    padding-bottom:calc(var(--frame117-navigation-height) + var(--frame117-navigation-gap) + 22px)!important;
+  }
+}
+@media (max-width:370px) {
+  body nav.bottom > button[data-nav] {
+    font-size:10px!important;
+    letter-spacing:-.15px;
+  }
+}
