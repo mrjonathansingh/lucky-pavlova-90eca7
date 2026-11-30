@@ -650,13 +650,68 @@ if(a)saveEntireAnime(a);
 
 let activeKey=null,activeSeasonId=null,seriesRequest=0;
 const sortedGroup=()=>{const g=groups().find(g=>g.key===activeKey);return g?[...g.items].sort((x,y)=>(x.startYear||0)-(y.startYear||0)||String(x.title).localeCompare(String(y.title),undefined,{numeric:true})):[]};
+const frameMetadataRequests=new Set();
+async function hydrateSavedSeason(entry,requestedId){
+ if(!entry||!requestedId)return;
+ const id=String(entry.id);
+ if(frameMetadataRequests.has(id))return;
+ const missing=!entry.synopsis||!validEpisodes(entry.total)||!entry.releaseStatus||!entry.poster;
+ if(!missing)return;
+ frameMetadataRequests.add(id);
+ try{
+  const queryFields='id idMal episodes description(asHtml:false) status startDate{year month day} coverImage{large}';
+  const type=id.startsWith('ani-')?'id':'idMal';
+  const number=Number(id.replace(/^ani-/,''));
+  if(!Number.isSafeInteger(number)||number<=0)return;
+  const body='query($id:Int){Media('+type+':$id,type:ANIME){'+queryFields+'}}';
+  let patch=null;
+  try{
+   const reply=await aniQuery(body,{id:number});
+   const m=reply?.Media;
+   if(m)patch={
+    id,total:validEpisodes(m.episodes),synopsis:cleanTitle(m.description||''),
+    poster:m.coverImage?.large||'',releaseStatus:m.status||'',
+    releaseDate:m.startDate?.year?{year:m.startDate.year,month:m.startDate.month||null,day:m.startDate.day||null}:null
+   };
+  }catch(error){console.warn('AniList metadata temporarily unavailable',error)}
+  if(!patch&&!id.startsWith('ani-')){
+   try{
+    const json=await jikanJSON('https://api.jikan.moe/v4/anime/'+number+'/full');
+    const a=json?.data;
+    if(a){
+     const raw=String(a.status||'').toLowerCase();
+     const parsed=a.aired?.from?new Date(a.aired.from):null;
+     patch={id,total:validEpisodes(a.episodes),synopsis:cleanTitle(a.synopsis||''),
+      poster:a.images?.webp?.large_image_url||a.images?.jpg?.large_image_url||'',
+      releaseStatus:raw.includes('not yet aired')?'NOT_YET_RELEASED':raw.includes('currently airing')?'RELEASING':raw.includes('finished airing')?'FINISHED':'',
+      releaseDate:parsed&&Number.isFinite(parsed.getTime())?{year:parsed.getUTCFullYear(),month:parsed.getUTCMonth()+1,day:parsed.getUTCDate()}:null
+     };
+    }
+   }catch(error){console.warn('Jikan metadata temporarily unavailable',error)}
+  }
+  if(!patch)return;
+  const changed=window.frameMergeVerifiedAnimeMetadata?.([patch])||0;
+  if(changed&&activeSeasonId===id&&!el('details').classList.contains('hidden')){
+   const current=library.find(a=>String(a.id)===id);
+   const description=el('frame-season-description')?.querySelector('p');
+   if(description&&current?.synopsis)description.textContent=current.synopsis;
+   const selected=el('detail-body')?.querySelector('.frame-season-tile.active small');
+   if(selected){
+    selected.textContent=current?.releaseStatus==='NOT_YET_RELEASED'?
+      'Coming soon · Release date '+(current.releaseDate?.year||'TBA'):
+      (validEpisodes(current?.total)?validEpisodes(current.total)+' episodes':'Episode count unavailable');
+   }
+   if(current?.releaseStatus==='NOT_YET_RELEASED')loadSeriesEpisodes();
+  }
+ }finally{frameMetadataRequests.delete(id)}
+}
 function openSeries(key,requestedSeasonId){
 const g=groups().find(x=>x.key===key);if(!g)return;activeKey=key;
 const first=[...g.items].sort((x,y)=>(x.startYear||0)-(y.startYear||0))[0];
 const requested=g.items.find(x=>String(x.id)===String(requestedSeasonId));
 activeSeasonId=String((requested||first).id);seriesRequest++;
 el('details').classList.remove('hidden');/* Modal scrolls independently; never lock the entire page. */
-try{renderSeries();loadSeriesEpisodes();}catch(error){console.error('FRAME saved anime open failed',error);el('detail-body').innerHTML='<div class="frame-open-error"><h2>Could not open this anime</h2><p>Your saved progress is safe. Close this panel and try again.</p><button type="button" data-close-error>Back to my list</button></div>';}
+try{renderSeries();loadSeriesEpisodes();hydrateSavedSeason(requested||first,activeSeasonId).catch(error=>console.warn('Metadata lookup unavailable',error));}catch(error){console.error('FRAME saved anime open failed',error);el('detail-body').innerHTML='<div class="frame-open-error"><h2>Could not open this anime</h2><p>Your saved progress is safe. Close this panel and try again.</p><button type="button" data-close-error>Back to my list</button></div>';}
 }
 const seasonDiscoveryCandidates=new Map();
 async function expandSavedSeries(key,searchText=''){
