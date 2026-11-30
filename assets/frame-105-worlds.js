@@ -14,55 +14,82 @@
   archive.innerHTML='<small>SHADOW LEGION · EMERALD</small><h1>My Shadow Archive</h1><p>Your anime. Your progress. Your legion of stories.</p>';
   library.prepend(archive);
   const input=document.getElementById('query');
-  const searchLabel=input?.closest('.search');
-  searchLabel?.addEventListener('click',()=>{
-    if(body.dataset.frameSection==='discover'){
-      nav.querySelector('[data-nav="search"]')?.click();
-      input.focus();
-    }
-  });
-  input?.addEventListener('focus',()=>{
-    if(body.dataset.frameSection==='discover'&&!body.classList.contains('frame-search-mode')){
-      nav.querySelector('[data-nav="search"]')?.click();
-      input.focus();
-    }
-  });
 
-  const screen=document.getElementById('frame-search-screen');
-  const suggestions=document.createElement('div');
-  suggestions.className='frame107-suggestions';
-  screen?.querySelector('#frame-search-controls')?.after(suggestions);
-  let recent=[];
-  try{recent=JSON.parse(localStorage.getItem('frame107_recent')||'[]');if(!Array.isArray(recent))recent=[]}catch{}
-  function renderSuggestions(){
-    suggestions.replaceChildren();
-    const group=(title,terms)=>{
-      if(!terms.length)return;
-      const h=document.createElement('h3');h.textContent=title;suggestions.append(h);
-      terms.forEach(term=>{const b=document.createElement('button');b.type='button';b.textContent=term;b.onclick=()=>{input.value=term;input.dispatchEvent(new Event('input',{bubbles:true}));input.focus()};suggestions.append(b)});
-    };
-    group('Recent searches',recent);
-    group('Explore titles',['Solo Leveling','Frieren','One Piece','Jujutsu Kaisen']);
-    suggestions.hidden=!!input?.value.trim();
+  const oldSearch=nav.querySelector('[data-nav="search"]');
+  const scheduleButton=document.createElement('button');
+  scheduleButton.type='button';scheduleButton.dataset.nav='schedule';
+  scheduleButton.innerHTML='<span aria-hidden="true">▦</span>Schedule';
+  oldSearch.before(scheduleButton);oldSearch.hidden=true;oldSearch.style.setProperty('display','none','important');
+  archive.innerHTML='<small>THE MONARCH’S VAULT</small><h1>My Shadow Archive</h1><p>Your collection. Your journey.</p>';
+  const calendar=document.createElement('section');
+  calendar.id='frame108-calendar';calendar.hidden=true;
+  calendar.innerHTML='<header><small>THE ANIME CHRONICLE</small><h1>Airing schedule</h1><p>Seven days of upcoming episodes · your local time</p></header><div class="frame108-tools"><button type="button" data-offset="-7">‹ Previous</button><strong data-range></strong><button type="button" data-offset="7">Next ›</button></div><label class="frame108-filter"><input type="checkbox"> My anime only</label><div data-airings aria-live="polite"></div><small>Source: AniList · original airing times, not guaranteed streaming availability.</small>';
+  library.after(calendar);
+  let offset=0,entries=[],requestId=0,active=false;
+  const output=calendar.querySelector('[data-airings]'), filter=calendar.querySelector('input');
+  const dayFormat=new Intl.DateTimeFormat(undefined,{weekday:'long',month:'short',day:'numeric'});
+  const timeFormat=new Intl.DateTimeFormat(undefined,{hour:'numeric',minute:'2-digit'});
+  const readLibrary=()=>{try{return JSON.parse(localStorage.getItem('frame_fresh_library_v1')||'[]')}catch{return []}};
+  function renderCalendar(){
+    output.replaceChildren();
+    const saved=readLibrary(),ids=new Set(saved.map(a=>String(a.id))),names=new Set(saved.map(a=>String(a.title||'').toLowerCase()));
+    let last='',count=0;
+    for(const e of entries){
+      const m=e.media;if(!m)continue;
+      const title=m.title.english||m.title.romaji;
+      const mine=ids.has('ani-'+m.id)||ids.has(String(m.idMal))||names.has(title.toLowerCase());
+      if(filter.checked&&!mine)continue;
+      const date=new Date(e.airingAt*1000),day=dayFormat.format(date);
+      if(day!==last){const h=document.createElement('h2');h.textContent=day;output.append(h);last=day}
+      const row=document.createElement('article');row.className='frame108-airing';
+      const img=document.createElement('img');img.src=m.coverImage.large;img.alt='';img.loading='lazy';
+      const copy=document.createElement('div'),name=document.createElement('strong'),info=document.createElement('small'),countdown=document.createElement('small');
+      name.textContent=title;info.textContent='Episode '+e.episode+' · '+timeFormat.format(date)+(mine?' · In My List':'');
+      countdown.dataset.airing=e.airingAt;copy.append(name,info,countdown);row.append(img,copy);
+      const link=document.createElement('button');link.type='button';link.textContent='View';link.onclick=()=>{nav.querySelector('[data-nav="discover"]').click();input.value=title;input.dispatchEvent(new Event('input',{bubbles:true}))};row.append(link);output.append(row);count++;
+    }
+    if(!count)output.textContent=filter.checked?'No saved anime found in this week.':'No airings reported for this week.';
+    updateCountdowns();
   }
-  let rememberTimer;
-  input?.addEventListener('input',()=>{
-    renderSuggestions();clearTimeout(rememberTimer);
-    const q=input.value.trim();
-    if(q.length>=2)rememberTimer=setTimeout(()=>{recent=[q,...recent.filter(x=>x!==q)].slice(0,6);try{localStorage.setItem('frame107_recent',JSON.stringify(recent))}catch{}},1200);
-  });
-  renderSuggestions();
-  const searchContent=screen?.querySelector('#frame-search-content');
-  function syncSearch(){
-    if(!screen)return;
-    const active=body.classList.contains('frame-search-mode');
-    if(active){renderSuggestions();if(searchContent)searchContent.hidden=!input.value.trim()}
+  function updateCountdowns(){calendar.querySelectorAll('[data-airing]').forEach(el=>{let minutes=Math.ceil((Number(el.dataset.airing)*1000-Date.now())/60000);el.textContent=minutes<=0?'Aired':Math.floor(minutes/1440)+'d '+Math.floor(minutes%1440/60)+'h '+minutes%60+'m remaining'})}
+  async function loadCalendar(){
+    const id=++requestId;output.textContent='Loading airing schedule…';
+    const start=new Date();start.setHours(0,0,0,0);start.setDate(start.getDate()+offset);
+    const end=new Date(start);end.setDate(end.getDate()+7);
+    const last=new Date(end);last.setDate(last.getDate()-1);
+    calendar.querySelector('[data-range]').textContent=dayFormat.format(start)+' – '+dayFormat.format(last);
+    const query='query($page:Int,$start:Int,$end:Int){Page(page:$page,perPage:50){pageInfo{hasNextPage} airingSchedules(airingAt_greater:$start,airingAt_lesser:$end,sort:TIME){airingAt episode media{id idMal isAdult title{english romaji} coverImage{large}}}}}';
+    try{
+      let all=[];
+      for(let page=1;page<=20;page++){
+        const response=await fetch('https://graphql.anilist.co',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({query,variables:{page,start:Math.floor(start/1000)-1,end:Math.floor(end/1000)}})});
+        if(!response.ok)throw Error('Schedule unavailable');
+        const json=await response.json();if(json.errors||!json.data?.Page)throw Error('Schedule unavailable');
+        if(id!==requestId)return;
+        all.push(...json.data.Page.airingSchedules.filter(e=>e.media&&!e.media.isAdult));
+        if(!json.data.Page.pageInfo.hasNextPage)break;
+      }
+      if(id!==requestId)return;entries=all;renderCalendar();
+    }catch{if(id!==requestId)return;output.textContent='Could not load airing data. ';const retry=document.createElement('button');retry.textContent='Retry';retry.onclick=loadCalendar;output.append(retry)}
   }
-  input?.addEventListener('input',syncSearch);
-  new MutationObserver(syncSearch).observe(body,{attributes:true,attributeFilter:['class']});
-
+  calendar.addEventListener('click',e=>{const b=e.target.closest('[data-offset]');if(b){offset+=Number(b.dataset.offset);loadCalendar()}});
+  filter.addEventListener('change',renderCalendar);
+  setInterval(()=>{if(active)updateCountdowns()},30000);
+  nav.addEventListener('click',e=>{
+    const b=e.target.closest('[data-nav]');if(!b)return;
+    if(b===scheduleButton){
+      e.preventDefault();e.stopImmediatePropagation();
+      window.frameLeaveSearch?.();
+      active=true;calendar.hidden=false;
+      body.classList.remove('frame-home-mode','frame-library-mode','frame-discover-mode','frame-search-mode');
+      body.dataset.frameSection='schedule';
+      nav.querySelectorAll('[data-nav]').forEach(n=>n.classList.toggle('on',n===b));
+      window.scrollTo(0,0);loadCalendar();
+    }else{active=false;calendar.hidden=true;}
+  },true);
   // The already functioning nav owns routing; this decorates the active page only.
   function sync(){
+    if(active){body.dataset.frameSection='schedule';return;}
     let next='home';
     if(body.classList.contains('frame-search-mode')||nav.querySelector('[data-nav="search"].on'))next='search';
     else if(!library.classList.contains('hidden')||nav.querySelector('[data-nav="library"].on'))next='library';
