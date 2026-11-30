@@ -23,9 +23,17 @@ jobs:
           mkdir -p _site
           cp index.html _site/
           cp -R assets _site/
+          # Publish standalone FRAME snapshots and the legacy archive too.
+          # Previously only index.html was deployed, so build-001.html returned 404.
+          find . -maxdepth 1 -type f -name '*.html' -exec cp {} _site/ \;
+          if [ -d archive ]; then cp -R archive _site/; fi
           if [ -f manifest.webmanifest ]; then cp manifest.webmanifest _site/; fi
+          if [ -f sw.js ]; then cp sw.js _site/; fi
           find . -maxdepth 1 -type f \( -name '*.png' -o -name '*.ico' -o -name '*.svg' -o -name 'robots.txt' -o -name '404.html' \) -exec cp {} _site/ \;
           test -s _site/index.html
+          test -s _site/build-001.html
+          test -s _site/archive/build-001/index.html
+          test -s _site/archive/frame-legacy-2026-11-12.html
           test -s _site/assets/frame.css
           test -s _site/assets/frame-core.js
           test -s _site/assets/frame-features.js
