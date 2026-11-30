@@ -190,84 +190,99 @@ getAnime=async function(url,mode,q,p=1){
  try{return await promise}finally{frame119Requests.delete(key);}
 };
 
-/* FRAME 120: assemble and decode initial pages while the native intro covers
-   a VISIBLE WebView. The user's library and its episode progress are untouched. */
-let frame120WarmPromise=null;
-const frame120PosterHandles=[];
-window.frame120Startup={home:false,discover:false,library:false,started:0};
-function frame120PrimePosters(items,limit){
- const entries=(Array.isArray(items)?items:[]).slice(0,limit);
- return Promise.allSettled(entries.map(a=>new Promise(resolve=>{
-  const url=a?.images?.webp?.large_image_url||
-    a?.images?.webp?.image_url||a?.poster;
-  if(typeof url!=='string'||!/^https:\/\//.test(url)){resolve(false);return;}
-  const poster=new Image();
-  poster.decoding='async';
-  poster.onload=()=>resolve(true);
-  poster.onerror=()=>resolve(false);
-  poster.src=url;
-  frame120PosterHandles.push(poster);
-  if(frame120PosterHandles.length>110)frame120PosterHandles.shift();
-  if(poster.complete)resolve(poster.naturalWidth>0);
- })));
+/* FRAME 121: warm actual hidden page DOM, not just catalog data.
+   Preserve library tracking and status; only image resources and public catalog
+   caches are read/written. In the native app this runs under the launch overlay. */
+let frame121WarmPromise=null;
+const frame121Handles=[];
+window.frame121Ready={home:false,discover:false,library:false,schedule:false};
+function frame121Limit(task,ms){
+ return Promise.race([Promise.resolve(task).catch(()=>false),
+   new Promise(resolve=>setTimeout(()=>resolve(false),ms))]);
 }
-function frame120Bound(task,maxMs){
- return Promise.race([task,new Promise(resolve=>setTimeout(resolve,maxMs))]);
-}
-function frame120WatchImage(el){
+function frame121ImageLoaded(el){
  return new Promise(resolve=>{
   if(el.complete){resolve(el.naturalWidth>0);return;}
-  el.addEventListener('load',()=>resolve(true),{once:true});
-  el.addEventListener('error',()=>resolve(false),{once:true});
+  const done=()=>resolve(el.naturalWidth>0);
+  el.addEventListener('load',done,{once:true});
+  el.addEventListener('error',done,{once:true});
+ });
+}
+function frame121MakeEager(nodes,count){
+ const imgs=Array.from(nodes).slice(0,count);
+ for(const [index,img] of imgs.entries()){
+  img.loading='eager';
+  img.decoding='async';
+  if(index<5)img.fetchPriority='high';
+ }
+ return imgs;
+}
+function frame121PrimeLibraryPosters(){
+ const links=[...new Set(library.map(a=>a.poster).filter(
+   url=>typeof url==='string'&&/^https:\/\//.test(url)))].slice(0,32);
+ return Promise.allSettled(links.map(src=>new Promise(resolve=>{
+  const img=new Image();img.onload=()=>resolve(true);img.onerror=()=>resolve(false);
+  img.src=src;frame121Handles.push(img);
+  if(img.complete)resolve(img.naturalWidth>0);
+ })));
+}
+async function frame121WaitForGrid(){
+ const grid=$('results');
+ if(grid.querySelector('.anime,.series-card'))return true;
+ // The application's initial Discover request is also running. Wait for that
+ // render instead of fetching duplicate data or disrupting active navigation.
+ return new Promise(resolve=>{
+  let settled=false;
+  const done=found=>{if(settled)return;settled=true;observer.disconnect();resolve(found)};
+  const observer=new MutationObserver(()=>{
+   if(grid.querySelector('.anime,.series-card'))done(true);
+  });
+  observer.observe(grid,{childList:true,subtree:true});
+  setTimeout(()=>done(!!grid.querySelector('.anime,.series-card')),9500);
  });
 }
 window.frameWarmStartup=function(){
- if(frame120WarmPromise)return frame120WarmPromise;
- window.frame120Startup.started=Date.now();
- frame120WarmPromise=(async()=>{
-  const state=window.frame120Startup;
-  const home=document.getElementById('frame-home');
-  // Lazy loading must be overridden before the splash goes away.
-  const homeImages=Array.from(home?.querySelectorAll('img')||[]).slice(0,14);
-  for(const [i,el] of homeImages.entries()){
-   el.loading='eager';
-   if(i<5)el.fetchPriority='high';
-  }
-  const libraryPosterTask=frame120PrimePosters(library,16);
-  // Library cards are already in the DOM on startup but the section is hidden.
-  // Preload their poster URLs explicitly so My List will not build an empty gallery.
-  const homeTask=frame120Bound(Promise.allSettled(homeImages.slice(0,10).map(frame120WatchImage)),9500);
-  await homeTask;
-  state.home=true;
-  // Popular and Crunchyroll can warm after Discover, using the persistent cache.
+ if(frame121WarmPromise)return frame121WarmPromise;
+ frame121WarmPromise=(async()=>{
+  const state=window.frame121Ready;
+  // Home is already assembled synchronously. Start visible and saved posters now.
+  const homeImgs=frame121MakeEager(
+    document.querySelectorAll('#frame-home .frame-feature img,#frame-home .frame-home-row img'),14);
+  const savedImgs=frame121MakeEager(
+    document.querySelectorAll('#saved .series-card img'),26);
+  const libraryPrime=frame121PrimeLibraryPosters();
+  const homeReady=frame121Limit(Promise.allSettled(homeImgs.slice(0,10).map(frame121ImageLoaded)),8000)
+   .then(()=>{state.home=true});
+  const libraryReady=frame121Limit(Promise.allSettled(savedImgs.slice(0,16).map(frame121ImageLoaded)),9000)
+   .then(()=>{state.library=true});
+  // The schedule controller builds its hidden rows and retains a snapshot.
+  const scheduleReady=frame121Limit(
+    typeof window.frameWarmSchedule==='function'?window.frameWarmSchedule():Promise.resolve(),10800)
+    .then(()=>{state.schedule=true});
+  // The actual Discover grid must be rendered and its first posters decoded.
+  const discoverReady=(async()=>{
+   await frame121Limit(window.frameInitialDiscoverPromise||Promise.resolve(),8500);
+   await frame121WaitForGrid();
+   const images=frame121MakeEager(
+     document.querySelectorAll('#results .anime img,#results .series-card img'),14);
+   await frame121Limit(Promise.allSettled(images.slice(0,12).map(frame121ImageLoaded)),8800);
+   state.discover=images.length>0||!!$('results').querySelector('.anime,.series-card');
+  })();
+  await Promise.allSettled([homeReady,libraryReady,scheduleReady,discoverReady,
+    frame121Limit(libraryPrime,8500)]);
+  // Other catalog tabs are independent caches, warmed without replacing Discover.
   const base='https://api.jikan.moe/v4/top/anime?limit=25&sfw=true';
-  try{
-   const discover=await getAnime(base,'discover',null,1);
-   await frame120Bound(frame120PrimePosters(discover,10),4500);
-  }catch{}
-  state.discover=true;
-  await frame120Bound(libraryPosterTask,800);
-  state.library=true;
-  // Remaining tabs are best-effort and do not block the opening animation.
   for(const mode of ['popular','crunchyroll']){
-   try{
-    const items=await getAnime(base,mode,null,1);
-    frame120PrimePosters(items,8);
-   }catch{}
+   try{await getAnime(base,mode,null,1)}catch{}
   }
- })().catch(()=>{window.frame120Startup.error=true});
- return frame120WarmPromise;
+ })().catch(()=>{window.frame121Ready.error=true});
+ return frame121WarmPromise;
 };
 window.frameStartupReady=function(){
- const home=document.getElementById('frame-home');
- if(!home||!home.querySelector('.frame-landing-heading'))return false;
- // A heading alone was previously considered "ready" even when images had
- // yet to load. Require the visible above-the-fold pictures to settle.
- const imgs=Array.from(home.querySelectorAll('.frame-feature img,.frame-home-row img')).slice(0,10);
- if(imgs.some(el=>!el.complete))return false;
- const state=window.frame120Startup;
- if(!state?.home||!state?.discover||!state?.library)return false;
- return true;
+ const home=document.querySelector('#frame-home .frame-landing-heading');
+ if(!home)return false;
+ const ready=window.frame121Ready;
+ return !!(ready.home&&ready.library&&ready.discover&&ready.schedule);
 };
 
 const oldLoad=load;
@@ -579,7 +594,7 @@ await selectSeason(seasons.find(m=>m.id===aniId)||root);
 }catch(e){console.error('FRAME episode guide error:',e);if(generation!==detailGeneration)return;$('season-list').textContent='Season information is unavailable right now. Try again later.';$('episode-guide').textContent='No episode information loaded.'}
 };
 
-$('filter').addEventListener('change',()=>renderLibrary());save();load('discover');
+$('filter').addEventListener('change',()=>renderLibrary());save();window.frameInitialDiscoverPromise=load('discover');
 
 const el=id=>document.getElementById(id);
 const safe=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
