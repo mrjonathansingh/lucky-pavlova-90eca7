@@ -186,6 +186,13 @@ window.addEventListener('frame:series-saving',event=>{
  receipt.hidden=false;
  clearTimeout(toastTimer);
 });
+window.addEventListener('frame:series-save-failed',event=>{
+ receipt.querySelector('strong').textContent='Save failed';
+ receipt.querySelector('small').textContent=String(event.detail?.title||'Anime')+' · browser storage unavailable';
+ receipt.hidden=false;
+ clearTimeout(toastTimer);
+ toastTimer=setTimeout(hideReceipt,9000);
+});
 window.addEventListener('frame:series-saved',event=>{
  const title=String(event.detail?.title||'Anime').trim();
  receipt.querySelector('strong').textContent=event.detail?.added>0?'Saved to My List ✓':'Already in My List ✓';
