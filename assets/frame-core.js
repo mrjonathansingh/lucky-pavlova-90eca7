@@ -952,7 +952,7 @@ const ids=new Set(group.items.map(a=>String(a.id)));
 library=library.filter(a=>!ids.has(String(a.id)));
 save();renderLibrary();showToast('Removed from your list');
 },true);
-el('saved').addEventListener('click',e=>{const b=e.target.closest('[data-action="open-series"]');if(!b)return;e.stopImmediatePropagation();const card=b.closest('[data-group]');if(card)openSeries(card.dataset.group,card.dataset.frameSeason)},true);
+el('saved').addEventListener('click',e=>{if(e.target.closest('[data-curation-favorite],.frame-curation-favorite,[data-frame102-menu],.frame-collection-actions'))return;const b=e.target.closest('[data-action="open-series"]');if(!b)return;e.stopImmediatePropagation();const card=b.closest('[data-group]');if(card)openSeries(card.dataset.group,card.dataset.frameSeason)},true);
 el('detail-body').addEventListener('submit',e=>{const form=e.target.closest('[data-franchise-search]');if(!form)return;e.preventDefault();expandSavedSeries(activeKey,new FormData(form).get('search'))});
 /* FRAME 102 — finish a season => correct section, immediately. */
 function frameRecordProgress(entry,newValue){
