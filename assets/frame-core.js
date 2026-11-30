@@ -954,18 +954,81 @@ save();renderLibrary();showToast('Removed from your list');
 },true);
 el('saved').addEventListener('click',e=>{const b=e.target.closest('[data-action="open-series"]');if(!b)return;e.stopImmediatePropagation();const card=b.closest('[data-group]');if(card)openSeries(card.dataset.group,card.dataset.frameSeason)},true);
 el('detail-body').addEventListener('submit',e=>{const form=e.target.closest('[data-franchise-search]');if(!form)return;e.preventDefault();expandSavedSeries(activeKey,new FormData(form).get('search'))});
+/* FRAME 102 — finish a season => correct section, immediately. */
+function frameRecordProgress(entry,newValue){
+ const previous=entry.status||'Plan to Watch';
+ const total=validEpisodes(entry.total);
+ entry.watched=total?Math.min(finiteWatch(newValue),total):finiteWatch(newValue);
+ if(total&&entry.watched>=total){
+   entry.status=entry.releaseStatus==='RELEASING'?'Up to Date':'Completed';
+ }else if(entry.watched>0&&['Plan to Watch','Completed','Up to Date'].includes(entry.status)){
+   entry.status='Watching';
+ }
+ save();
+ renderLibrary();
+ if(previous!==entry.status){
+   if(entry.status==='Completed'){
+     const group=groups().find(g=>g.key===activeKey);
+     const released=group?.items.filter(a=>a.releaseStatus!=='NOT_YET_RELEASED')||[];
+     const allDone=released.length>0&&released.every(a=>a.status==='Completed');
+     showToast(allDone?'✓ Finished anime — moved to Completed':'✓ Season completed — keep watching');
+   }else if(entry.status==='Up to Date')showToast('✓ Caught up — moved to Up to Date');
+ }
+}
+el('saved').addEventListener('click',e=>{
+ const trigger=e.target.closest('[data-frame102-menu]');
+ if(!trigger){
+  if(!e.target.closest('.frame-collection-actions')){
+   for(const openCard of el('saved').querySelectorAll('.frame102-menu-open')){
+    openCard.classList.remove('frame102-menu-open');
+    openCard.querySelector('[data-frame102-menu]')?.setAttribute('aria-expanded','false');
+   }
+  }
+  return;
+ }
+ e.preventDefault();e.stopPropagation();
+ const card=trigger.closest('.frame96-library-card');
+ if(!card)return;
+ const opening=!card.classList.contains('frame102-menu-open');
+ for(const other of el('saved').querySelectorAll('.frame102-menu-open')){
+  other.classList.remove('frame102-menu-open');
+  other.querySelector('[data-frame102-menu]')?.setAttribute('aria-expanded','false');
+ }
+ card.classList.toggle('frame102-menu-open',opening);
+ trigger.setAttribute('aria-expanded',String(opening));
+});
+el('saved').addEventListener('keydown',e=>{
+ if(e.key==='Escape'){
+  for(const card of el('saved').querySelectorAll('.frame102-menu-open')){
+   card.classList.remove('frame102-menu-open');
+   card.querySelector('[data-frame102-menu]')?.setAttribute('aria-expanded','false');
+  }
+  return;
+ }
+ const cover=e.target.closest('.cover[data-action="open-series"]');
+ if(cover&&(e.key==='Enter'||e.key===' ')){
+  e.preventDefault();
+  const card=cover.closest('[data-group]');
+  if(card)openSeries(card.dataset.group,card.dataset.frameSeason);
+ }
+});
 el('detail-body').addEventListener('click',e=>{
 if(e.target.closest('[data-close-error]')){el('close-details').click();return}
 const add=e.target.closest('[data-add-discovered]');if(add){addDiscoveredSeason(add.dataset.addDiscovered);return}const retry=e.target.closest('[data-retry-discovery]');if(retry){expandSavedSeries(activeKey);return}const find=e.target.closest('[data-find-seasons]');if(find){const panel=el('frame-season-discovery');panel.hidden=false;find.disabled=true;find.textContent='Searching…';expandSavedSeries(activeKey).finally(()=>{if(find.isConnected){find.disabled=false;find.textContent='Find missing seasons'}});return}
 const tab=e.target.closest('[data-series-tab]');if(tab){const details=tab.dataset.seriesTab==='details';el('frame-season-description').hidden=!details;el('frame-episode-results').hidden=details;el('detail-body').querySelector('.frame-episode-title').hidden=details;el('detail-body').querySelectorAll('[data-series-tab]').forEach(b=>b.classList.toggle('active',b===tab));return}
 const season=e.target.closest('[data-select-season]');if(season){activeSeasonId=season.dataset.selectSeason;renderSeries();loadSeriesEpisodes();return}
-const episode=e.target.closest('[data-episode-number]');if(episode){const x=sortedGroup().find(x=>String(x.id)===activeSeasonId);if(!x)return;const n=Number(episode.dataset.episodeNumber);x.watched=n<=Number(x.watched||0)?n-1:n;if(Number(x.total)>0)x.watched=Math.min(x.watched,Number(x.total));if(x.watched>0&&x.status==='Plan to Watch')x.status='Watching';if(Number(x.total)>0&&x.watched>=Number(x.total))x.status='Completed';else if(x.status==='Completed')x.status='Watching';save();renderSeries();loadSeriesEpisodes();return}
+const episode=e.target.closest('[data-episode-number]');if(episode){const x=sortedGroup().find(x=>String(x.id)===activeSeasonId);if(!x)return;const n=Number(episode.dataset.episodeNumber);if(!Number.isFinite(n)||n<=0)return;frameRecordProgress(x,n<=finiteWatch(x.watched)?n-1:n);renderSeries();loadSeriesEpisodes();return}
 });
 el('detail-body').addEventListener('change',e=>{
 if(!e.target.matches('[data-series-edit]'))return;const x=sortedGroup().find(x=>String(x.id)===activeSeasonId);if(!x)return;
-if(e.target.dataset.seriesEdit==='watched'){let n=Math.max(0,Math.floor(Number(e.target.value)||0));if(Number(x.total)>0)n=Math.min(n,Number(x.total));x.watched=n;if(n>0&&x.status==='Plan to Watch')x.status='Watching';if(Number(x.total)>0&&n>=Number(x.total))x.status='Completed';else if(x.status==='Completed')x.status='Watching'}
-else x.status=e.target.value;
-save();renderSeries();loadSeriesEpisodes();
+if(e.target.dataset.seriesEdit==='watched')frameRecordProgress(x,e.target.value);
+else{
+ const previous=x.status;
+ x.status=e.target.value;
+ save();renderLibrary();
+ if(previous!==x.status&&x.status==='Completed')showToast('✓ Moved to Completed');
+}
+renderSeries();loadSeriesEpisodes();
 });
 renderLibrary();
 
