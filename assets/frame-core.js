@@ -793,7 +793,7 @@ const first=[...g.items].sort((x,y)=>(x.startYear||0)-(y.startYear||0))[0];
 const requested=g.items.find(x=>String(x.id)===String(requestedSeasonId));
 activeSeasonId=String((requested||first).id);seriesRequest++;
 el('details').classList.remove('hidden');/* Modal scrolls independently; never lock the entire page. */
-try{renderSeries();loadSeriesEpisodes();hydrateSavedSeason(requested||first,activeSeasonId).catch(error=>console.warn('Metadata lookup unavailable',error));}catch(error){console.error('FRAME saved anime open failed',error);el('detail-body').innerHTML='<div class="frame-open-error"><h2>Could not open this anime</h2><p>Your saved progress is safe. Close this panel and try again.</p><button type="button" data-close-error>Back to my list</button></div>';}
+try{renderSeries();loadSeriesEpisodes();expandSavedSeries(activeKey).catch(error=>console.warn('Season check unavailable',error));hydrateSavedSeason(requested||first,activeSeasonId).catch(error=>console.warn('Metadata lookup unavailable',error));}catch(error){console.error('FRAME saved anime open failed',error);el('detail-body').innerHTML='<div class="frame-open-error"><h2>Could not open this anime</h2><p>Your saved progress is safe. Close this panel and try again.</p><button type="button" data-close-error>Back to my list</button></div>';}
 }
 const seasonDiscoveryCandidates=new Map();
 async function expandSavedSeries(key,searchText=''){
@@ -830,9 +830,9 @@ const existing=new Set(library.map(x=>String(x.id)));
 const candidates=seasons.filter(m=>!existing.has(String(m.idMal))&&!existing.has('ani-'+m.id));
 for(const m of candidates)seasonDiscoveryCandidates.set(String(m.id),m);
 const fmt=m=>['MOVIE','OVA','SPECIAL','MUSIC'].includes(m.format)?'Extra · '+m.format:'Season · '+(m.format||'Anime');
-container.innerHTML='<div class="frame-discovery-heading"><strong>Franchise discovery</strong><small>'+candidates.length+' possible additions · Review before saving</small></div>'+
-'<form data-franchise-search><input name="search" aria-label="Search franchise titles" placeholder="Search another franchise title" value="'+safe(search)+'"><button type="submit">Search</button></form>'+
-(candidates.length?'<div class="frame-discovery-results">'+candidates.map(m=>'<div class="frame-discovery-result">'+(m.coverImage?.large?'<img loading="lazy" src="'+safe(m.coverImage.large)+'" alt="">':'<span class="frame-no-poster">✦</span>')+'<div><strong>'+safe(m.title?.english||m.title?.romaji||'Untitled')+'</strong><small>'+safe(fmt(m))+' · '+safe(m.startDate?.year||m.seasonYear||'Year unknown')+' · '+safe(m.episodes??'?')+' episodes · '+(m.source==='relation'?'Linked franchise':'Title match — verify')+'</small></div><button type="button" data-add-discovered="'+safe(m.id)+'">Add</button></div>').join('')+'</div>':'<p class="frame-episode-loading">No additional matching titles found. Try a different franchise name.</p>')+
+container.innerHTML='<div class="frame-discovery-heading"><strong>Other seasons in this anime</strong><small>'+candidates.length+' not yet saved · Checked automatically</small></div>'+
+
+(candidates.length?'<div class="frame-discovery-results">'+candidates.map(m=>'<div class="frame-discovery-result">'+(m.coverImage?.large?'<img loading="lazy" src="'+safe(m.coverImage.large)+'" alt="">':'<span class="frame-no-poster">✦</span>')+'<div><strong>'+safe(m.title?.english||m.title?.romaji||'Untitled')+'</strong><small>'+safe(fmt(m))+' · '+safe(m.startDate?.year||m.seasonYear||'Year unknown')+' · '+safe(m.episodes??'?')+' episodes · '+(m.source==='relation'?'Linked franchise':'Title match — verify')+'</small></div><button type="button" data-add-discovered="'+safe(m.id)+'">Add</button></div>').join('')+'</div>':'<p class="frame-episode-loading">No other linked seasons were found in the connected catalog.</p>')+
 (warnings.length?'<small class="frame-discovery-warning">'+safe([...new Set(warnings)].join(' · '))+'</small>':'');
 }catch(e){if(container.isConnected)container.innerHTML='<p class="frame-episode-loading">Discovery is unavailable right now. Your saved seasons were not changed.</p><button type="button" data-retry-discovery>Try again</button>'}
 }
@@ -847,17 +847,22 @@ save();renderLibrary();seasonDiscoveryCandidates.delete(String(id));showToast('A
 renderSeries();loadSeriesEpisodes();
 }
 
+let frame103LastRenderedGroup=null;
 function renderSeries(){
+const previousPanel=el('frame-season-discovery');
+const preserved=(frame103LastRenderedGroup===activeKey&&previousPanel)?previousPanel.innerHTML:'';
+frame103LastRenderedGroup=activeKey;
 const items=sortedGroup(),selected=items.find(x=>String(x.id)===activeSeasonId)||items[0];if(!selected)return;
 activeSeasonId=String(selected.id);
 const name=groups().find(g=>g.key===activeKey)?.name||selected.seriesName||base(selected.title)||selected.title,watched=finiteWatch(selected.watched),total=finiteWatch(selected.total),pct=total?Math.min(100,Math.round(watched/total*100)):0;
 el('detail-body').innerHTML='<div class="frame-series-header frame-series-cinematic"><div class="frame-series-art">'+(selected.poster?'<img src="'+safe(selected.poster)+'" alt="" referrerpolicy="no-referrer">':'')+'</div><div class="frame-series-overlay"></div><div class="frame-series-content"><div class="frame-kicker">FRAME ORIGINAL TRACKER / YOUR LIBRARY</div><h2>'+safe(name)+'</h2><p>'+items.length+' saved '+(items.length===1?'season':'seasons')+' <span class="frame-series-separator">·</span> '+watched+' episodes watched</p><div class="frame-series-hero-meter"><span style="width:'+pct+'%"></span></div><div class="frame-series-hero-footer"><span>SEASON '+(items.indexOf(selected)+1)+' · '+(selected.status==='Completed'?'COMPLETED':selected.status==='Up to Date'?'UP TO DATE':'IN PROGRESS')+'</span><strong>'+pct+'%</strong></div></div></div>'+
-'<div class="frame-season-strip">'+items.map((x,i)=>'<button class="frame-season-tile '+(String(x.id)===activeSeasonId?'active':'')+'" data-select-season="'+safe(x.id)+'">'+(x.poster?'<img src="'+safe(x.poster)+'" loading="lazy" decoding="async" alt="">':'<div class="frame-no-poster"></div>')+'<strong>'+safe(x.title||'Season '+(i+1))+'</strong><small>'+(x.releaseStatus==='NOT_YET_RELEASED'?'Coming soon · Release date '+(x.releaseDate?.year||'TBA'):(validEpisodes(x.total)?safe(validEpisodes(x.total))+' episodes':'Episode count unavailable'))+'</small></button>').join('')+'</div><button type="button" class="frame-find-seasons" data-find-seasons>Find missing seasons</button>'+
-'<div id="frame-season-discovery" class="frame-season-discovery" hidden></div><div class="frame-series-tabs"><button class="active" data-series-tab="episodes">▷ Episodes</button><button data-series-tab="details">Season details</button></div>'+
+'<h3 class="frame103-saved-seasons-heading">Seasons in My List</h3><div class="frame-season-strip">'+items.map((x,i)=>'<button class="frame-season-tile '+(String(x.id)===activeSeasonId?'active':'')+'" data-select-season="'+safe(x.id)+'">'+(x.poster?'<img src="'+safe(x.poster)+'" loading="lazy" decoding="async" alt="">':'<div class="frame-no-poster"></div>')+'<strong>'+safe(x.title||'Season '+(i+1))+'</strong><small>'+(x.releaseStatus==='NOT_YET_RELEASED'?'Coming soon · Release date '+(x.releaseDate?.year||'TBA'):(validEpisodes(x.total)?safe(validEpisodes(x.total))+' episodes':'Episode count unavailable'))+'</small></button>').join('')+'</div>'+
+'<div id="frame-season-discovery" class="frame-season-discovery"><p class="frame-episode-loading">Checking available seasons automatically…</p></div><div class="frame-series-tabs"><button class="active" data-series-tab="episodes">▷ Episodes</button><button data-series-tab="details">Season details</button></div>'+
 '<div class="frame-progress-head"><h3>Season progress</h3><span>'+pct+'%</span></div><div class="frame-progress-bar"><div style="width:'+pct+'%"></div></div>'+
 '<div class="frame-progress-foot"><strong>'+watched+' watched</strong><span>'+(total?Math.max(0,total-watched)+' left':'Total unknown')+'</span></div>'+
 '<div class="frame-season-actions"><label><span>Jump to episode</span><input data-series-edit="watched" inputmode="numeric" type="number" min="0" max="99999" value="'+watched+'"></label><label><span>Status</span><select data-series-edit="status">'+['Plan to Watch','Watching','Up to Date','Completed','On Hold','Dropped'].map(v=>'<option '+(selected.status===v?'selected':'')+'>'+v+'</option>').join('')+'</select></label></div>'+
 '<div id="frame-season-description"><h3>About this season</h3><p>'+safe(selected.synopsis||'Description not available yet. Use Refresh missing details in My List to retry.')+'</p></div><div class="frame-episode-title"><h3>Episodes</h3><span>'+safe(selected.title)+'</span></div><div id="frame-episode-results" class="frame-episode-results"><p class="frame-episode-loading">Loading episode titles…</p></div>';
+const nextPanel=el('frame-season-discovery');if(nextPanel&&preserved){nextPanel.innerHTML=preserved;nextPanel.hidden=false}
 }
 const episodeCache=new Map();
 const EPISODE_STORE='frame_episode_titles_v1';
@@ -1104,7 +1109,7 @@ el('saved').addEventListener('keydown',e=>{
 });
 el('detail-body').addEventListener('click',e=>{
 if(e.target.closest('[data-close-error]')){el('close-details').click();return}
-const add=e.target.closest('[data-add-discovered]');if(add){addDiscoveredSeason(add.dataset.addDiscovered);return}const retry=e.target.closest('[data-retry-discovery]');if(retry){expandSavedSeries(activeKey);return}const find=e.target.closest('[data-find-seasons]');if(find){const panel=el('frame-season-discovery');panel.hidden=false;find.disabled=true;find.textContent='Searching…';expandSavedSeries(activeKey).finally(()=>{if(find.isConnected){find.disabled=false;find.textContent='Find missing seasons'}});return}
+const add=e.target.closest('[data-add-discovered]');if(add){addDiscoveredSeason(add.dataset.addDiscovered);return}const retry=e.target.closest('[data-retry-discovery]');if(retry){expandSavedSeries(activeKey);return}
 const tab=e.target.closest('[data-series-tab]');if(tab){const details=tab.dataset.seriesTab==='details';el('frame-season-description').hidden=!details;el('frame-episode-results').hidden=details;el('detail-body').querySelector('.frame-episode-title').hidden=details;el('detail-body').querySelectorAll('[data-series-tab]').forEach(b=>b.classList.toggle('active',b===tab));return}
 const season=e.target.closest('[data-select-season]');if(season){activeSeasonId=season.dataset.selectSeason;renderSeries();loadSeriesEpisodes();return}
 const episode=e.target.closest('[data-episode-number]');if(episode){const x=sortedGroup().find(x=>String(x.id)===activeSeasonId);if(!x)return;const n=Number(episode.dataset.episodeNumber);if(!Number.isFinite(n)||n<=0)return;frameRecordProgress(x,n<=finiteWatch(x.watched)?n-1:n);renderSeries();loadSeriesEpisodes();return}
