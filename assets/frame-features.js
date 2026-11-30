@@ -356,8 +356,8 @@ sort.addEventListener('change',update);group.addEventListener('change',update);
 cont.addEventListener('click',e=>{const b=e.target.closest('[data-resume]');if(!b)return;const id=b.dataset.resume;const card=[...saved.children].find(x=>x.querySelector('[data-id="'+CSS.escape(id)+'"]'));if(card){card.scrollIntoView({behavior:'smooth',block:'center'});const click=card.querySelector('.cover,img,h3');if(click)click.click()}else{const original=read().find(a=>String(a.id)===id);if(original){const card=[...saved.children].find(x=>x.textContent.includes(name(original)));card?.scrollIntoView({behavior:'smooth',block:'center'})}}});
 function renderUpcoming(){
 let data={};try{data=JSON.parse(localStorage.getItem(CACHE)||'{}')}catch{}
-const values=Object.values(data).flatMap(x=>Array.isArray(x)?x:[]),unique=[...new Map(values.map(x=>[x.id,x])).values()];
-up.innerHTML=unique.length?unique.map(x=>'<article><strong>'+esc(x.title)+'</strong><small>'+esc(x.status||'Announcement status unknown')+(x.date?' · '+esc(x.date):' · Release date unconfirmed')+'</small></article>').join(''):'<p>No confirmed sequel announcements saved yet. Try the check button.</p>';
+const values=Object.values(data).flatMap(x=>Array.isArray(x)?x:[]),unique=[...new Map(values.map(x=>[x.id,x])).values()].filter(x=>x.status!=='Already released');
+up.innerHTML=unique.length?unique.map(x=>'<article><strong>'+esc(x.title)+'</strong><small>'+esc(x.status||'Release status unverified')+(x.date?' · '+esc(x.date):(x.status==='Coming soon'?' · Release date TBA':' · Schedule not confirmed'))+'</small></article>').join(''):'<p>No upcoming seasons confirmed in the connected catalog yet. Check again for new announcements.</p>';
 }
 renderUpcoming();
 root.querySelector('#frame-check-sequels').addEventListener('click',async e=>{
@@ -368,10 +368,43 @@ try{
 const r=await fetch('https://api.jikan.moe/v4/anime/'+a.id+'/relations');
 if(!r.ok)throw Error('Catalog unavailable');
 const json=await r.json();
-const sequels=(json.data||[]).filter(x=>/sequel/i.test(x.relation)).flatMap(x=>x.entry||[]).filter(x=>x.type==='anime').map(x=>({id:x.mal_id,title:x.name,status:'Sequel listed · release status not verified'}));
+const sequels=(json.data||[]).filter(x=>/sequel/i.test(x.relation)).flatMap(x=>x.entry||[]).filter(x=>x.type==='anime').map(x=>({id:x.mal_id,title:x.name,status:'Sequel listed · release status unverified'}));
 cache[a.id]=sequels;checked++;
 }catch{}
 await new Promise(resolve=>setTimeout(resolve,430));
+}
+/* Confirm sequel status before calling an anime Coming soon. */
+const uniqueSequels=new Map();
+for(const related of Object.values(cache).flatMap(x=>Array.isArray(x)?x:[])){
+ const id=String(related.id);
+ if(!uniqueSequels.has(id))uniqueSequels.set(id,[]);
+ uniqueSequels.get(id).push(related);
+}
+let verified=0;
+for(const [id,records] of [...uniqueSequels.entries()].slice(0,12)){
+ try{
+  const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),6500);
+  let anime;
+  try{
+   const response=await fetch('https://api.jikan.moe/v4/anime/'+encodeURIComponent(id),{signal:controller.signal});
+   if(!response.ok)throw Error('Status unavailable');
+   anime=(await response.json())?.data;
+  }finally{clearTimeout(timeout)}
+  if(anime){
+   const status=String(anime.status||'').toLowerCase();
+   const coming=status.includes('not yet aired');
+   const airing=status.includes('currently airing');
+   const finished=status.includes('finished airing');
+   const raw=anime.aired?.from;
+   const date=raw&&Number.isFinite(Date.parse(raw))?new Date(raw).toLocaleDateString(undefined,{month:'short',year:'numeric'}):null;
+   for(const record of records){
+    record.status=coming?'Coming soon':airing?'Airing now':finished?'Already released':'Release status unverified';
+    record.date=coming?date:null;
+   }
+   verified++;
+  }
+ }catch{}
+ await new Promise(resolve=>setTimeout(resolve,550));
 }
 try{localStorage.setItem(CACHE,JSON.stringify(cache))}catch{}
 renderUpcoming();btn.disabled=false;btn.textContent='Check again';if(!checked)up.innerHTML='<p>Anime catalog unavailable right now. Try again later.</p>';
