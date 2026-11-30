@@ -6,6 +6,9 @@ import android.content.Intent;
 import android.content.ActivityNotFoundException;
 import android.graphics.Bitmap;
 import android.graphics.Color;
+import android.os.Handler;
+import android.os.Looper;
+import android.os.SystemClock;
 import android.net.Uri;
 import android.view.Gravity;
 import android.view.View;
@@ -29,6 +32,13 @@ public class MainActivity extends Activity {
     private static final String HOME = "https://" + SITE_HOST + SITE_PATH + "?v=115";
     private WebView web;
     private LinearLayout connectionError;
+    private FrameLayout launchCover;
+    private TextView launchStatus;
+    private final Handler mainHandler = new Handler(Looper.getMainLooper());
+    private long launchStarted;
+    private boolean showingLaunch = true;
+    private boolean launchPageLoaded = false;
+    private boolean startupFailed = false;
     private static final int FILE_PICKER_REQUEST = 1150;
     private ValueCallback<Uri[]> pendingFileSelection;
 
@@ -46,6 +56,8 @@ public class MainActivity extends Activity {
         root.setBackgroundColor(Color.rgb(7, 9, 18));
         web = new WebView(this);
         web.setBackgroundColor(Color.rgb(7, 9, 18));
+        web.setVisibility(View.INVISIBLE);
+        launchStarted = SystemClock.uptimeMillis();
         WebSettings settings = web.getSettings();
         settings.setJavaScriptEnabled(true);
         // Identify the Android package to FRAME for its first-run backup import prompt.
@@ -100,18 +112,30 @@ public class MainActivity extends Activity {
 
             @Override public void onPageStarted(WebView view, String url, Bitmap icon) {
                 super.onPageStarted(view, url, icon);
+                launchPageLoaded = false;
                 connectionError.setVisibility(View.GONE);
-                web.setVisibility(View.VISIBLE);
+                if (!showingLaunch) web.setVisibility(View.VISIBLE);
+            }
+
+            @Override public void onPageFinished(WebView view, String url) {
+                super.onPageFinished(view, url);
+                if (!showingLaunch || startupFailed) return;
+                launchPageLoaded = true;
+                // Prime content and poster images while the native splash remains visible.
+                view.evaluateJavascript("if(window.frameWarmStartup){window.frameWarmStartup();}", null);
+                checkStartupReady();
             }
 
             @Override public void onReceivedError(WebView view, WebResourceRequest request, WebResourceError error) {
                 if (request.isForMainFrame()) {
+                    startupFailed = true;
                     showConnectionError();
                 }
             }
 
             @Override public void onReceivedHttpError(WebView view, WebResourceRequest request, WebResourceResponse response) {
                 if (request.isForMainFrame() && response.getStatusCode() >= 400) {
+                    startupFailed = true;
                     showConnectionError();
                 }
             }
@@ -157,12 +181,73 @@ public class MainActivity extends Activity {
         connectionError.setVisibility(View.GONE);
         root.addView(connectionError, new FrameLayout.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+
+        launchCover = new FrameLayout(this);
+        launchCover.setBackgroundColor(Color.rgb(7, 6, 17));
+        launchCover.addView(new FrameSplashView(this), new FrameLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        launchStatus = new TextView(this);
+        launchStatus.setText("SUMMONING YOUR COLLECTION");
+        launchStatus.setTextSize(11f);
+        launchStatus.setLetterSpacing(.2f);
+        launchStatus.setTextColor(Color.rgb(193, 164, 223));
+        launchStatus.setGravity(Gravity.CENTER);
+        FrameLayout.LayoutParams statusParams = new FrameLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT, dp(56), Gravity.BOTTOM);
+        statusParams.bottomMargin = dp(48);
+        launchCover.addView(launchStatus, statusParams);
+        root.addView(launchCover, new FrameLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+
         setContentView(root);
         web.loadUrl(HOME);
+        mainHandler.postDelayed(() -> {
+            if (showingLaunch && !startupFailed && launchPageLoaded) finishStartup();
+            else if (showingLaunch && !startupFailed && launchStatus != null)
+                launchStatus.setText("CONNECTING TO THE ANIME REALM");
+        }, 6500);
+    }
+
+    private void checkStartupReady() {
+        if (web == null || !showingLaunch || startupFailed || !launchPageLoaded) return;
+        web.evaluateJavascript("(function(){var a=document.getElementById('frame-home');"
+            + "if(!a||document.readyState==='loading')return false;"
+            + "var imgs=Array.from(a.querySelectorAll('img')).slice(0,6);"
+            + "return !imgs.length||imgs.filter(function(i){return i.complete&&i.naturalWidth>0}).length"
+            + ">=Math.min(3,imgs.length);})()", value -> {
+                if (!showingLaunch || startupFailed) return;
+                long elapsed = SystemClock.uptimeMillis() - launchStarted;
+                if ("true".equals(value) && elapsed >= 1650) {
+                    finishStartup();
+                } else if (elapsed < 6400) {
+                    mainHandler.postDelayed(this::checkStartupReady, 230);
+                } else {
+                    finishStartup();
+                }
+            });
+    }
+
+    private void finishStartup() {
+        if (!showingLaunch || web == null) return;
+        showingLaunch = false;
+        web.setVisibility(View.VISIBLE);
+        if (launchCover != null) {
+            FrameLayout departing = launchCover;
+            departing.animate().alpha(0f).setDuration(380).withEndAction(() -> {
+                if (departing.getParent() instanceof ViewGroup)
+                    ((ViewGroup)departing.getParent()).removeView(departing);
+                if (launchCover == departing) launchCover = null;
+            }).start();
+        }
     }
 
     private void showConnectionError() {
         if (web == null || connectionError == null) return;
+        showingLaunch = false;
+        if (launchCover != null) {
+            launchCover.setVisibility(View.GONE);
+            launchCover = null;
+        }
         web.setVisibility(View.GONE);
         connectionError.setVisibility(View.VISIBLE);
     }
@@ -194,6 +279,7 @@ public class MainActivity extends Activity {
             pendingFileSelection.onReceiveValue(null);
             pendingFileSelection = null;
         }
+        mainHandler.removeCallbacksAndMessages(null);
         if (web != null) {
             web.destroy();
             web = null;
