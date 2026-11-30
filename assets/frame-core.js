@@ -256,9 +256,18 @@ window.frameWarmStartup=function(){
   const libraryReady=frame121Limit(Promise.allSettled(savedImgs.slice(0,16).map(frame121ImageLoaded)),9000)
    .then(()=>{state.library=true});
   // The schedule controller builds its hidden rows and retains a snapshot.
-  const scheduleReady=frame121Limit(
-    typeof window.frameWarmSchedule==='function'?window.frameWarmSchedule():Promise.resolve(),10800)
-    .then(()=>{state.schedule=true});
+  const scheduleReady=(async()=>{
+    if(typeof window.frameWarmSchedule!=='function'){state.schedule=true;return;}
+    const firstPage=new Promise(resolve=>{
+      if(window.frameScheduleFirstPageReady?.()){resolve(true);return;}
+      const listener=()=>{window.removeEventListener('frame:schedule-first-page',listener);resolve(true)};
+      window.addEventListener('frame:schedule-first-page',listener,{once:true});
+      setTimeout(()=>{window.removeEventListener('frame:schedule-first-page',listener);resolve(false)},9900);
+    });
+    const warm=window.frameWarmSchedule();
+    await frame121Limit(Promise.race([firstPage,warm]),10500);
+    state.schedule=true;
+  })();
   // The actual Discover grid must be rendered and its first posters decoded.
   const discoverReady=(async()=>{
    await frame121Limit(window.frameInitialDiscoverPromise||Promise.resolve(),8500);
