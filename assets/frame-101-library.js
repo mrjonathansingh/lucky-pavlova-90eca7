@@ -179,6 +179,13 @@ receipt.querySelector('[data-frame101-open-list]').addEventListener('click',()=>
  savedFilter.value='All';savedFilter.dispatchEvent(new Event('change',{bubbles:true}));
  window.scrollTo({top:0,behavior:'smooth'});
 });
+window.addEventListener('frame:series-saving',event=>{
+ const title=String(event.detail?.title||'Anime');
+ receipt.querySelector('strong').textContent='Checking seasons…';
+ receipt.querySelector('small').textContent=title+' · saving on this browser';
+ receipt.hidden=false;
+ clearTimeout(toastTimer);
+});
 window.addEventListener('frame:series-saved',event=>{
  const title=String(event.detail?.title||'Anime').trim();
  receipt.querySelector('strong').textContent=event.detail?.added>0?'Saved to My List ✓':'Already in My List ✓';
