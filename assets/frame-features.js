@@ -515,7 +515,7 @@ const button=document.createElement('button');button.type='button';button.classN
 const button=cover?.querySelector('[data-curation-favorite]');if(button){button.classList.toggle('on',favorite);button.textContent=favorite?'★':'☆';button.setAttribute('aria-pressed',String(favorite));}
 let badges=card.querySelector('.frame-curation-badges');
 if(!badges){badges=document.createElement('div');badges.className='frame-curation-badges';card.querySelector('.series-count')?.after(badges)}
-if(badges){const html=(favorite?'<span class="frame-curation-badge favorite">★ Favorite</span>':'')+(priority?'<span class="frame-curation-badge">'+esc(priority)+'</span>':'')+(rating?'<span class="frame-curation-badge">✦ '+Math.max(...rating)+'/10</span>':'');if(badges.innerHTML!==html)badges.innerHTML=html;}
+if(badges){const html=(favorite?'<span class="frame-curation-badge favorite">★ Favorite</span>':'')+(priority?'<span class="frame-curation-badge">'+esc(priority)+'</span>':'')+(rating.length?'<span class="frame-curation-badge">✦ '+Math.max(...rating)+'/10</span>':'');if(badges.innerHTML!==html)badges.innerHTML=html;}
 }
 for(const header of saved.querySelectorAll('.frame96-group-heading')){
 let visible=0,node=header.nextElementSibling;
