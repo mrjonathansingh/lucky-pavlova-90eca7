@@ -6,7 +6,7 @@ on:
       - 'android/**'
       - '.github/workflows/android-apk.yml'
 permissions:
-  contents: read
+  contents: write
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -27,8 +27,26 @@ jobs:
       - name: Build installable debug APK
         working-directory: android
         run: gradle --no-daemon assembleDebug
+      - name: Prepare FRAME 115 APK
+        run: |
+          cp android/app/build/outputs/apk/debug/app-debug.apk FRAME-115.apk
+          test -s FRAME-115.apk
       - uses: actions/upload-artifact@v4
         with:
-          name: FRAME-Android-APK
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          name: FRAME-115-Android-APK
+          path: FRAME-115.apk
           retention-days: 30
+      - name: Publish direct APK download
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          if gh release view frame-115-android >/dev/null 2>&1; then
+            gh release upload frame-115-android FRAME-115.apk --clobber
+          else
+            gh release create frame-115-android FRAME-115.apk \
+              --title "FRAME 115 — Android APK" \
+              --notes "Installable Android debug build of FRAME 115. Loads the live FRAME website; internet is required. Android 7.0 or newer. APK is debug-signed for testing, not Play Store distribution." \
+              --prerelease \
+              --target "${{ github.sha }}"
+          fi
