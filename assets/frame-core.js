@@ -226,7 +226,7 @@ const title=a.title_english||a.title,poster=img(a,true);
 $('detail-body').innerHTML='<div class="detail-head">'+(poster?'<img src="'+esc(poster)+'" alt="">':'')+'<div><h2>'+esc(title)+'</h2><p>Series overview</p><button class="detail-add" id="detail-save">Save to my list</button></div></div><h3>About</h3><p id="synopsis">'+esc(cleanTitle(a.synopsis)||'Loading description…')+'</p><h3>Seasons</h3><div id="season-list" class="season-loading">Finding seasons…</div><h3 id="episode-heading">Episodes</h3><div id="episode-guide" class="section-note">Choose a season to see its episodes.</div>';
 $('detail-save').onclick=async()=>{const button=$('detail-save');if(!button)return;button.disabled=true;button.textContent='Saving anime & seasons…';await saveEntireAnime(a);if(button.isConnected){button.disabled=false;button.textContent=inLibrary(a)?'✓ Saved to My List':'Save to My List'}};
 try{
-const fallbackSeason={id:id.startsWith('ani-')?Number(id.slice(4)):0,idMal:id.startsWith('ani-')?null:Number(id),title:{english:title,romaji:title},coverImage:{large:poster},description:a.synopsis||'',episodes:Number(a.episodes||a.total)||null,format:a.type||'TV',seasonYear:null,startDate:{year:null},streamingEpisodes:[]};
+const fallbackSeason={id:id.startsWith('ani-')?Number(id.slice(4)):0,idMal:id.startsWith('ani-')?null:Number(id),title:{english:title,romaji:title},coverImage:{large:poster},description:a.synopsis||'',episodes:validEpisodes(a.episodes||a.total),format:a.type||'TV',status:a.releaseStatus||'',seasonYear:null,startDate:{year:null},streamingEpisodes:[]};
 let aniId=null,seasons=[];
 try{aniId=id.startsWith('ani-')?Number(id.slice(4)):await malToAni(id)}catch(e){console.warn('AniList season lookup unavailable',e)}
 if(aniId){try{seasons=await collectSeasons(aniId)}catch(e){console.warn('AniList franchise lookup unavailable',e)}}
@@ -235,9 +235,16 @@ if(!seasons.length)seasons=[fallbackSeason];
 const usingFallback=seasons.length===1&&seasons[0]===fallbackSeason;
 const root=seasons[0];$('detail-body').querySelector('.detail-head h2').textContent=root.title.english||root.title.romaji||title;
 if(root.description)$('synopsis').textContent=cleanTitle(root.description);
-$('season-list').className='season-list';$('season-list').innerHTML=seasons.map((m,i)=>'<button class="season-choice" data-season="'+m.id+'">'+(m.coverImage?.large?'<img loading="lazy" src="'+esc(m.coverImage.large)+'" alt="">':'')+'<span><strong>'+(seasons.length>1?'Season '+(i+1)+' · ':'')+esc(m.title.english||m.title.romaji)+'</strong><small>'+esc(m.seasonYear||m.startDate?.year||'Year unknown')+' · '+esc(m.episodes??'?')+' episodes</small></span></button>').join('');
+$('season-list').className='season-list';$('season-list').innerHTML=seasons.map((m,i)=>'<button class="season-choice" data-season="'+m.id+'">'+(m.coverImage?.large?'<img loading="lazy" src="'+esc(m.coverImage.large)+'" alt="">':'')+'<span><strong>'+(seasons.length>1?'Season '+(i+1)+' · ':'')+esc(m.title.english||m.title.romaji)+'</strong><small>'+(m.status==='NOT_YET_RELEASED'?'COMING SOON · '+(m.startDate?.year?'Expected '+m.startDate.year:'Release date TBA'):(esc(m.seasonYear||m.startDate?.year||'Year unknown')+' · '+(validEpisodes(m.episodes)?esc(validEpisodes(m.episodes))+' episodes':'Episode count unavailable')))+'</small></span></button>').join('');
 let seasonGuideRequest=0;
 const selectSeason=async(m)=>{
+if(m.status==='NOT_YET_RELEASED'){
+ const heading=$('episode-heading'),guide=$('episode-guide');
+ document.querySelectorAll('#season-list .season-choice').forEach(b=>b.classList.toggle('selected',Number(b.dataset.season)===m.id));
+ if(heading)heading.textContent=(m.title.english||m.title.romaji||'Upcoming season')+' · Coming soon';
+ if(guide)guide.innerHTML='<p class="frame101-upcoming-note"><strong>Coming soon</strong> · This season has not aired yet. '+(m.startDate?.year?'Expected '+m.startDate.year+'.':'Release date TBA.')+' Episode information is unavailable until confirmed.</p>';
+ return;
+}
 if(usingFallback){$('season-list').insertAdjacentHTML('beforeend','<p class="section-note">AniList season lookup is temporarily unavailable. Showing this anime directly; TMDB can still provide episode details.</p>')}
 const request=++seasonGuideRequest;
 if(generation!==detailGeneration)return;
@@ -245,7 +252,7 @@ const alive=()=>generation===detailGeneration&&request===seasonGuideRequest&&!$(
 document.querySelectorAll('#season-list .season-choice').forEach(b=>b.classList.toggle('selected',Number(b.dataset.season)===m.id));
 $('episode-heading').textContent=(m.title.english||m.title.romaji)+' · Episodes';
 if(m.description)$('synopsis').textContent=cleanTitle(m.description);
-const count=Number(m.episodes)||0,pageSize=50,limit=Math.min(count||50,pageSize);
+const count=validEpisodes(m.episodes)||0,pageSize=50,limit=Math.min(count,pageSize);
 let episodePage=1,episodeTotal=count,episodePages=new Map();
 const poster=m.coverImage?.large||m.coverImage?.extraLarge||'';
 const cacheKey=m.idMal?String(m.idMal):'ani-'+m.id;
@@ -321,7 +328,7 @@ if(exact.length===1){await loadTmdbSeason(exact[0].season_number)}
 else{tmdbMessage('TMDB: '+tmdbSeasons.length+' seasons found, but none matched uniquely. Select the correct TMDB season to avoid mixing up episodes.')}
 }catch(e){tmdbMessage('TMDB request failed: '+String(e.message||e))}
 }
-draw('Showing available episode information. Select an episode to request its full details.');
+draw(count?'Showing available episode information. Select an episode to request its full details.':'Official episode count unavailable. FRAME does not invent episode entries.');
 if(tmdbKey()||FRAME_TMDB_WORKER)enrichTmdb();
 if(m.idMal){
 const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),5000);
