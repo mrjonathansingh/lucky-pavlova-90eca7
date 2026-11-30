@@ -1,0 +1,520 @@
+/* FRAME 105 — Three distinct Solo Leveling worlds.
+   Home = original Shadow Monarch purple (untouched).
+   Discover / Search = Ice Blue Shadow Legion.
+   My List = Emerald Shadow Legion.
+   No roaming figures, generated SVG "soldiers", overlay cards, or fake interface assets.
+   Soldier art is a real existing anime shadow-army illustration. */
+
+/* Shared color tokens, applied only outside Home. */
+body[data-frame-section="discover"],
+body[data-frame-section="search"]{
+ --world-accent:#52c9ff!important;
+ --frame-accent:#52c9ff!important;
+ --frame105-ink:#d6f4ff;
+ --frame105-edge:rgba(62,178,246,.40);
+ --frame105-light:#67d5ff;
+ --frame105-dim:#a0c4da;
+ --frame105-panel:#081526;
+ --frame105-soft:#10243a;
+ --frame105-glow:rgba(31,151,252,.24);
+}
+body[data-frame-section="library"]{
+ --world-accent:#60eaa8!important;
+ --frame-accent:#60eaa8!important;
+ --frame105-ink:#e2fff0;
+ --frame105-edge:rgba(73,214,153,.36);
+ --frame105-light:#70ffc0;
+ --frame105-dim:#a9d1bd;
+ --frame105-panel:#091c1a;
+ --frame105-soft:#0d3026;
+ --frame105-glow:rgba(28,224,130,.19);
+}
+body[data-frame-section="discover"],
+body[data-frame-section="search"],
+body[data-frame-section="library"]{
+ background:linear-gradient(180deg,#050b12,#070e16 40%,#070911)!important;
+ color:#edf8ff!important;
+}
+body[data-frame-section="library"]{
+ background:linear-gradient(180deg,#060d0d,#071210 45%,#070b0d)!important;
+}
+body[data-frame-universe="shadow"][data-frame-section="discover"] #frame-world-backdrop,
+body[data-frame-universe="shadow"][data-frame-section="search"] #frame-world-backdrop{
+ background:
+ radial-gradient(ellipse 60% 35% at 18% 15%,rgba(15,96,161,.25),transparent 77%),
+ radial-gradient(ellipse 65% 44% at 90% 57%,rgba(21,90,137,.18),transparent 75%),
+ linear-gradient(180deg,#061321 0%,#07101e 58%,#070b15 100%)!important;
+}
+body[data-frame-universe="shadow"][data-frame-section="library"] #frame-world-backdrop{
+ background:
+ radial-gradient(ellipse 70% 33% at 20% 15%,rgba(13,109,67,.23),transparent 74%),
+ radial-gradient(ellipse 57% 45% at 90% 60%,rgba(5,100,73,.16),transparent 77%),
+ linear-gradient(180deg,#07170f 0%,#081714 55%,#07100f 100%)!important;
+}
+
+/* The main Home banner and its Jinwoo artwork remain exactly as they were. */
+body[data-frame-universe="shadow"][data-frame-section="discover"] .app > header.top,
+body[data-frame-universe="shadow"][data-frame-section="search"] .app > header.top,
+body[data-frame-universe="shadow"][data-frame-section="library"] .app > header.top{
+ box-sizing:border-box!important;
+ height:90px!important;
+ min-height:90px!important;
+ border:0!important;
+ border-bottom:1px solid var(--frame105-edge)!important;
+ border-radius:0!important;
+ box-shadow:none!important;
+ padding:19px 13px!important;
+ background:linear-gradient(115deg,#090c16,#071722 65%,#06101b)!important;
+}
+body[data-frame-universe="shadow"][data-frame-section="library"] .app > header.top{
+ background:linear-gradient(115deg,#07150f,#061b17 66%,#081711)!important;
+}
+body[data-frame-section="discover"] .app > header.top::after,
+body[data-frame-section="search"] .app > header.top::after,
+body[data-frame-section="library"] .app > header.top::after{
+ display:none!important;
+}
+body[data-frame-section="discover"] .app > header.top .logo,
+body[data-frame-section="search"] .app > header.top .logo,
+body[data-frame-section="library"] .app > header.top .logo{
+ color:#f3faff!important;
+ font-weight:900!important;
+ text-shadow:0 0 22px var(--frame105-glow)!important;
+}
+body[data-frame-section="discover"] .top .logo i,
+body[data-frame-section="search"] .top .logo i,
+body[data-frame-section="library"] .top .logo i,
+body[data-frame-section="discover"] .app > header.top .frame-build,
+body[data-frame-section="search"] .app > header.top .frame-build,
+body[data-frame-section="library"] .app > header.top .frame-build{
+ color:var(--frame105-light)!important;
+}
+body[data-frame-section="discover"] .frame95-header-action,
+body[data-frame-section="search"] .frame95-header-action,
+body[data-frame-section="library"] .frame95-header-action{
+ display:none!important;
+}
+
+/* Dedicated full-width shadow-soldier scenes; the art remains a single anchored image.
+   No soldier elements are positioned over users' lists or buttons. */
+.frame105-world-banner{
+ position:relative;
+ isolation:isolate;
+ width:100%;
+ height:238px;
+ min-height:238px;
+ margin:17px 0 24px;
+ overflow:hidden;
+ border:1px solid var(--frame105-edge);
+ border-radius:19px;
+ background:#071624;
+ box-shadow:0 12px 32px #0008, inset 0 0 0 1px #ffffff09;
+}
+.frame105-world-art{
+ pointer-events:none;
+ position:absolute;
+ inset:0;
+ z-index:-2;
+ background-image:url("https://cdn.wallpapersafari.com/66/76/EDKMoQ.jpg");
+ background-size:cover;
+ background-position:65% 41%;
+ background-repeat:no-repeat;
+ filter:brightness(.62) saturate(1.18) contrast(1.17);
+ transform:scale(1.025);
+}
+.frame105-world-banner::before{
+ content:"";
+ pointer-events:none;
+ position:absolute;
+ inset:0;
+ z-index:-1;
+ background:
+ linear-gradient(90deg,#061323f7 2%,#061629e2 34%,#08243a99 56%,#07213a20 100%),
+ linear-gradient(0deg,#071526d8,transparent 57%);
+}
+.frame105-world-banner::after{
+ content:"";
+ pointer-events:none;
+ position:absolute;
+ inset:0;
+ z-index:-1;
+ box-shadow:inset 0 0 58px #01050a92;
+}
+.frame105-emerald-banner{
+ background:#071c13;
+}
+.frame105-emerald-banner .frame105-world-art{
+ background-position:62% 43%;
+ filter:hue-rotate(104deg) brightness(.46) saturate(1.7) contrast(1.25);
+}
+.frame105-emerald-banner::before{
+ background:
+ linear-gradient(90deg,#051b15fa 2%,#06241de1 36%,#083b2ba8 65%,#051d1925 100%),
+ linear-gradient(0deg,#061813e7,transparent 67%);
+}
+.frame105-world-content{
+ position:relative;
+ display:flex;
+ flex-direction:column;
+ justify-content:center;
+ align-items:flex-start;
+ box-sizing:border-box;
+ height:100%;
+ width:min(70%,690px);
+ padding:28px clamp(22px,4.1vw,42px);
+ text-shadow:0 2px 9px #000c;
+}
+.frame105-world-kicker{
+ display:flex;
+ align-items:center;
+ gap:9px;
+ color:var(--frame105-light);
+ font-size:10px;
+ letter-spacing:2.15px;
+ line-height:1.4;
+ font-weight:900;
+}
+.frame105-world-glyph{
+ font-size:22px;
+ text-shadow:0 0 13px var(--frame105-light);
+}
+.frame105-world-content h2{
+ margin:13px 0 9px;
+ color:#f0fbff;
+ font-family:Georgia,serif;
+ font-size:clamp(28px,4.6vw,49px);
+ line-height:1.06;
+ letter-spacing:-1.3px;
+ font-weight:900;
+}
+.frame105-emerald-banner .frame105-world-content h2{color:#edfff5}
+.frame105-world-content p{
+ margin:0;
+ font-size:13px;
+ line-height:1.55;
+ color:#c4d8e5;
+ max-width:460px;
+ font-weight:550;
+}
+.frame105-emerald-banner .frame105-world-content p{color:#b9dacf}
+.frame105-world-meta{
+ display:inline-block;
+ margin-top:17px;
+ padding:7px 10px;
+ font-size:9px;
+ font-weight:850;
+ letter-spacing:1.45px;
+ color:var(--frame105-light);
+ border:1px solid var(--frame105-edge);
+ border-radius:6px;
+ background:#07101db3;
+}
+.frame105-emerald-banner .frame105-world-meta{background:#041811ad}
+
+/* Ice Blue discovery: sharp, restrained neon rather than glowing clutter. */
+body[data-frame-section="discover"] #discover .heading h2,
+body[data-frame-section="search"] #frame-search-screen h2,
+body[data-frame-section="discover"] .hero h1,
+body[data-frame-section="search"] .hero h1{
+ color:#eef9ff!important;
+}
+body[data-frame-section="discover"] #discover .heading,
+body[data-frame-section="search"] #discover .heading{
+ border-bottom-color:var(--frame105-edge)!important;
+}
+body[data-frame-section="discover"] #results .anime,
+body[data-frame-section="search"] #results .anime,
+body[data-frame-section="search"] #frame-search-screen #results .anime{
+ border-color:#3c769961!important;
+ background:linear-gradient(165deg,#0b1d30,#08101d)!important;
+ box-shadow:0 5px 18px #0007!important;
+}
+body[data-frame-section="discover"] #results .anime:hover,
+body[data-frame-section="search"] #results .anime:hover{
+ border-color:#54bdf4a5!important;
+}
+body[data-frame-section="discover"] #results .anime h3,
+body[data-frame-section="search"] #results .anime h3{
+ color:#ecf8ff!important;
+}
+body[data-frame-section="discover"] #results .frame101-series-hint,
+body[data-frame-section="search"] #results .frame101-series-hint{
+ color:#70d3ff!important;
+}
+body[data-frame-section="discover"] #results .anime .add,
+body[data-frame-section="search"] #results .anime .add{
+ background:#d6f5ff!important;
+ border-color:#65caff!important;
+ color:#062237!important;
+ box-shadow:0 3px 14px #0007!important;
+}
+body[data-frame-section="discover"] .tabs button.on,
+body[data-frame-section="search"] .tabs button.on{
+ background:#123955!important;
+ color:#dff8ff!important;
+ border-color:#67ccf69e!important;
+}
+body[data-frame-section="discover"] #more,
+body[data-frame-section="search"] #more{
+ border-color:#5bc4ed!important;
+ background:#123b57!important;
+ color:#e4faff!important;
+}
+body[data-frame-section="discover"] .search:focus-within,
+body[data-frame-section="search"] .search:focus-within{
+ border-color:#67d4fa!important;
+ box-shadow:0 0 0 3px #41b6e522!important;
+}
+body[data-frame-section="discover"] .frame101-saved-tag,
+body[data-frame-section="search"] .frame101-saved-tag{
+ border-color:#3ba58b!important;
+}
+
+/* Emerald My List dashboard: unified background, chips, controls and cards.
+   Watch status stripes remain yellow / green / purple for recognition. */
+body[data-frame-section="library"] #library .library-head h2{
+ color:#edfff3!important;
+}
+body[data-frame-section="library"] #library .frame101-overview{
+ border-color:#377a5e96!important;
+ background:linear-gradient(115deg,#0e3026,#0a1917 61%,#0b271d)!important;
+ box-shadow:0 14px 32px #0008,0 0 24px #066f4930!important;
+}
+body[data-frame-section="library"] #library .frame101-overview-copy small,
+body[data-frame-section="library"] #library .frame101-overview-numbers strong{
+ color:#76f5b7!important;
+}
+body[data-frame-section="library"] #library .frame101-overview-copy strong{
+ color:#effff4!important;
+}
+body[data-frame-section="library"] #library .frame101-overview-copy p{
+ color:#b5d7c5!important;
+}
+body[data-frame-section="library"] #library .frame101-overview-numbers>span{
+ background:#081b16e0!important;
+ border-color:#357f629a!important;
+ color:#aac7b4!important;
+}
+body[data-frame-section="library"] #library .frame101-library-controls{
+ background:#081912ee!important;
+ border-color:#38755780!important;
+}
+body[data-frame-section="library"] #library .frame101-library-search{
+ background:#06130ffc!important;
+ border-color:#388f697a!important;
+ color:#8bceaa!important;
+}
+body[data-frame-section="library"] #library .frame101-library-search:focus-within{
+ border-color:#70eeba!important;
+ box-shadow:0 0 0 2px #5ce5ab2c!important;
+}
+body[data-frame-section="library"] #library .frame101-library-search input{
+ color:#edfff5!important;
+}
+body[data-frame-section="library"] #library .frame101-status-filters button,
+body[data-frame-section="library"] #library .frame101-secondary-right #frame-command-sort,
+body[data-frame-section="library"] #library .frame101-tools-button,
+body[data-frame-section="library"] #library .frame97-view-chooser{
+ background:#103025!important;
+ border-color:#3e82668c!important;
+ color:#c3e5d3!important;
+}
+body[data-frame-section="library"] #library .frame101-status-filters button.active,
+body[data-frame-section="library"] #library .frame97-view-chooser button.active{
+ background:#77edaf!important;
+ border-color:#77edaf!important;
+ color:#052216!important;
+ box-shadow:0 0 15px #2bbf7d42!important;
+}
+body[data-frame-section="library"] #library .frame101-status-filters button > span{
+ background:#244739!important;
+ color:#bbf6d7!important;
+}
+body[data-frame-section="library"] #library .frame101-status-filters button.active > span{
+ background:#1c6946!important;
+ color:#e0ffe9!important;
+}
+body[data-frame-section="library"] #library .frame101-secondary{
+ border-top-color:#3773577a!important;
+}
+body[data-frame-section="library"] #library .frame101-curation-slot .frame-curation-bar button{
+ background:#0b291f!important;
+ color:#bce2cf!important;
+ border-color:#3984668c!important;
+}
+body[data-frame-section="library"] #library .frame101-curation-slot .frame-curation-bar button.active{
+ color:#05291b!important;
+ background:#7beaaf!important;
+ border-color:#7beaaf!important;
+}
+body[data-frame-section="library"] #library #saved .series-card.frame96-library-card{
+ background:#0b1713!important;
+ border-color:#3d7d5c6e!important;
+ box-shadow:0 7px 15px #0008!important;
+}
+body[data-frame-section="library"] #library #saved .series-card.frame96-library-card:hover{
+ border-color:#68e3a1a0!important;
+}
+body[data-frame-section="library"] #library #saved .series-card.frame96-library-card > .frame96-card-info{
+ background:linear-gradient(180deg,#10251c,#091b16)!important;
+}
+body[data-frame-section="library"] #library #saved .frame96-card-info > h3{
+ color:#effff4!important;
+}
+body[data-frame-section="library"] #library #saved .frame96-card-info > .series-count{
+ color:#a3c8b4!important;
+}
+body[data-frame-section="library"] #library #saved .series-card.frame96-library-card .frame102-options-trigger,
+body[data-frame-section="library"] #library #saved .series-card.frame96-library-card .frame-curation-favorite{
+ color:#cbfce1!important;
+ background:#0b261be9!important;
+ border-color:#65b88a91!important;
+}
+body[data-frame-section="library"] #library .frame96-group-heading strong{
+ color:#edfff4!important;
+ background:#15382a!important;
+ border-color:#4d9a7685!important;
+}
+body[data-frame-section="library"] #library .frame96-group-count{
+ color:#b9dbc6!important;
+}
+body[data-frame-section="library"] #library .frame101-fold,
+body[data-frame-section="library"] #library .frame101-metadata-box,
+body[data-frame-section="library"] #library .frame98-entry{
+ background:linear-gradient(145deg,#10271e,#091913)!important;
+ border-color:#3c825e80!important;
+}
+body[data-frame-section="library"] #library .frame101-fold summary strong{
+ color:#edfff3!important;
+}
+body[data-frame-section="library"] #library .frame101-fold summary small{
+ color:#9dbda9!important;
+}
+body[data-frame-section="library"] .frame101-no-results{
+ border-color:#3c8865!important;
+ background:#102b20!important;
+}
+
+/* Keep each tab's navigation accents matched, mobile AND desktop. */
+body[data-frame-section="discover"] nav.bottom,
+body[data-frame-section="search"] nav.bottom{
+ border-color:#367dad9c!important;
+ box-shadow:0 -5px 22px #0054a147!important;
+ background:linear-gradient(180deg,#0b2031eb,#081421f6)!important;
+}
+body[data-frame-section="library"] nav.bottom{
+ border-color:#368b659e!important;
+ box-shadow:0 -5px 22px #006e4138!important;
+ background:linear-gradient(180deg,#0b281dee,#081912f7)!important;
+}
+body[data-frame-section="discover"] nav.bottom button.on,
+body[data-frame-section="search"] nav.bottom button.on{
+ background:linear-gradient(160deg,#144e77,#0c3252)!important;
+ color:#9de4ff!important;
+ box-shadow:inset 0 0 0 1px #55c5f885,0 0 18px #2093dd30!important;
+}
+body[data-frame-section="library"] nav.bottom button.on{
+ background:linear-gradient(160deg,#12523b,#0b3427)!important;
+ color:#a3ffcb!important;
+ box-shadow:inset 0 0 0 1px #6ce5a585,0 0 18px #179d6a31!important;
+}
+body[data-frame-section="discover"] nav.bottom button.on span,
+body[data-frame-section="search"] nav.bottom button.on span{
+ color:#76d9ff!important;
+}
+body[data-frame-section="library"] nav.bottom button.on span{
+ color:#74ffc0!important;
+}
+body[data-frame-section="discover"] .frame100-brand-name > span,
+body[data-frame-section="search"] .frame100-brand-name > span,
+body[data-frame-section="discover"] nav.bottom .frame100-extra-link .frame100-menu-icon,
+body[data-frame-section="search"] nav.bottom .frame100-extra-link .frame100-menu-icon{
+ color:#73cfff!important;
+}
+body[data-frame-section="library"] .frame100-brand-name > span,
+body[data-frame-section="library"] nav.bottom .frame100-extra-link .frame100-menu-icon{
+ color:#79ebb4!important;
+}
+body[data-frame-section="discover"] .frame100-brand-emblem,
+body[data-frame-section="search"] .frame100-brand-emblem{
+ background:#0e2c47!important;
+ border-color:#4ca9db7b!important;
+ color:#81d5ff!important;
+}
+body[data-frame-section="library"] .frame100-brand-emblem{
+ background:#103526!important;
+ border-color:#4fae7b7b!important;
+ color:#91f8bf!important;
+}
+body[data-frame-section="discover"] nav.bottom .frame100-extra-link.active,
+body[data-frame-section="search"] nav.bottom .frame100-extra-link.active{
+ border-color:#337eac82!important;
+ background:#102c45!important;
+}
+body[data-frame-section="library"] nav.bottom .frame100-extra-link.active{
+ border-color:#3f946984!important;
+ background:#103126!important;
+}
+
+/* On desktop preserve the sidebar width/layout from FRAME 100. */
+@media(min-width:1100px){
+ body[data-frame-universe="shadow"][data-frame-section="discover"] .app > header.top,
+ body[data-frame-universe="shadow"][data-frame-section="search"] .app > header.top,
+ body[data-frame-universe="shadow"][data-frame-section="library"] .app > header.top{
+  height:106px!important;min-height:106px!important;
+  padding:24px 29px!important;
+ }
+ .frame105-world-banner{
+  height:300px;min-height:300px;
+  margin:21px 0 30px;
+  border-radius:21px;
+ }
+ .frame105-world-art{background-position:65% 38%}
+ .frame105-emerald-banner .frame105-world-art{background-position:64% 40%}
+ .frame105-world-content{padding:36px 47px}
+}
+@media(max-width:700px){
+ body[data-frame-universe="shadow"][data-frame-section="discover"] .app > header.top,
+ body[data-frame-universe="shadow"][data-frame-section="search"] .app > header.top,
+ body[data-frame-universe="shadow"][data-frame-section="library"] .app > header.top{
+  height:80px!important;min-height:80px!important;
+  padding:13px 13px!important;
+ }
+ .frame105-world-banner{
+  height:210px;min-height:210px;
+  margin:12px 0 18px;
+  border-radius:16px;
+ }
+ .frame105-world-art{background-position:61% 42%}
+ .frame105-emerald-banner .frame105-world-art{background-position:59% 42%}
+ .frame105-world-content{
+  width:82%;
+  padding:16px 17px;
+ }
+ .frame105-world-kicker{font-size:8.5px;letter-spacing:1.25px;gap:5px}
+ .frame105-world-glyph{font-size:17px}
+ .frame105-world-content h2{
+  font-size:clamp(25px,6.7vw,37px);
+  margin:9px 0 7px;
+  line-height:1.07;
+ }
+ .frame105-world-content p{
+  font-size:11px;
+  max-width:245px;
+  line-height:1.4;
+ }
+ .frame105-world-meta{
+  font-size:8px;
+  letter-spacing:.9px;
+  margin-top:12px;
+  padding:6px 8px;
+ }
+}
+@media(max-width:370px){
+ .frame105-world-banner{height:194px;min-height:194px}
+ .frame105-world-content{width:89%;padding:13px}
+ .frame105-world-content h2{font-size:24px}
+}
+@media(prefers-reduced-motion:reduce){
+ .frame105-world-art{transform:none}
+}
