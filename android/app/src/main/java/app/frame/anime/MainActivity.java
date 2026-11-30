@@ -48,6 +48,8 @@ public class MainActivity extends Activity {
         web.setBackgroundColor(Color.rgb(7, 9, 18));
         WebSettings settings = web.getSettings();
         settings.setJavaScriptEnabled(true);
+        // Identify the Android package to FRAME for its first-run backup import prompt.
+        settings.setUserAgentString(settings.getUserAgentString() + " FRAMEAndroid115");
         settings.setDomStorageEnabled(true);
         settings.setCacheMode(WebSettings.LOAD_DEFAULT);
         settings.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
