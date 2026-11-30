@@ -142,39 +142,114 @@ const queryText=q?'query($search:String,$perPage:Int,$page:Int){Page(page:$page,
 const c=new AbortController(),t=setTimeout(()=>c.abort(),7000);
 try{const r=await fetch('https://graphql.anilist.co',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({query:queryText,variables:vars}),signal:c.signal});if(!r.ok)throw Error('AniList unavailable');const j=await r.json();if(j.errors)throw Error('AniList error');return(j.data?.Page?.media||[]).map(a=>({mal_id:'ani-'+a.id,title:a.title.english||a.title.romaji,images:{webp:{image_url:a.coverImage.medium||a.coverImage.large,large_image_url:a.coverImage.extraLarge||a.coverImage.large}},episodes:a.episodes,type:a.format,synopsis:a.description,genres:a.genres,score:a.averageScore,seasonYear:a.seasonYear,releaseStatus:a.status,relations:a.relations?.edges||[],streamingEpisodes:a.streamingEpisodes}))}finally{clearTimeout(t)}
 };
-getAnime=async function(url,mode,q,p=1){const key=mode+'|'+(q||'')+'|'+p;if(cached.has(key))return cached.get(key);let items;try{items=await fallback(mode,q,p)}catch(e){if(p===1){items=await request(url)}else throw e}cached.set(key,items);return items};
+/* FRAME 119: keep a small first-page catalog cache between APK launches.
+   Device storage remains local. Cache NEVER touches saved anime/progress. */
+const FRAME119_CATALOG_TTL=2*60*60*1000;
+const FRAME119_CATALOG_PREFIX='frame119_catalog_';
+const frame119Cacheable=(mode,q,p)=>!q&&p===1&&['discover','popular','crunchyroll'].includes(mode);
+function frame119ReadCatalog(mode){
+ try{
+  const stored=JSON.parse(localStorage.getItem(FRAME119_CATALOG_PREFIX+mode)||'null');
+  if(stored&&Array.isArray(stored.items)&&stored.items.length&&
+     typeof stored.time==='number'&&Date.now()-stored.time<FRAME119_CATALOG_TTL)return stored.items;
+ }catch{}
+ return null;
+}
+function frame119WriteCatalog(mode,items){
+ try{
+  // Keep only the required poster/card metadata and limit storage pressure.
+  const compact=items.slice(0,28).map(a=>({
+    mal_id:a.mal_id,title:a.title,title_english:a.title_english,
+    images:a.images,episodes:a.episodes,type:a.type,synopsis:a.synopsis,
+    genres:a.genres,score:a.score,seasonYear:a.seasonYear,
+    releaseStatus:a.releaseStatus,relations:a.relations,
+    streamingEpisodes:a.streamingEpisodes
+  }));
+  localStorage.setItem(FRAME119_CATALOG_PREFIX+mode,
+    JSON.stringify({time:Date.now(),items:compact}));
+ }catch{/* No quota errors should disrupt library saving. */}
+}
+const frame119Requests=new Map();
+getAnime=async function(url,mode,q,p=1){
+ const key=mode+'|'+(q||'')+'|'+p;
+ if(cached.has(key))return cached.get(key);
+ if(frame119Cacheable(mode,q,p)){
+  const stored=frame119ReadCatalog(mode);
+  if(stored){cached.set(key,stored);return stored;}
+ }
+ if(frame119Requests.has(key))return frame119Requests.get(key);
+ const promise=(async()=>{
+  let items;
+  try{items=await fallback(mode,q,p)}
+  catch(e){if(p===1){items=await request(url)}else throw e}
+  cached.set(key,items);
+  if(frame119Cacheable(mode,q,p)&&items.length)frame119WriteCatalog(mode,items);
+  return items;
+ })();
+ frame119Requests.set(key,promise);
+ try{return await promise}finally{frame119Requests.delete(key);}
+};
 
-/* FRAME 118 Android prewarm. Populates the SAME in-memory catalog used by
-   navigation, so switching pages does not trigger another initial request. */
-let frame118WarmPromise=null;
-const frame118WarmImages=[];
-function frame118PrimePosters(items,limit){
- for(const a of (Array.isArray(items)?items:[]).slice(0,limit)){
-  const url=a?.images?.webp?.large_image_url||a?.images?.webp?.image_url||a?.poster;
-  if(typeof url!=='string'||!/^https:\/\//.test(url))continue;
+/* FRAME 119: prepare the user's visible posters first, then cached browse
+   data. Do not hammer the APIs or wait for the entire schedule at launch. */
+let frame119WarmPromise=null;
+const frame119WarmImages=[];
+function frame119PrimePosters(items,limit){
+ const work=(Array.isArray(items)?items:[]).slice(0,limit);
+ return Promise.allSettled(work.map(a=>new Promise(resolve=>{
+  const url=a?.images?.webp?.large_image_url||
+    a?.images?.webp?.image_url||a?.poster;
+  if(typeof url!=='string'||!/^https:\/\//.test(url)){resolve(false);return;}
   const poster=new Image();
   poster.decoding='async';
+  poster.onload=()=>resolve(true);
+  poster.onerror=()=>resolve(false);
   poster.src=url;
-  frame118WarmImages.push(poster);
- }
+  frame119WarmImages.push(poster);
+  if(frame119WarmImages.length>65)frame119WarmImages.shift();
+  if(poster.complete)resolve(poster.naturalWidth>0);
+ })));
 }
 window.frameWarmStartup=function(){
- if(frame118WarmPromise)return frame118WarmPromise;
- frame118WarmPromise=(async()=>{
-  // Local library posters are worth warming first: they are the user's own cards.
-  try{frame118PrimePosters(library,18)}catch{}
+ if(frame119WarmPromise)return frame119WarmPromise;
+ window.frame119WarmState={phase:'home',home:false,catalogs:false,started:Date.now()};
+ frame119WarmPromise=(async()=>{
+  const home=document.getElementById('frame-home');
+  const displayed=Array.from(home?.querySelectorAll('img')||[]).slice(0,6);
+  for(const el of displayed){el.loading='eager';el.fetchPriority='high';}
+  const localPosterTask=frame119PrimePosters(library,8);
+  // Use browser cache and settle the visible home images before warming network lists.
+  const visibleTask=Promise.allSettled(displayed.map(el=>new Promise(done=>{
+    if(el.complete){done(el.naturalWidth>0);return;}
+    el.addEventListener('load',()=>done(true),{once:true});
+    el.addEventListener('error',()=>done(false),{once:true});
+  })));
+  await Promise.race([visibleTask,new Promise(resolve=>setTimeout(resolve,3200))]);
+  window.frame119WarmState.home=true;
+  window.frame119WarmState.phase='catalogs';
+  // Discover is first. Other tabs use the same persisted 2-hour cache.
   const base='https://api.jikan.moe/v4/top/anime?limit=25&sfw=true';
-  const tasks=['discover','popular','crunchyroll'].map(async mode=>{
-   try{
-    const items=await getAnime(base,mode,null,1);
-    frame118PrimePosters(items,12);
-    return items.length;
-   }catch{return 0}
-  });
-  if(typeof window.frameWarmSchedule==='function')tasks.push(window.frameWarmSchedule());
-  return Promise.allSettled(tasks);
- })();
- return frame118WarmPromise;
+  for(const mode of ['discover','popular','crunchyroll']){
+    try{
+      const items=await getAnime(base,mode,null,1);
+      // Don't await entire poster catalog on a slow connection.
+      frame119PrimePosters(items,6);
+    }catch{}
+  }
+  window.frame119WarmState.catalogs=true;
+  window.frame119WarmState.phase='done';
+  // Schedule is deferred until navigation: it can otherwise issue 20 paged requests.
+  await Promise.race([localPosterTask,new Promise(resolve=>setTimeout(resolve,350))]);
+ })().catch(()=>{window.frame119WarmState.phase='error'});
+ return frame119WarmPromise;
+};
+window.frameStartupReady=function(){
+ const home=document.getElementById('frame-home');
+ if(!home||!home.querySelector('.frame-landing-heading'))return false;
+ const images=Array.from(home.querySelectorAll('.frame-feature img,.frame-home-row img')).slice(0,5);
+ if(!images.length)return true;
+ return images.some(el=>el.complete&&el.naturalWidth>0)||
+   images.every(el=>el.complete);
 };
 
 const oldLoad=load;
