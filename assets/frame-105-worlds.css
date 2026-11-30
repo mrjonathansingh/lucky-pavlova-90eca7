@@ -623,3 +623,16 @@ body[data-frame-section="library"] .app::before{
 }
 body[data-frame-section="library"] .frame106-library-title{min-height:clamp(180px,55vw,280px);box-sizing:border-box;text-shadow:0 2px 12px #000,0 1px 4px #000;}
 body[data-frame-section="library"] .app>header.top{background:#07150fd9!important;}
+
+/* FRAME 113 — frame the statue without enlarging the small image; soften edges. */
+body[data-frame-section="library"] .app::before{
+ height:clamp(350px,94vw,505px);
+ background:
+ linear-gradient(180deg,transparent 35%,#090b0d22 60%,#090b0d 97%),
+ radial-gradient(ellipse 43% 49% at 50% 49%,transparent 40%,#090f0e55 78%,#090f0e 100%),
+ url("./frame-112-statue.webp") center 78px / min(80%,360px) auto no-repeat,#090f0e!important;
+ opacity:1;filter:none;mask-image:linear-gradient(#000 72%,transparent 100%);
+}
+body[data-frame-section="library"] .frame106-library-title{min-height:clamp(160px,48vw,240px);text-shadow:0 2px 12px #000,0 1px 5px #000;}
+body[data-frame-universe="shadow"][data-frame-section="library"] #frame-world-backdrop{background:radial-gradient(ellipse at 50% 0%,#101e19,#090b0d 65%)!important;}
+@media(min-width:701px){body[data-frame-section="library"] .app::before{background-position:center,center,center 78px!important;}}
