@@ -35,14 +35,14 @@
     const saved=readLibrary(),ids=new Set(saved.map(a=>String(a.id))),names=new Set(saved.map(a=>String(a.title||'').toLowerCase()));
     let last='',count=0;
     for(const e of entries){
-      const m=e.media;if(!m)continue;
+      const m=e.media;if(!m||!m.title)continue;
       const title=m.title.english||m.title.romaji;
       const mine=ids.has('ani-'+m.id)||ids.has(String(m.idMal))||names.has(title.toLowerCase());
       if(filter.checked&&!mine)continue;
       const date=new Date(e.airingAt*1000),day=dayFormat.format(date);
       if(day!==last){const h=document.createElement('h2');h.textContent=day;output.append(h);last=day}
       const row=document.createElement('article');row.className='frame108-airing';
-      const img=document.createElement('img');img.src=m.coverImage.large;img.alt='';img.loading='lazy';
+      const img=document.createElement('img');img.src=m.coverImage?.large||'';img.alt='';img.loading='lazy';
       const copy=document.createElement('div'),name=document.createElement('strong'),info=document.createElement('small'),countdown=document.createElement('small');
       name.textContent=title;info.textContent='Episode '+e.episode+' · '+timeFormat.format(date)+(mine?' · In My List':'');
       countdown.dataset.airing=e.airingAt;copy.append(name,info,countdown);row.append(img,copy);
@@ -75,8 +75,8 @@
   calendar.addEventListener('click',e=>{const b=e.target.closest('[data-offset]');if(b){offset+=Number(b.dataset.offset);loadCalendar()}});
   filter.addEventListener('change',renderCalendar);
   setInterval(()=>{if(active)updateCountdowns()},30000);
-  nav.addEventListener('click',e=>{
-    const b=e.target.closest('[data-nav]');if(!b)return;
+  document.addEventListener('click',e=>{
+    const b=e.target.closest('nav.bottom [data-nav]');if(!b)return;
     if(b===scheduleButton){
       e.preventDefault();e.stopImmediatePropagation();
       window.frameLeaveSearch?.();
@@ -85,7 +85,7 @@
       body.dataset.frameSection='schedule';
       nav.querySelectorAll('[data-nav]').forEach(n=>n.classList.toggle('on',n===b));
       window.scrollTo(0,0);loadCalendar();
-    }else{active=false;calendar.hidden=true;}
+    }else{active=false;calendar.hidden=true;delete body.dataset.frameSection;}
   },true);
   // The already functioning nav owns routing; this decorates the active page only.
   function sync(){
