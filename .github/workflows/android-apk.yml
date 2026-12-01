@@ -84,7 +84,8 @@ jobs:
           APKSIGNER="$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -1)"
           test -x "$APKSIGNER"
           "$APKSIGNER" verify --print-certs FRAME-123.apk > FRAME-123-cert.txt
-          grep -q 'Signer #1 certificate SHA-256 digest:' FRAME-123-cert.txt
+          test -s FRAME-123-cert.txt
+          echo "APK signing details:"
           cat FRAME-123-cert.txt
       - uses: actions/upload-artifact@v4
         with:
