@@ -317,11 +317,11 @@ let added=0;
 for(const m of seasons){
 const sid=m.idMal?String(m.idMal):'ani-'+m.id;
 if(library.some(x=>String(x.id)===sid||String(x.id)==='ani-'+m.id))continue;
-library.push({id:sid,seriesKey,seriesName,title:m.title.english||m.title.romaji||title,poster:m.coverImage?.large||poster,total:m.episodes??null,watched:0,status:'Plan to Watch',type:m.format||'TV',synopsis:cleanTitle(m.description||'')});added++;
+library.push({id:sid,seriesKey,seriesName,title:m.title.english||m.title.romaji||title,poster:m.coverImage?.large||poster,genres:m.genres||[],total:m.episodes??null,watched:0,status:'Plan to Watch',type:m.format||'TV',synopsis:cleanTitle(m.description||'')});added++;
 }
 save();renderLibrary();showToast(added?added+' seasons added to My List':'All seasons already saved');btn.textContent='All seasons saved';
 }catch{
-if(!library.some(x=>String(x.id)===id)){library.push({id,title,poster,total:a.episodes??a.total??null,watched:0,status:'Plan to Watch',type:a.type||'Anime',synopsis:a.synopsis||''});save();renderLibrary();showToast('Saved this season. Other seasons unavailable right now')}
+if(!library.some(x=>String(x.id)===id)){library.push({id,title,poster,genres:a.genres||[],total:a.episodes??a.total??null,watched:0,status:'Plan to Watch',type:a.type||'Anime',synopsis:a.synopsis||''});save();renderLibrary();showToast('Saved this season. Other seasons unavailable right now')}
 else showToast('Already saved');
 btn.textContent='Saved to My List';
 }finally{btn.disabled=false}
@@ -401,7 +401,7 @@ show=function(items){
 function normSeriesTitle(x){return String(x||'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim()}
 const oldMore=$('more');const freshMore=oldMore.cloneNode(true);oldMore.replaceWith(freshMore);freshMore.addEventListener('click',async()=>{if(loadingMore)return;loadingMore=true;freshMore.disabled=true;freshMore.textContent='Loading…';try{const next=page+1,q=modeForMore==='search'?query:null,items=await getAnime('https://api.jikan.moe/v4/top/anime?limit=25&sfw=true&page='+next,modeForMore,q,next);page=next;catalog.push(...items);show(catalog);if(!items.length)freshMore.classList.add('hidden')}catch{showToast('Unable to load more right now')}finally{loadingMore=false;freshMore.disabled=false;freshMore.textContent='Load more anime'}});
 async function aniQuery(query,variables){const c=new AbortController(),timer=setTimeout(()=>c.abort(),8000);try{const r=await fetch('https://graphql.anilist.co',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({query,variables}),signal:c.signal});if(!r.ok)throw Error('Catalog unavailable');const j=await r.json();if(j.errors?.length)throw Error('Catalog error');return j.data}finally{clearTimeout(timer)}}
-const seasonFields='id idMal title{english romaji} coverImage{large medium} description(asHtml:false) episodes format seasonYear status startDate{year month day} nextAiringEpisode{airingAt episode} relations{edges{relationType node{id type format}}} streamingEpisodes{title url site}';
+const seasonFields='genres id idMal title{english romaji} coverImage{large medium} description(asHtml:false) episodes format seasonYear status startDate{year month day} nextAiringEpisode{airingAt episode} relations{edges{relationType node{id type format}}} streamingEpisodes{title url site}';
 async function aniSeason(id){if(franchiseCache.has(id))return franchiseCache.get(id);const data=await aniQuery('query($id:Int){Media(id:$id,type:ANIME){'+seasonFields+'}}',{id});const m=data?.Media;if(m)franchiseCache.set(id,m);return m}
 async function malToAni(malId){const data=await aniQuery('query($idMal:Int){Media(idMal:$idMal,type:ANIME){id}}',{idMal:Number(malId)});return data?.Media?.id}
 function seasonOrder(a,b){const ay=a.startDate?.year||a.seasonYear||9999,by=b.startDate?.year||b.seasonYear||9999;return ay-by||(a.startDate?.month||0)-(b.startDate?.month||0)||(a.id-b.id)}
@@ -832,6 +832,9 @@ window.frameMergeVerifiedAnimeMetadata=function(records){
   if(!entry.releaseDate&&patch.releaseDate?.year){
    entry.releaseDate=patch.releaseDate;changed=true;
   }
+  if((!Array.isArray(entry.genres)||!entry.genres.length)&&Array.isArray(patch.genres)&&patch.genres.length){
+   entry.genres=patch.genres.slice(0,25);changed=true;
+  }
   if(!entry.startYear&&patch.releaseDate?.year){
    entry.startYear=patch.releaseDate.year;changed=true;
   }
@@ -897,7 +900,7 @@ async function saveEntireAnime(a){
     }
     library.push({
       id:sid,seriesKey,seriesName,startYear:m.startDate?.year||m.seasonYear||0,
-      title:m.title.english||m.title.romaji||title,poster:m.coverImage?.large||img(a,true),
+      title:m.title.english||m.title.romaji||title,poster:m.coverImage?.large||img(a,true),genres:m.genres||a.genres||[],
       total:validEpisodes(m.episodes),watched:0,status:'Plan to Watch',
       type:m.format||'TV',synopsis:cleanTitle(m.description||''),releaseStatus,releaseDate
     });
@@ -909,7 +912,7 @@ async function saveEntireAnime(a){
   const existing=library.find(x=>String(x.id)===id);
   if(existing)already++;
   else{
-   library.push({id,title,poster:img(a,true),total:validEpisodes(a.episodes??a.total),
+   library.push({id,title,poster:img(a,true),genres:a.genres||[],total:validEpisodes(a.episodes??a.total),
      watched:0,status:'Plan to Watch',type:a.type||'Anime',synopsis:cleanTitle(a.synopsis||'')});
    added++;
   }
@@ -1069,7 +1072,7 @@ const sid=m.idMal?String(m.idMal):'ani-'+m.id;
 if(library.some(x=>String(x.id)===sid||String(x.id)==='ani-'+m.id)){showToast('Already saved');return}
 const g=groups().find(x=>x.key===activeKey);if(!g)return;
 const canonical=g.items[0]?.seriesName||base(g.items[0]?.title)||m.title?.english||m.title?.romaji||'Anime';
-library.push({id:sid,seriesKey:activeKey,seriesName:canonical,startYear:m.startDate?.year||m.seasonYear||0,title:m.title?.english||m.title?.romaji||canonical,poster:m.coverImage?.large||'',total:validEpisodes(m.episodes),watched:0,status:'Plan to Watch',type:m.format||'TV',synopsis:cleanTitle(m.description||''),releaseStatus:m.status||'',releaseDate:m.startDate?.year?{year:m.startDate.year,month:m.startDate.month||null,day:m.startDate.day||null}:null});
+library.push({id:sid,seriesKey:activeKey,seriesName:canonical,startYear:m.startDate?.year||m.seasonYear||0,title:m.title?.english||m.title?.romaji||canonical,poster:m.coverImage?.large||'',genres:m.genres||[],total:validEpisodes(m.episodes),watched:0,status:'Plan to Watch',type:m.format||'TV',synopsis:cleanTitle(m.description||''),releaseStatus:m.status||'',releaseDate:m.startDate?.year?{year:m.startDate.year,month:m.startDate.month||null,day:m.startDate.day||null}:null});
 save();renderLibrary();seasonDiscoveryCandidates.delete(String(id));showToast('Added to your library');
 const previous=el('frame-season-discovery')?.querySelector('[data-add-discovered="'+String(id)+'"]');
 previous?.closest('.frame-discovery-result')?.remove();
