@@ -1282,6 +1282,31 @@ save();renderLibrary();showToast('Removed from your list');
 el('saved').addEventListener('click',e=>{if(e.target.closest('[data-curation-favorite],.frame-curation-favorite,[data-frame102-menu],.frame-collection-actions'))return;const b=e.target.closest('[data-action="open-series"]');if(!b)return;e.stopImmediatePropagation();const card=b.closest('[data-group]');if(card)openSeries(card.dataset.group,card.dataset.frameSeason)},true);
 el('detail-body').addEventListener('submit',e=>{const form=e.target.closest('[data-franchise-search]');if(!form)return;e.preventDefault();expandSavedSeries(activeKey,new FormData(form).get('search'))});
 /* FRAME 102 — finish a season => correct section, immediately. */
+function frameSyncSeriesProgress(entry){
+ const root=el('detail-body');
+ if(!root||String(entry.id)!==activeSeasonId)return;
+ const items=sortedGroup(),watched=finiteWatch(entry.watched),total=finiteWatch(entry.total),pct=total?Math.min(100,Math.round(watched/total*100)):0;
+ const set=(selector,value)=>{const node=root.querySelector(selector);if(node&&node.textContent!==value)node.textContent=value};
+ const summary=root.querySelector('.frame-series-content > p');
+ if(summary){
+   const separator=summary.querySelector('.frame-series-separator');
+   if(separator&&separator.nextSibling)separator.nextSibling.textContent=' '+watched+' episodes watched';
+ }
+ set('.frame-series-hero-footer > span','SEASON '+(items.indexOf(entry)+1)+' · '+(entry.status==='Completed'?'COMPLETED':entry.status==='Up to Date'?'UP TO DATE':'IN PROGRESS'));
+ set('.frame-series-hero-footer > strong',pct+'%');
+ set('.frame-progress-head > span',pct+'%');
+ set('.frame-progress-foot > strong',watched+' watched');
+ set('.frame-progress-foot > span',total?Math.max(0,total-watched)+' left':'Total unknown');
+ for(const meter of root.querySelectorAll('.frame-series-hero-meter > span,.frame-progress-bar > div'))meter.style.width=pct+'%';
+ const input=root.querySelector('[data-series-edit="watched"]');if(input)input.value=String(watched);
+ const status=root.querySelector('[data-series-edit="status"]');if(status)status.value=entry.status;
+ for(const button of root.querySelectorAll('[data-episode-number]')){
+   const done=Number(button.dataset.episodeNumber)<=watched;
+   button.classList.toggle('watched',done);
+   const check=button.querySelector('.frame-episode-check'),mark=done?'✓':'○';
+   if(check&&check.textContent!==mark)check.textContent=mark;
+ }
+}
 function frameRecordProgress(entry,newValue){
  const previous=entry.status||'Plan to Watch';
  const total=validEpisodes(entry.total);
@@ -1344,7 +1369,7 @@ if(e.target.closest('[data-close-error]')){el('close-details').click();return}
 const add=e.target.closest('[data-add-discovered]');if(add){addDiscoveredSeason(add.dataset.addDiscovered);return}const retry=e.target.closest('[data-retry-discovery]');if(retry){expandSavedSeries(activeKey);return}
 const tab=e.target.closest('[data-series-tab]');if(tab){const details=tab.dataset.seriesTab==='details';el('frame-season-description').hidden=!details;el('frame-episode-results').hidden=details;el('detail-body').querySelector('.frame-episode-title').hidden=details;el('detail-body').querySelectorAll('[data-series-tab]').forEach(b=>b.classList.toggle('active',b===tab));return}
 const season=e.target.closest('[data-select-season]');if(season){activeSeasonId=season.dataset.selectSeason;renderSeries();loadSeriesEpisodes();return}
-const episode=e.target.closest('[data-episode-number]');if(episode){const x=sortedGroup().find(x=>String(x.id)===activeSeasonId);if(!x)return;const n=Number(episode.dataset.episodeNumber);if(!Number.isFinite(n)||n<=0)return;frameRecordProgress(x,n<=finiteWatch(x.watched)?n-1:n);renderSeries();loadSeriesEpisodes();return}
+const episode=e.target.closest('[data-episode-number]');if(episode){const x=sortedGroup().find(x=>String(x.id)===activeSeasonId);if(!x)return;const n=Number(episode.dataset.episodeNumber);if(!Number.isFinite(n)||n<=0)return;frameRecordProgress(x,n<=finiteWatch(x.watched)?n-1:n);frameSyncSeriesProgress(x);return}
 });
 el('detail-body').addEventListener('change',e=>{
 if(!e.target.matches('[data-series-edit]'))return;const x=sortedGroup().find(x=>String(x.id)===activeSeasonId);if(!x)return;
@@ -1355,7 +1380,7 @@ else{
  save();renderLibrary();
  if(previous!==x.status&&x.status==='Completed')showToast('✓ Moved to Completed');
 }
-renderSeries();loadSeriesEpisodes();
+frameSyncSeriesProgress(x);
 });
 renderLibrary();
 
