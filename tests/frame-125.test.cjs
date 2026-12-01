@@ -87,13 +87,19 @@ test('rating tap updates the existing star nodes, including half stars and clear
 });
 
 
-test('FRAME 127 gallery uses a poster-first layout and keeps secondary actions accessible',()=>{
+test('FRAME 128 cards retain open, collections and rating actions without exposing notes or rewatches',()=>{
  assert.match(UI,/class="frame127-cover" data-hunter="open"/);
- assert.match(UI,/class="frame127-more" data-hunter="more"/);
- assert.match(UI,/case 'more':showCardOptions\(key\)/);
- assert.match(UI,/action==='card-notes'\)\{editGroup\(modal.dataset.group\)/);
- assert.match(UI,/action==='card-shelves'\)\{showShelfEditor\(modal.dataset.group\)/);
- assert.match(CSS,/\.frame127-cover\{[^}]*aspect-ratio:4\/5/);
- assert.match(CSS,/\.frame127-card-footer button\{min-height:44px/);
- assert.match(CSS,/\.frame125-stars \.frame125-star\{[^}]*min-height:44px!important/);
+ assert.match(UI,/class="frame128-bookmark/);
+ assert.match(UI,/case 'shelves':showShelfEditor\(key\)/);
+ assert.match(UI,/case 'edit':editGroup\(key\)/);
+ assert.doesNotMatch(UI,/data-hunter-form="notes"|data-hunter="rewatch-|data-hunter="card-notes"/);
+ assert.match(CSS,/\.frame128-track/);
+ assert.match(CSS,/\.frame128-bookmark/);
+});
+test('card progress aggregates actual saved seasons and never invents a missing total',()=>{
+ const source=UI.slice(UI.indexOf('function cardProgress('),UI.indexOf('function renderCards('));
+ const progress=new Function(source+';return cardProgress;')();
+ assert.deepEqual(progress([{watched:12,total:12},{watched:3,total:24}]),{watched:15,total:36,pct:42});
+ assert.deepEqual(progress([{watched:3,total:null}]),{watched:3,total:null,pct:null});
+ assert.deepEqual(progress([{watched:12,total:12}]),{watched:12,total:12,pct:100});
 });

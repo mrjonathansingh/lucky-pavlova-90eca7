@@ -181,3 +181,44 @@
  #frame124-command .frame125-stars .frame125-star{font-size:24px!important}
 }
 @media(max-width:350px){#frame124-command .frame124-series-grid{grid-template-columns:1fr}}
+
+/* FRAME 128 — approved Shadow Monarch card. No animated glow or extra requests. */
+#frame124-command{max-width:1280px;gap:18px}
+#frame124-command .frame124-head{background:radial-gradient(ellipse at 90% 5%,#59259466,transparent 58%),linear-gradient(120deg,#171020,#100e19);border-color:#a56ae44d;box-shadow:0 10px 36px #08030e88}
+#frame124-command .frame124-subhead{border-top:1px solid #a36bf23d;padding-top:22px}
+#frame124-command .frame124-subhead h3{font-family:Georgia,serif;font-size:clamp(24px,3vw,34px);font-weight:600;letter-spacing:-.5px;padding-left:14px;border-left:3px solid #b361ff;color:#f5eeff}
+#frame124-command .frame124-series-grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:18px}
+#frame124-command .frame124-series{position:relative;isolation:isolate;background:#12101e;border:1px solid #8c56d380;border-radius:17px;box-shadow:inset 0 -2px 0 #7b32d75e,0 6px 18px #05030b66;transition:none}
+#frame124-command .frame124-series:hover{border-color:#c179ff}
+#frame124-command .frame127-cover{aspect-ratio:4/5;background:#21142f}
+#frame124-command .frame127-cover img{object-position:center 24%}
+#frame124-command .frame127-cover-shade{background:linear-gradient(0deg,#12101e 0%,#12101eeb 9%,#12101e70 29%,transparent 58%)}
+#frame124-command .frame128-bookmark{position:absolute;top:12px;right:12px;z-index:2;width:44px;height:44px;min-height:44px;display:grid;place-items:center;padding:0;background:#151023d9;border:1px solid #ab72ee9c;color:#e5d4ff;border-radius:10px;box-shadow:0 2px 12px #0a041b88;transform:none;animation:none}
+#frame124-command .frame128-bookmark svg{width:22px;height:22px}
+#frame124-command .frame128-bookmark.on svg{fill:#b985ff;stroke:#e5c9ff}
+#frame124-command .frame124-series-copy{position:relative;z-index:1;margin-top:-50px;padding:0 16px 15px;gap:10px}
+#frame124-command .frame127-title-block{gap:8px}
+#frame124-command .frame127-title-block strong{font-family:Georgia,'Times New Roman',serif;font-size:clamp(16px,1.65vw,21px);font-weight:600;line-height:1.22;min-height:3.66em;-webkit-line-clamp:3;color:#faf6ff;text-shadow:0 2px 6px #090611}
+#frame124-command .frame127-title-block small{font-size:12px;color:#c1b5d0;font-weight:400}
+#frame124-command .frame128-progress{display:flex;align-items:center;gap:8px}
+#frame124-command .frame128-track{flex:1;height:6px;min-width:0;background:#322940;border-radius:8px;overflow:hidden}
+#frame124-command .frame128-track span{display:block;height:100%;border-radius:8px;background:linear-gradient(90deg,#7132e5,#b66aff)}
+#frame124-command .frame128-progress small{font-size:11px;color:#d7c7ed;min-width:34px;text-align:right}
+#frame124-command .frame125-rating{display:flex;gap:0;margin:0}
+#frame124-command .frame125-stars .frame125-star{font-size:26px!important;color:#746581!important}
+#frame124-command .frame125-stars .frame125-star.on{color:#ffcf67!important}
+#frame124-command .frame125-stars .frame125-star.half{background:linear-gradient(90deg,#ffcf67 50%,#746581 50%)!important;-webkit-background-clip:text!important;background-clip:text!important;-webkit-text-fill-color:transparent!important}
+#frame124-command button.frame125-score{align-self:flex-start;background:none;border:0;min-height:32px;padding:3px 0;color:#d7c4ed;font-size:12px;text-align:left;box-shadow:none;transform:none}
+#frame124-command .frame127-card-footer{padding-top:0;border:0}
+#frame124-command .frame127-card-footer .frame127-open{justify-content:center;gap:8px;min-height:44px;font-size:14px;font-weight:650;background:linear-gradient(140deg,#48218b,#28163e);border:1px solid #9b59e7;border-radius:10px;color:#f4eaff;box-shadow:inset 0 1px 0 #ffffff21}
+#frame124-command .frame127-open span{font-size:20px;color:#e2c6ff}
+@media(min-width:1000px){#frame124-command .frame124-series-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:750px){
+ #frame124-command .frame124-series-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+ #frame124-command .frame124-series-copy{padding:0 10px 11px;margin-top:-31px;gap:8px}
+ #frame124-command .frame127-title-block strong{font-size:15px;min-height:3.66em}
+ #frame124-command .frame127-title-block small{font-size:10px}
+ #frame124-command .frame128-bookmark{top:7px;right:7px}
+ #frame124-command .frame125-stars .frame125-star{font-size:23px!important}
+}
+@media(max-width:350px){#frame124-command .frame124-series-grid{grid-template-columns:1fr}}

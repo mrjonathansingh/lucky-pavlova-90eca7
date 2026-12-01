@@ -39,7 +39,7 @@ import java.util.Map;
 public class MainActivity extends Activity {
     private static final String SITE_HOST = "mrjonathansingh.github.io";
     private static final String SITE_PATH = "/lucky-pavlova-90eca7/";
-    private static final String HOME = "https://" + SITE_HOST + SITE_PATH + "?v=127";
+    private static final String HOME = "https://" + SITE_HOST + SITE_PATH + "?v=128";
     private WebView web;
     private FramePosterCache posterCache;
     private LinearLayout connectionError;
@@ -213,7 +213,7 @@ public class MainActivity extends Activity {
         connectionError.setBackgroundColor(Color.rgb(7, 9, 18));
 
         TextView headline = new TextView(this);
-        headline.setText("FRAME. 127");
+        headline.setText("FRAME. 128");
         headline.setTextColor(Color.rgb(207, 169, 255));
         headline.setTextSize(28f);
         headline.setGravity(Gravity.CENTER);

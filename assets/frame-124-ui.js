@@ -23,7 +23,7 @@ const panel=document.createElement('section');
 panel.id='frame124-command';panel.className='frame124-command';
 panel.setAttribute('aria-label','Hunter Command Center');
 panel.innerHTML=
- '<header class="frame124-head"><div><small>✦ YOUR ANIME COLLECTION · FRAME 127</small><h2>My Anime</h2><p>Tap the stars to rate anime. Save notes, make collections, and track rewatches whenever you want.</p></div>'+
+ '<header class="frame124-head"><div><small>✦ SHADOW MONARCH · YOUR COLLECTION</small><h2>My Anime</h2><p>Your anime. Your progress. Your collection.</p></div>'+
  '<button type="button" data-hunter="random" class="frame124-primary">✦ Pick for me</button></header>'+
  '<div class="frame124-stat-grid" id="frame124-stats" aria-live="polite"></div>'+
  '<button type="button" class="frame126-more-stats" data-hunter="stats">More stats →</button>'+
@@ -31,7 +31,7 @@ panel.innerHTML=
  '<div class="frame124-shelf-list" id="frame124-shelves" role="group" aria-label="Filter collections"></div>'+
  '<div class="frame124-subhead"><h3 id="frame124-list-title">Your anime</h3><span id="frame124-list-count"></span></div>'+
  '<div id="frame124-series" class="frame124-series-grid"></div>'+
- '<p class="frame124-privacy">🔒 Notes and ratings stay in your browser/app storage unless you export a backup. They are not encrypted. Spoiler notes are masked until opened. Rewatch counters never alter first-watch progress.</p>';
+ '<p class="frame124-privacy">Your library, personal ratings and collections stay on this device unless you export a backup.</p>';
 shell.after(panel);
 const statsEl=panel.querySelector('#frame124-stats'),shelvesEl=panel.querySelector('#frame124-shelves');
 const cardsEl=panel.querySelector('#frame124-series'),counter=panel.querySelector('#frame124-list-count');
@@ -54,7 +54,7 @@ function averageSeason(g){
 }
 function shelfCount(shelf){return shelf.seriesIds.filter(id=>groupList.some(g=>g.key===id)).length}
 function renderStats(){
- const sum=D.statistics(readLibrary(),state,groupList,cacheCatalog());
+ const sum=D.statistics(readLibrary(),{...state,rewatches:{}},groupList,cacheCatalog());
  statsEl.innerHTML=stat(sum.series,'Anime')+
  stat(sum.completedSeasons,'Completed')+
  stat(sum.watchedEpisodes,'Episodes watched')+
@@ -72,18 +72,18 @@ function recentActivity(activity,now){
 function showStats(){
  const sum=D.statistics(readLibrary(),state,groupList,cacheCatalog());
  const days=recentActivity(state.activity,new Date());
- const recent=days.reduce((n,d)=>n+d.first+d.rewatch,0);
- const max=Math.max(1,...days.map(d=>d.first+d.rewatch));
+ const recent=days.reduce((n,d)=>n+d.first,0);
+ const max=Math.max(1,...days.map(d=>d.first));
  openModal('<h2>My anime stats</h2><div class="frame124-two">'+
  '<div class="frame124-mini-stat"><span>Anime completed</span><strong>'+sum.completedSeries+'</strong></div>'+
  '<div class="frame124-mini-stat"><span>Seasons completed</span><strong>'+sum.completedSeasons+'</strong></div>'+
- '<div class="frame124-mini-stat"><span>Rewatches completed</span><strong>'+sum.rewatchPasses+'</strong></div>'+
+ '<div class="frame124-mini-stat"><span>Personal ratings</span><strong>'+sum.rated+'</strong></div>'+
  '<div class="frame124-mini-stat"><span>Average personal rating</span><strong>'+esc(sum.averageRating===null?'Not rated':sum.averageRating+'/10')+'</strong></div></div>'+
  '<div class="frame124-rewatch"><h3>Top genres in your saved library</h3>'+
  (sum.topGenres.length?'<div class="frame126-genres">'+sum.topGenres.map(g=>'<span>'+esc(g.name)+' · '+g.count+'</span>').join('')+'</div><small>Based on '+sum.genreTagged+' saved seasons with genre data.</small>':'<p>Genre information is not available yet.</p>')+'</div>'+
  '<div class="frame124-rewatch"><h3>Last 7 days · '+recent+' episodes logged</h3>'+
- '<div class="frame126-activity">'+days.map(d=>'<div><span>'+esc(d.label)+'</span><div class="frame126-track"><i style="width:'+Math.round((d.first+d.rewatch)/max*100)+'%"></i></div><strong>'+(d.first+d.rewatch)+'</strong></div>').join('')+'</div>'+
- '<small>Includes first-watch progress and rewatch episodes logged since activity tracking was introduced. Progress edits may affect this count.</small></div>'+
+ '<div class="frame126-activity">'+days.map(d=>'<div><span>'+esc(d.label)+'</span><div class="frame126-track"><i style="width:'+Math.round(d.first/max*100)+'%"></i></div><strong>'+d.first+'</strong></div>').join('')+'</div>'+
+ '<small>Includes first-watch progress logged since activity tracking was introduced. Progress edits may affect this count.</small></div>'+
  '<button type="button" class="frame124-primary" data-hunter="close">Done</button>');
 }
 function syncRatingCard(target,g,score){
@@ -115,6 +115,17 @@ function renderShelves(){
   panel.querySelector('.frame124-subhead').append(actions);
  }
 }
+function cardProgress(items){
+ const integer=n=>Number.isFinite(Number(n))?Math.max(0,Math.floor(Number(n))):0;
+ let watched=0,total=0,known=true;
+ for(const a of items){
+  const count=integer(a.total);
+  watched+=integer(a.watched);
+  if(!count)known=false;
+  total+=count;
+ }
+ return {watched,total:known&&total?total:null,pct:known&&total?Math.min(100,Math.round(watched/total*100)):null};
+}
 function renderCards(){
  const shelf=state.shelves.find(s=>s.id===shelfSelected);
  const list=shelf?groupList.filter(g=>shelf.seriesIds.includes(g.key)):groupList;
@@ -126,15 +137,15 @@ function renderCards(){
  cardsEl.innerHTML=list.map(g=>{
   const a=g.items.find(x=>x.poster)||g.items[0],image=/^https:\/\//i.test(a.poster||'')?a.poster:'';
   const sr=groupRating(g);
-  const notes=g.items.filter(x=>state.seasonNotes[String(x.id)]).length+(state.seriesNotes[g.key]?1:0);
-  const rw=g.items.reduce((n,x)=>n+(state.rewatches[String(x.id)]?.completed||0),0);
-  const entries=g.items.filter(x=>x.status==='Plan to Watch').length;
+  const p=cardProgress(g.items);
+  const saved=state.shelves.some(s=>s.seriesIds.includes(g.key));
   return '<article class="frame124-series" data-hunter-key="'+esc(g.key)+'">'+
    '<button type="button" class="frame127-cover" data-hunter="open" data-key="'+esc(g.key)+'" aria-label="Open '+esc(g.name)+'">'+
    (image?'<img loading="lazy" decoding="async" src="'+esc(image)+'" alt="" referrerpolicy="no-referrer">':'<span class="frame124-poster-placeholder" aria-hidden="true">✦</span>')+
    '<span class="frame127-cover-shade" aria-hidden="true"></span></button>'+
-   '<div class="frame124-series-copy"><div class="frame127-title-block"><strong title="'+esc(g.name)+'">'+esc(g.name)+'</strong><small>'+g.items.length+' '+(g.items.length===1?'season':'seasons')+
-   (entries?' · '+entries+' to watch':'')+'</small></div>'+
+   '<button type="button" class="frame128-bookmark'+(saved?' on':'')+'" data-hunter="shelves" data-key="'+esc(g.key)+'" aria-label="Collections for '+esc(g.name)+'" title="Collections"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M6 4h12v16l-6-4-6 4z"/></svg></button>'+
+   '<div class="frame124-series-copy"><div class="frame127-title-block"><strong title="'+esc(g.name)+'">'+esc(g.name)+'</strong><small>'+g.items.length+' '+(g.items.length===1?'season':'seasons')+' · '+p.watched+(p.total!==null?' / '+p.total+' eps':' eps watched')+'</small></div>'+
+   '<div class="frame128-progress"><div class="frame128-track" role="progressbar" aria-label="Episode progress"'+(p.pct===null?' aria-valuetext="Total unknown"':' aria-valuenow="'+p.pct+'" aria-valuemin="0" aria-valuemax="100"')+'><span style="width:'+(p.pct??0)+'%"></span></div><small>'+(p.pct===null?'—':p.pct+'%')+'</small></div>'+
    '<div class="frame125-rating"><div class="frame125-stars" role="group" aria-label="Rate '+esc(g.name)+'">'+
    Array.from({length:5},(_,i)=>{
     const score=(i+1)*2,active=sr>=score,half=sr===score-1;
@@ -143,9 +154,8 @@ function renderCards(){
      '" aria-label="'+esc(sr===score?'Remove rating for '+g.name:'Rate '+g.name+' '+score+' out of 10')+
      '" aria-pressed="'+String(sr===score)+'" title="'+esc('Rate '+score+' out of 10')+'">★</button>';
    }).join('')+'</div>'+
-   '<span class="frame125-score">'+(sr?sr+'/10':'Tap to rate')+'</span></div>'+
-   '<div class="frame127-card-footer"><button type="button" class="frame127-open" data-hunter="open" data-key="'+esc(g.key)+'">Open <span aria-hidden="true">→</span></button>'+
-   '<button type="button" class="frame127-more" data-hunter="more" data-key="'+esc(g.key)+'" aria-label="More options for '+esc(g.name)+(notes?' · '+notes+' private notes':'')+(rw?' · '+rw+' rewatches':'')+'" title="Notes, rewatches and collections"><span aria-hidden="true">⋯</span></button></div></div></article>';
+   '<button type="button" class="frame125-score" data-hunter="edit" data-key="'+esc(g.key)+'" aria-label="Edit series and season ratings for '+esc(g.name)+'">'+(sr?sr+'/10':'Tap to rate')+'</button></div>'+
+   '<div class="frame127-card-footer"><button type="button" class="frame127-open" data-hunter="open" data-key="'+esc(g.key)+'"><span aria-hidden="true">▷</span> Open</button></div></div></article>';
  }).join('');
 }
 function render(){
@@ -166,8 +176,7 @@ function openInLibrary(key){
  const g=findGroup(key);
  if(!g)return;
  const card=Array.from(document.querySelectorAll('#saved [data-group]')).find(x=>x.dataset.group===g.key);
- if(card){card.scrollIntoView({block:'center',behavior:'smooth'});
-  card.querySelector('[data-action="open-series"]')?.click();
+ if(card){card.querySelector('[data-action="open-series"]')?.click();
  }else{notify('Find this series in My List to open its episodes.')}
 }
 function openModal(html){
@@ -182,44 +191,15 @@ function openModal(html){
 function closeModal(){modal?.remove();modal=null;document.body.classList.remove('frame124-dialog-open')}
 function options(items,selected){return items.map(x=>'<option value="'+esc(String(x.value))+'"'+(String(x.value)===String(selected)?' selected':'')+'>'+esc(x.label)+'</option>').join('')}
 function ratingOptions(selected){return options([{value:0,label:'Not rated'},...Array.from({length:10},(_,i)=>({value:i+1,label:(i+1)+'/10'}))],selected)}
-function editGroup(key,seasonId,visible=false){
+function editGroup(key,seasonId){
  const g=findGroup(key);if(!g)return;
  const entry=g.items.find(x=>String(x.id)===String(seasonId))||g.items[0],id=String(entry.id);
- const note=state.seasonNotes[id]||null,seriesNote=state.seriesNotes[g.key]||null;
- const r=state.rewatches[id]||{completed:0,current:0,active:false};
- const total=Number(entry.total)||0;
- openModal('<h2>'+esc(g.name)+'</h2><p class="frame124-modal-lede">Ratings and notes are personal. Each season has its own score and independent rewatch counter.</p>'+
+ openModal('<h2>'+esc(g.name)+'</h2><p class="frame124-modal-lede">Your personal ratings</p>'+
  '<div class="frame124-two"><label>Series rating<select data-hunter-field="series-score">'+ratingOptions(groupRating(g))+'</select></label>'+
  '<label>Season<select data-hunter-field="season">'+options(g.items.map(a=>({value:a.id,label:a.title||'Season'})),id)+'</select></label></div>'+
- '<div class="frame124-two"><label>Season rating<select data-hunter-field="season-score">'+ratingOptions(state.seasonRatings[id]||0)+'</select></label>'+
- '<div class="frame124-mini-stat"><span>First-watch progress (unchanged)</span><strong>'+esc(entry.watched||0)+' / '+esc(total||'—')+'</strong></div></div>'+
- '<form data-hunter-form="notes"><h3>🔒 Private notes</h3>'+
- '<label>Series review / thoughts<textarea data-hunter-field="series-note" maxlength="4000" rows="3" placeholder="Your spoiler-free or spoiler-tagged thoughts…">'+
- (seriesNote?.spoiler&&!visible?'':esc(seriesNote?.text||''))+'</textarea></label>'+
- (seriesNote?.spoiler&&!visible?'<button type="button" data-hunter="reveal-series">Reveal saved spoiler note</button>':'')+
- '<label class="frame124-checkbox"><input type="checkbox" data-hunter-field="series-spoiler"'+(seriesNote?.spoiler?' checked':'')+'> Contains spoilers — mask when reopening</label>'+
- '<label>Season thoughts<textarea data-hunter-field="season-note" maxlength="4000" rows="3" placeholder="Your personal season review…">'+
- (note?.spoiler&&!visible?'':esc(note?.text||''))+'</textarea></label>'+
- (note?.spoiler&&!visible?'<button type="button" data-hunter="reveal-season">Reveal saved spoiler note</button>':'')+
- '<label class="frame124-checkbox"><input type="checkbox" data-hunter-field="season-spoiler"'+(note?.spoiler?' checked':'')+'> Contains spoilers — mask when reopening</label>'+
- '<div class="frame124-dialog-actions"><button type="submit" class="frame124-primary">Save private notes</button></div></form>'+
- '<div class="frame124-rewatch"><h3>↻ Independent rewatch tracker</h3>'+
- '<p>'+r.completed+' completed rewatch '+(r.completed===1?'pass':'passes')+
- (r.active?' · Episode '+r.current+(total?'/'+total:'')+' in current pass':' · No active rewatch')+'</p>'+
- '<div class="frame124-dialog-actions">'+(!r.active?'<button type="button" data-hunter="rewatch-start">Start a rewatch</button>':
- '<button type="button" data-hunter="rewatch-minus">− Episode</button><button type="button" data-hunter="rewatch-plus">+ Episode</button>'+
- '<button type="button" data-hunter="rewatch-finish">Complete pass</button><button type="button" data-hunter="rewatch-cancel">Cancel pass</button>')+
- '</div><small>Rewatches never change your original episode or completion status.</small></div>');
+ '<label>Season rating<select data-hunter-field="season-score">'+ratingOptions(state.seasonRatings[id]||0)+'</select></label>'+
+ '<button type="button" class="frame124-primary" data-hunter="close">Done</button>');
  modal.dataset.group=key;modal.dataset.season=id;
-}
-function showCardOptions(key){
- const g=findGroup(key);if(!g)return;
- const notes=g.items.filter(x=>state.seasonNotes[String(x.id)]).length+(state.seriesNotes[g.key]?1:0);
- const rw=g.items.reduce((n,x)=>n+(state.rewatches[String(x.id)]?.completed||0),0);
- openModal('<h2>'+esc(g.name)+'</h2><div class="frame127-option-list">'+
- '<button type="button" data-hunter="card-notes"><span class="frame127-option-icon" aria-hidden="true">✎</span><span><strong>Ratings, notes &amp; rewatch</strong><small>'+ (notes||rw?notes+' private notes · '+rw+' completed rewatches':'Edit ratings, write private notes or track a rewatch')+'</small></span><span aria-hidden="true">›</span></button>'+
- '<button type="button" data-hunter="card-shelves"><span class="frame127-option-icon" aria-hidden="true">＋</span><span><strong>My collections</strong><small>Add or remove this anime from your shelves</small></span><span aria-hidden="true">›</span></button></div>');
- modal.dataset.group=key;
 }
 function showShelfEditor(key){
  const g=findGroup(key);if(!g)return;
@@ -272,7 +252,6 @@ panel.addEventListener('click',e=>{
   }
   break;
  }
- case 'more':showCardOptions(key);break;
  case 'stats':showStats();break;
  case 'random':showRandom();break;
  case 'edit':editGroup(key);break;
@@ -308,53 +287,13 @@ document.addEventListener('change',e=>{
   }
  }else if(field==='season')editGroup(groupKey,e.target.value);
 });
-document.addEventListener('submit',e=>{
- if(!modal||!modal.contains(e.target)||e.target.dataset.hunterForm!=='notes')return;
- e.preventDefault();
- const key=modal.dataset.group,id=modal.dataset.season;
- const field=name=>modal.querySelector('[data-hunter-field="'+name+'"]');
- const series=field('series-note'),season=field('season-note');
- const originalSeries=state.seriesNotes[key],originalSeason=state.seasonNotes[id];
- const revealedSeries=!originalSeries?.spoiler||!modal.querySelector('[data-hunter="reveal-series"]');
- const revealedSeason=!originalSeason?.spoiler||!modal.querySelector('[data-hunter="reveal-season"]');
- if(revealedSeries)D.note(state,'series',key,series.value,field('series-spoiler').checked,Date.now());
- if(revealedSeason)D.note(state,'season',id,season.value,field('season-spoiler').checked,Date.now());
- if(D.persist(STORAGE,state)){notify('Private notes saved');render();closeModal()}
- else notify('Could not save notes.');
-});
 document.addEventListener('click',e=>{
  if(!modal||!modal.contains(e.target))return;
  const b=e.target.closest('[data-hunter]');if(!b)return;
  const action=b.dataset.hunter;
  if(action==='close'){closeModal();return}
- if(action==='card-notes'){editGroup(modal.dataset.group);return}
- if(action==='card-shelves'){showShelfEditor(modal.dataset.group);return}
  if(action==='reroll'){showRandom();return}
  if(action==='pick-open'){openInLibrary(picked);return}
- if(action==='reveal-series'||action==='reveal-season'){
-  const id=action==='reveal-series'?modal.dataset.group:modal.dataset.season;
-  const note=action==='reveal-series'?state.seriesNotes[id]:state.seasonNotes[id];
-  const el=modal.querySelector('[data-hunter-field="'+(action==='reveal-series'?'series-note':'season-note')+'"]');
-  if(note&&el){el.value=note.text;b.remove()}return;
- }
- if(!action.startsWith('rewatch-'))return;
- const key=modal.dataset.group,id=modal.dataset.season;
- const group=findGroup(key),entry=group?.items.find(x=>String(x.id)===id);
- if(!entry)return;
- if(action==='rewatch-start')D.beginRewatch(state,id);
- if(action==='rewatch-minus')D.advanceRewatch(state,id,-1,entry.total);
- if(action==='rewatch-plus'){
-  const delta=D.advanceRewatch(state,id,1,entry.total);
-  if(delta>0)D.recordActivity(state,'rewatch',delta,new Date());
- }
- if(action==='rewatch-finish'){
-  const rec=state.rewatches[id],total=Number(entry.total);
-  if(total>0&&rec?.current<total&&!window.confirm('Finish this rewatch before reaching the known episode total?'))return;
-  D.finishRewatch(state,id);
- }
- if(action==='rewatch-cancel'&&window.confirm('Cancel the current rewatch? Previous completed passes remain.'))D.cancelRewatch(state,id);
- if(D.persist(STORAGE,state)){render();editGroup(key,id);notify('Rewatch tracker updated')}
- else notify('Could not save rewatch tracker');
 });
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&modal)closeModal()});
 let scheduled=false;
