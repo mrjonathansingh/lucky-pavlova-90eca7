@@ -546,7 +546,7 @@ layer.addEventListener('keydown',e=>{if(e.key==='Escape')close()});layer.querySe
 }
 function decorate(){
 const items=get();if(!items.length)return;
-const series=detail.querySelector('.frame-series-header');if(series&&!detail.querySelector('.frame-collection-tools')){
+const series=detail.querySelector('.frame-series-header');if(series&&!series.classList.contains('frame131-title-hero')&&!detail.querySelector('.frame-collection-tools')){
 const selected=detail.querySelector('[data-select-season].active')||detail.querySelector('[data-select-season]');
 const id=selected?.dataset.selectSeason;
 if(id&&items.some(a=>String(a.id)===String(id))){

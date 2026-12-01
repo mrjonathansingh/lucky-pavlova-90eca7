@@ -315,6 +315,6 @@ window.addEventListener('storage',e=>{
  else if(e.key===LIBRARY_KEY)onLibraryUpdate();
 });
 new MutationObserver(scheduleRender).observe(lib,{attributes:true,attributeFilter:['class']});
-window.frame124Open=function(series){const g=groups().find(x=>x.key===series);if(g){groupList=groups();editGroup(series)}};
+window.frame124Open=function(series,seasonId){const g=groups().find(x=>x.key===series);if(g){groupList=groups();editGroup(series,seasonId)}};
 if(!lib.classList.contains('hidden'))scheduleRender();
 })();

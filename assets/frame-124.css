@@ -323,3 +323,49 @@ body #details:not(.hidden) .details-inner{
  #details .frame-episode-copy strong{font-size:13px!important}
 }
 @media(max-width:350px){#details .frame-episode .frame-episode-thumb{width:76px}}
+
+/* FRAME 131 — episode-first composition, matching the approved cinematic preview. */
+body #details:not(.hidden),body[data-frame-universe] #details:not(.hidden){padding:28px 5vw 0!important;background:#0d0c19!important}
+body #details:not(.hidden) .details-inner{max-width:1320px!important;padding:0 0 84px!important}
+#details:not(.hidden)::before{height:clamp(420px,48vw,640px);background:radial-gradient(ellipse at 77% 10%,#263e66,#10172d 48%,#0d0c19 85%)}
+#details.frame129-has-art:not(.hidden)::before{background-size:cover;background-position:center 28%;filter:blur(12px) saturate(.85)}
+#details.frame129-has-art.frame131-landscape:not(.hidden)::before{background-size:cover;background-position:center 35%;filter:saturate(.95)}
+#details:not(.hidden)::after{height:clamp(420px,48vw,640px);background:linear-gradient(180deg,#0d0c1910 0%,#0d0c1933 30%,#0d0c19c9 73%,#0d0c19 100%),linear-gradient(90deg,#0d0c19d9 0%,#0d0c1977 42%,#0d0c190a 88%)}
+#details #close-details{margin:0 0 10px!important;background:#1c1535c9!important;border:1px solid #ad79e4!important;font-size:14px;min-height:44px!important}
+#details .frame131-title-hero{display:block!important;min-height:0!important;background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;padding:0!important;margin:0 auto 18px!important;overflow:visible!important}
+#details .frame131-title-hero .frame-series-content{padding:6px 0 8px 20px!important;position:relative}
+#details .frame131-title-hero .frame-series-content::before{content:"";position:absolute;left:0;top:9px;width:6px;height:clamp(62px,8vw,105px);border-radius:8px;background:#9e60f3}
+#details .frame131-title-hero h2{font-family:inherit;font-weight:800;font-size:clamp(30px,3.8vw,52px)!important;line-height:1.1!important;letter-spacing:-1px!important;max-width:720px;margin:0 0 13px!important;color:#fff!important;text-shadow:0 2px 10px #080713aa}
+#details .frame131-title-hero p{font-size:clamp(15px,1.6vw,22px)!important;color:#d1c9df!important;margin:0!important;line-height:1.45}
+#details .frame131-view-tabs{display:flex;gap:8px;margin:0 0 22px!important;padding:0;background:transparent!important;border:0!important}
+#details .frame131-view-tabs button{min-height:40px;border-radius:999px!important;padding:8px 17px!important;background:#1b1530dd!important;border:1px solid #8f70bb55!important;color:#d5cbe8!important}
+#details .frame131-view-tabs button.active{background:#512a88!important;border-color:#a56de9!important;color:white!important}
+#details .frame131-season-controls[hidden],#details #frame-episode-results[hidden],#details .frame-episode-title[hidden]{display:none!important}
+#details .frame-episode-title{display:none!important}
+#details .frame-episode-results{gap:11px 18px;max-width:1200px;margin:0 auto!important}
+#details .frame-episode-results>.frame-episode-pager{order:2;margin-top:12px}
+#details .frame-episode-results>.frame-episode-loading,#details .frame-episode-results>.frame-load-episodes{order:3}
+#details .frame-episode{min-height:100px;padding:10px 19px!important;gap:18px!important;border:1px solid #79629966!important;background:linear-gradient(120deg,#201831e8,#171423f5)!important;border-radius:16px!important}
+#details .frame-episode.watched{border-color:#79629966!important}
+#details .frame-episode:hover,#details .frame-episode:focus-visible{border-color:#c28cff!important;box-shadow:0 0 0 1px #c28cff33}
+#details .frame-episode .frame-episode-thumb{width:clamp(110px,12vw,174px);aspect-ratio:2/1;border-radius:12px!important}
+#details .frame-episode-copy strong{font-size:clamp(14px,1.45vw,19px)!important;line-height:1.25;font-weight:750}
+#details .frame-episode-copy small{font-size:clamp(11px,1.1vw,15px)!important;color:#bdb3d0;margin-top:7px}
+#details .frame-episode .frame-episode-check{width:36px;height:36px;font-size:20px}
+#details .frame-episode.watched .frame-episode-check{background:linear-gradient(150deg,#7541bd,#43226d);border-color:#9867d8}
+#details .frame131-season-controls{padding:20px;background:#141120e8;border:1px solid #9e80c954;border-radius:16px}
+#details .frame131-rate-season{background:#34205a;border:1px solid #a579e0;border-radius:10px;color:#f4eaff;padding:10px 16px;margin:12px 0}
+@media(min-width:1000px){#details .frame131-title-hero,#details .frame131-view-tabs{max-width:1200px;margin-left:auto!important;margin-right:auto!important}}
+@media(max-width:750px){
+ body #details:not(.hidden){padding:15px 12px 0!important}
+ #details.frame129-has-art:not(.hidden)::before{background-size:cover;background-position:center 25%;filter:blur(8px) saturate(.8)}
+ #details.frame129-has-art.frame131-landscape:not(.hidden)::before{filter:saturate(.9)}
+ #details .frame131-title-hero .frame-series-content{padding-left:14px!important}
+ #details .frame131-title-hero h2{font-size:clamp(25px,6vw,35px)!important}
+ #details .frame131-title-hero p{font-size:15px!important}
+ #details .frame-episode{min-height:80px;gap:10px!important;padding:9px 10px!important}
+ #details .frame-episode .frame-episode-thumb{width:98px;aspect-ratio:16/10}
+ #details .frame-episode-copy strong{font-size:13px!important}
+ #details .frame-episode .frame-episode-check{width:30px;height:30px;font-size:16px}
+ #details .frame131-season-controls{padding:12px}
+}

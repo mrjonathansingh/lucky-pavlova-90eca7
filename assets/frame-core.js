@@ -313,12 +313,12 @@ load=async function(mode){const id=++token;clearTimeout(timer);if(frame115ShowCa
 const oldSearch=search;
 search=async function(q){const id=++token;if(frame115ShowCatalogView('search:'+q.toLowerCase()))return;page=1;modeForMore='search';view='discover';$('discover').classList.remove('hidden');$('library').classList.add('hidden');$('title').textContent='Search results';$('subtitle').textContent='Anime catalog';$('results').innerHTML='';$('more').classList.add('hidden');notice('Searching…');try{const data=await getAnime('https://api.jikan.moe/v4/anime?'+new URLSearchParams({q,limit:25,sfw:true}),'search',q,1);if(id!==token)return;show(data)}catch(e){if(id!==token)return;notice('Search unavailable. Try again.',true)}};
 $('more').addEventListener('click',async()=>{if(loadingMore)return;loadingMore=true;$('more').disabled=true;$('more').textContent='Loading…';const next=page+1;try{const q=modeForMore==='search'?query:null;const items=await getAnime('https://api.jikan.moe/v4/top/anime?limit=25&sfw=true&page='+next,modeForMore,q,next);page=next;delete $('more').dataset.pageError;catalog.push(...items);$('results').insertAdjacentHTML('beforeend',items.map(a=>card(a)).join(''));$('more').classList.toggle('hidden',items.length===0)}catch{showToast('Could not load more anime');$('more').dataset.pageError='1'}finally{loadingMore=false;$('more').disabled=false;$('more').textContent='Load more anime'}});
-$('close-details').addEventListener('click',()=>{$('details').classList.add('hidden');frame129SetDetailArt('');document.body.style.overflow=''});
+$('close-details').addEventListener('click',()=>{$('details').classList.add('hidden');frame129SetDetailArt('');$('details').classList.remove('frame131-landscape');frame131ArtGeneration++;document.body.style.overflow=''});
 async function openDetails(id){
 const a=catalog.find(x=>String(x.mal_id)===id)||library.find(x=>String(x.id)===id);if(!a)return;
 $('details').classList.remove('hidden');/* Modal scrolls independently; never lock the entire page. */
 const title=a.title_english||a.title,poster=img(a,true);
-frame129SetDetailArt(poster);
+frame131ShowBanner(a,poster);
 $('detail-body').innerHTML='<div class="detail-head">'+(poster?'<img src="'+esc(poster)+'" alt="">':'')+'<div><h2>'+esc(title)+'</h2><p>'+esc(a.type||'Anime')+' · '+esc(a.episodes??a.total??'?')+' episodes</p><button class="detail-add" id="detail-save">Save to my list</button></div></div><h3>About this anime</h3><p id="synopsis">'+esc(a.synopsis||'Loading description…')+'</p><h3>Episode guide</h3><div id="episode-guide">Loading episode information…</div>';
 $('detail-save').onclick=async()=>{
 const btn=$('detail-save');btn.disabled=true;btn.textContent='Saving all seasons…';
@@ -416,6 +416,34 @@ show=function(items){
 function normSeriesTitle(x){return String(x||'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim()}
 const oldMore=$('more');const freshMore=oldMore.cloneNode(true);oldMore.replaceWith(freshMore);freshMore.addEventListener('click',async()=>{if(loadingMore)return;loadingMore=true;freshMore.disabled=true;freshMore.textContent='Loading…';try{const next=page+1,q=modeForMore==='search'?query:null,items=await getAnime('https://api.jikan.moe/v4/top/anime?limit=25&sfw=true&page='+next,modeForMore,q,next);page=next;catalog.push(...items);show(catalog);if(!items.length)freshMore.classList.add('hidden')}catch{showToast('Unable to load more right now')}finally{loadingMore=false;freshMore.disabled=false;freshMore.textContent='Load more anime'}});
 async function aniQuery(query,variables){const c=new AbortController(),timer=setTimeout(()=>c.abort(),8000);try{const r=await fetch('https://graphql.anilist.co',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({query,variables}),signal:c.signal});if(!r.ok)throw Error('Catalog unavailable');const j=await r.json();if(j.errors?.length)throw Error('Catalog error');return j.data}finally{clearTimeout(timer)}}
+/* FRAME 131 — use actual catalog landscape artwork when available. */
+const frame131BannerCache=new Map(),frame131BannerRequests=new Map();
+let frame131ArtGeneration=0;
+function frame131ShowBanner(entry,poster){
+ const root=$('details');
+ const generation=++frame131ArtGeneration;
+ const id=String(entry?.mal_id??entry?.id??'');
+ root.classList.remove('frame131-landscape');
+ frame129SetDetailArt(poster);
+ const apply=url=>{
+  if(generation!==frame131ArtGeneration||root.classList.contains('hidden')||!url)return;
+  frame129SetDetailArt(url);
+  if(root.classList.contains('frame129-has-art'))root.classList.add('frame131-landscape');
+ };
+ if(entry?.bannerImage){apply(entry.bannerImage);return}
+ if(frame131BannerCache.has(id)){apply(frame131BannerCache.get(id));return}
+ const number=Number(id.replace(/^ani-/,''));
+ if(!Number.isSafeInteger(number)||number<=0)return;
+ if(!frame131BannerRequests.has(id)){
+  const field=id.startsWith('ani-')?'id':'idMal';
+  const request=aniQuery('query($id:Int){Media('+field+':$id,type:ANIME){bannerImage}}',{id:number})
+   .then(data=>{const url=data?.Media?.bannerImage||'';frame131BannerCache.set(id,url);return url})
+   .catch(()=>'').finally(()=>frame131BannerRequests.delete(id));
+  frame131BannerRequests.set(id,request);
+ }
+ frame131BannerRequests.get(id).then(apply);
+}
+
 const seasonFields='genres id idMal title{english romaji} coverImage{large medium} description(asHtml:false) episodes format seasonYear status startDate{year month day} nextAiringEpisode{airingAt episode} relations{edges{relationType node{id type format}}} streamingEpisodes{title url site}';
 async function aniSeason(id){if(franchiseCache.has(id))return franchiseCache.get(id);const data=await aniQuery('query($id:Int){Media(id:$id,type:ANIME){'+seasonFields+'}}',{id});const m=data?.Media;if(m)franchiseCache.set(id,m);return m}
 async function malToAni(malId){const data=await aniQuery('query($idMal:Int){Media(idMal:$idMal,type:ANIME){id}}',{idMal:Number(malId)});return data?.Media?.id}
@@ -438,7 +466,7 @@ openDetails=async function(id){
 const generation=++detailGeneration,a=catalog.find(x=>String(x.mal_id)===id)||library.find(x=>String(x.id)===id);if(!a)return;
 $('details').classList.remove('hidden');/* Modal scrolls independently; never lock the entire page. */
 const title=a.title_english||a.title,poster=img(a,true);
-frame129SetDetailArt(poster);
+frame131ShowBanner(a,poster);
 $('detail-body').innerHTML='<div class="detail-head">'+(poster?'<img src="'+esc(poster)+'" alt="">':'')+'<div><h2>'+esc(title)+'</h2><p>Series overview</p><button class="detail-add" id="detail-save">Save to my list</button></div></div><h3>About</h3><p id="synopsis">'+esc(cleanTitle(a.synopsis)||'Loading description…')+'</p><h3>Seasons</h3><div id="season-list" class="season-loading">Finding seasons…</div><h3 id="episode-heading">Episodes</h3><div id="episode-guide" class="section-note">Choose a season to see its episodes.</div>';
 $('detail-save').onclick=async()=>{const button=$('detail-save');if(!button)return;button.disabled=true;button.textContent='Saving anime & seasons…';await saveEntireAnime(a);if(button.isConnected){button.disabled=false;button.textContent=inLibrary(a)?'✓ Saved to My List':'Save to My List'}};
 try{
@@ -1012,7 +1040,7 @@ const g=groups().find(x=>x.key===key);if(!g)return;activeKey=key;
 const first=[...g.items].sort((x,y)=>(x.startYear||0)-(y.startYear||0))[0];
 const requested=g.items.find(x=>String(x.id)===String(requestedSeasonId));
 activeSeasonId=String((requested||first).id);seriesRequest++;
-el('details').classList.remove('hidden');/* Modal scrolls independently; never lock the entire page. */
+el('details').classList.remove('hidden');el('details').scrollTop=0;/* Modal scrolls independently; never lock the entire page. */
 try{renderSeries();loadSeriesEpisodes();expandSavedSeries(activeKey).catch(error=>console.warn('Season check unavailable',error));hydrateSavedSeason(requested||first,activeSeasonId).catch(error=>console.warn('Metadata lookup unavailable',error));}catch(error){console.error('FRAME saved anime open failed',error);el('detail-body').innerHTML='<div class="frame-open-error"><h2>Could not open this anime</h2><p>Your saved progress is safe. Close this panel and try again.</p><button type="button" data-close-error>Back to my list</button></div>';}
 }
 const seasonDiscoveryCandidates=new Map();
@@ -1102,15 +1130,20 @@ const preserved=(frame103LastRenderedGroup===activeKey&&previousPanel)?previousP
 frame103LastRenderedGroup=activeKey;
 const items=sortedGroup(),selected=items.find(x=>String(x.id)===activeSeasonId)||items[0];if(!selected)return;
 activeSeasonId=String(selected.id);
-frame129SetDetailArt(selected.poster);
+frame131ShowBanner(selected,selected.poster);
 const name=groups().find(g=>g.key===activeKey)?.name||selected.seriesName||base(selected.title)||selected.title,watched=finiteWatch(selected.watched),total=finiteWatch(selected.total),pct=total?Math.min(100,Math.round(watched/total*100)):0;
-el('detail-body').innerHTML='<div class="frame-series-header frame-series-cinematic"><div class="frame-series-art">'+(selected.poster?'<img src="'+safe(selected.poster)+'" alt="" referrerpolicy="no-referrer">':'')+'</div><div class="frame-series-overlay"></div><div class="frame-series-content"><div class="frame-kicker">FRAME ORIGINAL TRACKER / YOUR LIBRARY</div><h2>'+safe(name)+'</h2><p>'+items.length+' saved '+(items.length===1?'season':'seasons')+' <span class="frame-series-separator">·</span> '+watched+' episodes watched</p><div class="frame-series-hero-meter"><span style="width:'+pct+'%"></span></div><div class="frame-series-hero-footer"><span>SEASON '+(items.indexOf(selected)+1)+' · '+(selected.status==='Completed'?'COMPLETED':selected.status==='Up to Date'?'UP TO DATE':'IN PROGRESS')+'</span><strong>'+pct+'%</strong></div></div></div>'+
+el('detail-body').innerHTML='<div class="frame-series-header frame-series-cinematic frame131-title-hero"><div class="frame-series-content"><h2>'+safe(name)+'</h2><p><span>Season '+(items.indexOf(selected)+1)+'</span> <span class="frame-series-separator">·</span> <span class="frame131-episode-count">'+(total?total+' Episodes':'Episode count unknown')+'</span></p></div></div>'+
+'<div class="frame-series-tabs frame131-view-tabs"><button class="active" data-series-tab="episodes">Episodes</button><button data-series-tab="details">Season details</button></div>'+
+'<div class="frame-episode-title"><h3>Episodes</h3><span>'+safe(selected.title)+'</span></div><div id="frame-episode-results" class="frame-episode-results"><p class="frame-episode-loading">Loading episode titles…</p></div>'+
+'<section class="frame131-season-controls" hidden>'+
 '<h3 class="frame103-saved-seasons-heading">Seasons in My List</h3><div class="frame-season-strip">'+items.map((x,i)=>'<button class="frame-season-tile '+(String(x.id)===activeSeasonId?'active':'')+'" data-select-season="'+safe(x.id)+'">'+(x.poster?'<img src="'+safe(x.poster)+'" loading="lazy" decoding="async" alt="">':'<div class="frame-no-poster"></div>')+'<strong>'+safe(x.title||'Season '+(i+1))+'</strong><small>'+(x.releaseStatus==='NOT_YET_RELEASED'?'Coming soon · Release date '+(x.releaseDate?.year||'TBA'):(validEpisodes(x.total)?safe(validEpisodes(x.total))+' episodes':'Episode count unavailable'))+'</small></button>').join('')+'</div>'+
-'<div id="frame-season-discovery" class="frame-season-discovery"><p class="frame-episode-loading">Checking available seasons automatically…</p></div><div class="frame-series-tabs"><button class="active" data-series-tab="episodes">▷ Episodes</button><button data-series-tab="details">Season details</button></div>'+
+'<div id="frame-season-discovery" class="frame-season-discovery"><p class="frame-episode-loading">Checking available seasons automatically…</p></div>'+
 '<div class="frame-progress-head"><h3>Season progress</h3><span>'+pct+'%</span></div><div class="frame-progress-bar"><div style="width:'+pct+'%"></div></div>'+
 '<div class="frame-progress-foot"><strong>'+watched+' watched</strong><span>'+(total?Math.max(0,total-watched)+' left':'Total unknown')+'</span></div>'+
 '<div class="frame-season-actions"><label><span>Jump to episode</span><input data-series-edit="watched" inputmode="numeric" type="number" min="0" max="99999" value="'+watched+'"></label><label><span>Status</span><select data-series-edit="status">'+['Plan to Watch','Watching','Up to Date','Completed','On Hold','Dropped'].map(v=>'<option '+(selected.status===v?'selected':'')+'>'+v+'</option>').join('')+'</select></label></div>'+
-'<div id="frame-season-description"><h3>About this season</h3><p>'+safe(selected.synopsis||'Description not available yet. Use Refresh missing details in My List to retry.')+'</p></div><div class="frame-episode-title"><h3>Episodes</h3><span>'+safe(selected.title)+'</span></div><div id="frame-episode-results" class="frame-episode-results"><p class="frame-episode-loading">Loading episode titles…</p></div>';
+'<button type="button" class="frame131-rate-season" data-frame131-rate>☆ Rate this season</button>'+
+'<div id="frame-season-description"><h3>About this season</h3><p>'+safe(selected.synopsis||'Description not available yet. Use Refresh missing details in My List to retry.')+'</p></div>'+
+'</section>';
 const nextPanel=el('frame-season-discovery');if(nextPanel&&preserved){nextPanel.innerHTML=preserved;nextPanel.hidden=false}
 }
 const episodeCache=new Map();
@@ -1228,6 +1261,7 @@ html+='<div class="frame-episode-pager">'+(start>1?'<button data-episode-prev>Pr
 if(failed)html+='<p class="frame-episode-loading">Episode titles unavailable'+(issue?' · '+safe(issue):'')+'</p><button class="frame-load-episodes" data-retry-episodes>Retry episode titles</button>';
 }
 target.innerHTML=html;
+frameSyncSeriesProgress(a);
 const go=async(n)=>{
 if(loadingPage||!stillHere())return;
 n=Math.max(1,Math.floor(Number(n)||1));if(verifiedTotal||total)n=Math.min(n,verifiedTotal||total);else if(n>start+49)return;
@@ -1304,11 +1338,7 @@ function frameSyncSeriesProgress(entry){
  if(!root||String(entry.id)!==activeSeasonId)return;
  const items=sortedGroup(),watched=finiteWatch(entry.watched),total=finiteWatch(entry.total),pct=total?Math.min(100,Math.round(watched/total*100)):0;
  const set=(selector,value)=>{const node=root.querySelector(selector);if(node&&node.textContent!==value)node.textContent=value};
- const summary=root.querySelector('.frame-series-content > p');
- if(summary){
-   const separator=summary.querySelector('.frame-series-separator');
-   if(separator&&separator.nextSibling)separator.nextSibling.textContent=' '+watched+' episodes watched';
- }
+ set('.frame131-episode-count',total?total+' Episodes':'Episode count unknown');
  set('.frame-series-hero-footer > span','SEASON '+(items.indexOf(entry)+1)+' · '+(entry.status==='Completed'?'COMPLETED':entry.status==='Up to Date'?'UP TO DATE':'IN PROGRESS'));
  set('.frame-series-hero-footer > strong',pct+'%');
  set('.frame-progress-head > span',pct+'%');
@@ -1384,7 +1414,8 @@ el('saved').addEventListener('keydown',e=>{
 el('detail-body').addEventListener('click',e=>{
 if(e.target.closest('[data-close-error]')){el('close-details').click();return}
 const add=e.target.closest('[data-add-discovered]');if(add){addDiscoveredSeason(add.dataset.addDiscovered);return}const retry=e.target.closest('[data-retry-discovery]');if(retry){expandSavedSeries(activeKey);return}
-const tab=e.target.closest('[data-series-tab]');if(tab){const details=tab.dataset.seriesTab==='details';el('frame-season-description').hidden=!details;el('frame-episode-results').hidden=details;el('detail-body').querySelector('.frame-episode-title').hidden=details;el('detail-body').querySelectorAll('[data-series-tab]').forEach(b=>b.classList.toggle('active',b===tab));return}
+if(e.target.closest('[data-frame131-rate]')){window.frame124Open?.(activeKey,activeSeasonId);return}
+const tab=e.target.closest('[data-series-tab]');if(tab){const details=tab.dataset.seriesTab==='details';el('detail-body').querySelector('.frame131-season-controls').hidden=!details;el('frame-season-description').hidden=!details;el('frame-episode-results').hidden=details;el('detail-body').querySelector('.frame-episode-title').hidden=details;el('detail-body').querySelectorAll('[data-series-tab]').forEach(b=>b.classList.toggle('active',b===tab));return}
 const season=e.target.closest('[data-select-season]');if(season){activeSeasonId=season.dataset.selectSeason;renderSeries();loadSeriesEpisodes();return}
 const episode=e.target.closest('[data-episode-number]');if(episode){const x=sortedGroup().find(x=>String(x.id)===activeSeasonId);if(!x)return;const n=Number(episode.dataset.episodeNumber);if(!Number.isFinite(n)||n<=0)return;frameRecordProgress(x,n<=finiteWatch(x.watched)?n-1:n);frameSyncSeriesProgress(x);return}
 });

@@ -120,8 +120,8 @@ test('FRAME 129 detail artwork follows the selected anime and clears on close',(
  assert.equal(classes.has('frame129-has-art'),false);
  set('https://example.com/anime-c.jpg');set('');
  assert.equal(values.has('--frame129-art'),false);
- assert.match(source,/frame129SetDetailArt\(selected.poster\)/);
- assert.match(source,/frame129SetDetailArt\(poster\)/);
+ assert.match(source,/frame131ShowBanner\(selected,selected.poster\)/);
+ assert.match(source,/frame131ShowBanner\(a,poster\)/);
  assert.match(CSS,/#details\.frame129-has-art:not\(\.hidden\)::before/);
 });
 
@@ -135,4 +135,19 @@ test('FRAME 130 uses a scrolling cinematic header, full-width details and non-ov
  assert.match(latest,/grid-template-columns:1fr/);
  assert.match(latest,/\.frame-episode\.watched \.frame-episode-check\{\s*color:#f8f1ff!important;background:#59319a/);
  assert.match(latest,/\.frame-episode \.frame-episode-thumb img\{opacity:1!important;filter:none!important\}/);
+});
+
+
+test('FRAME 131 episode-first layout preserves season management and uses actual landscape banners',()=>{
+ const source=fs.readFileSync(path.join(__dirname,'../assets/frame-core.js'),'utf8');
+ const view=source.slice(source.indexOf('function renderSeries(){'),source.indexOf('const episodeCache=new Map()'));
+ assert.ok(view.indexOf('frame131-title-hero')<view.indexOf('id="frame-episode-results"'));
+ assert.ok(view.indexOf('id="frame-episode-results"')<view.indexOf('class="frame131-season-controls"'));
+ assert.match(view,/data-series-tab="details"/);
+ assert.match(view,/data-series-edit="watched"/);
+ assert.match(view,/data-frame131-rate/);
+ assert.match(source,/Media\('\+field\+':\$id,type:ANIME\)\{bannerImage\}/);
+ assert.match(source,/generation!==frame131ArtGeneration/);
+ assert.match(CSS,/frame131-landscape/);
+ assert.match(CSS,/frame131-title-hero\{display:block!important/);
 });
