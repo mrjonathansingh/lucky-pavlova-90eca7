@@ -126,10 +126,20 @@
  -webkit-text-fill-color:transparent!important;
 }
 #frame124-command .frame125-stars .frame125-star:hover,
-#frame124-command .frame125-stars .frame125-star:focus-visible{filter:brightness(1.35);transform:scale(1.08)}
+#frame124-command .frame125-stars .frame125-star:focus-visible{filter:brightness(1.35)}
 #frame124-command .frame125-score{font-size:12px;font-weight:750;color:#e7c8ff;white-space:nowrap}
 @media(max-width:430px){
  #frame124-command .frame124-head{padding:16px}
  #frame124-command .frame124-stat{padding:12px 13px}
  #frame124-command .frame125-stars .frame125-star{min-width:32px!important;font-size:27px!important}
 }
+
+/* FRAME 126: optional statistics, keeping the main four tiles unchanged. */
+#frame124-command .frame126-more-stats{align-self:end;justify-self:end;min-height:40px;background:transparent;font-size:12px}
+.frame124-dialog .frame126-genres{display:flex;flex-wrap:wrap;gap:6px}
+.frame124-dialog .frame126-genres span{border:1px solid #76518d;border-radius:20px;padding:5px 9px;font-size:11px}
+.frame124-dialog .frame126-activity{display:grid;gap:8px}
+.frame124-dialog .frame126-activity>div{display:grid;grid-template-columns:40px 1fr 42px;gap:8px;align-items:center;font-size:12px}
+.frame124-dialog .frame126-activity strong{text-align:right;overflow-wrap:anywhere}
+.frame124-dialog .frame126-track{height:8px;border-radius:5px;background:#392b49;overflow:hidden}
+.frame124-dialog .frame126-track i{display:block;height:100%;background:#b78cff;border-radius:5px}

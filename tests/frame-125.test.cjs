@@ -52,3 +52,36 @@ test('feature updates keep the separate Hunter data key and original watchlist k
  D.rate(s,'series','demo',9);
  assert.equal(s.seriesRatings.demo,9);
 });
+
+
+test('optional statistics do not add extra main dashboard tiles',()=>{
+ assert.match(UI,/data-hunter="stats"/);
+ assert.match(UI,/function showStats\(/);
+ assert.match(UI,/Top genres in your saved library/);
+ assert.match(UI,/Last 7 days/);
+});
+test('weekly activity uses seven local calendar days and separate first and rewatch counts',()=>{
+ const source=UI.slice(UI.indexOf('function recentActivity('),UI.indexOf('function showStats('));
+ const recent=new Function('D',source+';return recentActivity;')(D);
+ const days=recent({'2026-11-25':{first:2,rewatch:3},'2026-12-01':{first:4,rewatch:1},'2026-11-24':{first:99}},new Date(2026,11,1,12));
+ assert.equal(days.length,7);
+ assert.equal(days[0].key,'2026-11-25');
+ assert.equal(days[6].key,'2026-12-01');
+ assert.equal(days.reduce((n,d)=>n+d.first+d.rewatch,0),10);
+});
+test('rating tap updates the existing star nodes, including half stars and clearing',()=>{
+ const source=UI.slice(UI.indexOf('function syncRatingCard('),UI.indexOf('function renderShelves('));
+ const sync=new Function(source+';return syncRatingCard;')();
+ const stars=[2,4,6,8,10].map(score=>{const flags={},attrs={};return {dataset:{score},flags,attrs,classList:{toggle:(k,v)=>flags[k]=v},setAttribute:(k,v)=>attrs[k]=v}});
+ const label={textContent:''};
+ const card={querySelectorAll:()=>stars,querySelector:()=>label};
+ const target={closest:()=>card};
+ sync(target,{name:'Demo'},7);
+ assert.equal(stars[2].flags.on,true);
+ assert.equal(stars[3].flags.half,true);
+ assert.equal(label.textContent,'7/10');
+ sync(target,{name:'Demo'},0);
+ assert.ok(stars.every(s=>!s.flags.on&&!s.flags.half));
+ assert.equal(label.textContent,'Tap to rate');
+ assert.match(UI,/syncRatingCard\(target,g,next\)/);
+});

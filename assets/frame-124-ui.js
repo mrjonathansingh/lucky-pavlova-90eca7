@@ -23,9 +23,10 @@ const panel=document.createElement('section');
 panel.id='frame124-command';panel.className='frame124-command';
 panel.setAttribute('aria-label','Hunter Command Center');
 panel.innerHTML=
- '<header class="frame124-head"><div><small>✦ YOUR ANIME COLLECTION · FRAME 125</small><h2>My Anime</h2><p>Tap the stars to rate anime. Save notes, make collections, and track rewatches whenever you want.</p></div>'+
+ '<header class="frame124-head"><div><small>✦ YOUR ANIME COLLECTION · FRAME 126</small><h2>My Anime</h2><p>Tap the stars to rate anime. Save notes, make collections, and track rewatches whenever you want.</p></div>'+
  '<button type="button" data-hunter="random" class="frame124-primary">✦ Pick for me</button></header>'+
  '<div class="frame124-stat-grid" id="frame124-stats" aria-live="polite"></div>'+
+ '<button type="button" class="frame126-more-stats" data-hunter="stats">More stats →</button>'+
  '<div class="frame124-tabhead"><div><h3>My collections</h3><p>Build your own shelves and organize entire anime series.</p></div><form id="frame124-shelf-form"><input name="shelf" maxlength="36" minlength="2" placeholder="New shelf name…" aria-label="New shelf name" required><button type="submit">+ Create shelf</button></form></div>'+
  '<div class="frame124-shelf-list" id="frame124-shelves" role="group" aria-label="Filter collections"></div>'+
  '<div class="frame124-subhead"><h3 id="frame124-list-title">Your anime</h3><span id="frame124-list-count"></span></div>'+
@@ -58,6 +59,45 @@ function renderStats(){
  stat(sum.completedSeasons,'Completed')+
  stat(sum.watchedEpisodes,'Episodes watched')+
  stat(sum.estimatedHours+'h','Watch time','Estimate · 24 min per episode');
+}
+function recentActivity(activity,now){
+ const result=[];
+ for(let offset=6;offset>=0;offset--){
+  const date=new Date(now);date.setDate(date.getDate()-offset);
+  const key=D.dayKey(date),entry=activity[key]||{};
+  result.push({key,label:date.toLocaleDateString(undefined,{weekday:'short'}),first:Number(entry.first)||0,rewatch:Number(entry.rewatch)||0});
+ }
+ return result;
+}
+function showStats(){
+ const sum=D.statistics(readLibrary(),state,groupList,cacheCatalog());
+ const days=recentActivity(state.activity,new Date());
+ const recent=days.reduce((n,d)=>n+d.first+d.rewatch,0);
+ const max=Math.max(1,...days.map(d=>d.first+d.rewatch));
+ openModal('<h2>My anime stats</h2><div class="frame124-two">'+
+ '<div class="frame124-mini-stat"><span>Anime completed</span><strong>'+sum.completedSeries+'</strong></div>'+
+ '<div class="frame124-mini-stat"><span>Seasons completed</span><strong>'+sum.completedSeasons+'</strong></div>'+
+ '<div class="frame124-mini-stat"><span>Rewatches completed</span><strong>'+sum.rewatchPasses+'</strong></div>'+
+ '<div class="frame124-mini-stat"><span>Average personal rating</span><strong>'+esc(sum.averageRating===null?'Not rated':sum.averageRating+'/10')+'</strong></div></div>'+
+ '<div class="frame124-rewatch"><h3>Top genres in your saved library</h3>'+
+ (sum.topGenres.length?'<div class="frame126-genres">'+sum.topGenres.map(g=>'<span>'+esc(g.name)+' · '+g.count+'</span>').join('')+'</div><small>Based on '+sum.genreTagged+' saved seasons with genre data.</small>':'<p>Genre information is not available yet.</p>')+'</div>'+
+ '<div class="frame124-rewatch"><h3>Last 7 days · '+recent+' episodes logged</h3>'+
+ '<div class="frame126-activity">'+days.map(d=>'<div><span>'+esc(d.label)+'</span><div class="frame126-track"><i style="width:'+Math.round((d.first+d.rewatch)/max*100)+'%"></i></div><strong>'+(d.first+d.rewatch)+'</strong></div>').join('')+'</div>'+
+ '<small>Includes first-watch progress and rewatch episodes logged since activity tracking was introduced. Progress edits may affect this count.</small></div>'+
+ '<button type="button" class="frame124-primary" data-hunter="close">Done</button>');
+}
+function syncRatingCard(target,g,score){
+ const card=target.closest('.frame124-series');
+ if(!card)return;
+ for(const star of card.querySelectorAll('[data-hunter="star"]')){
+  const value=Number(star.dataset.score);
+  star.classList.toggle('on',score>=value);
+  star.classList.toggle('half',score===value-1);
+  star.setAttribute('aria-pressed',String(score===value));
+  star.setAttribute('aria-label',score===value?'Remove rating for '+g.name:'Rate '+g.name+' '+value+' out of 10');
+ }
+ const label=card.querySelector('.frame125-score');
+ if(label)label.textContent=score?score+'/10':'Tap to rate';
 }
 function renderShelves(){
  const entries=[{id:'all',name:'All anime',count:groupList.length},...state.shelves.map(s=>({id:s.id,name:s.name,count:shelfCount(s)}))];
@@ -217,7 +257,7 @@ panel.addEventListener('click',e=>{
   const next=previous===score?0:score;
   if(!D.rate(state,'series',g.key,next))break;
   if(D.persist(STORAGE,state)){
-   render();
+   syncRatingCard(target,g,next);
    notify(next?'Rated '+next+'/10':'Rating removed');
   }else{
    D.rate(state,'series',g.key,previous);
@@ -225,6 +265,7 @@ panel.addEventListener('click',e=>{
   }
   break;
  }
+ case 'stats':showStats();break;
  case 'random':showRandom();break;
  case 'edit':editGroup(key);break;
  case 'shelves':showShelfEditor(key);break;
