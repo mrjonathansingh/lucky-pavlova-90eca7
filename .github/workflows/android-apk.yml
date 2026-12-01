@@ -7,6 +7,9 @@ on:
       - '.github/workflows/android-apk.yml'
 permissions:
   contents: write
+concurrency:
+  group: frame-android-package
+  cancel-in-progress: true
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -95,6 +98,13 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
+          # Only the current main commit may publish. Earlier commits can be
+          # queued concurrently and must never win the release race.
+          LATEST_SHA="$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)"
+          if [ "$GITHUB_SHA" != "$LATEST_SHA" ]; then
+            echo "::notice::Outdated build ($GITHUB_SHA); latest is $LATEST_SHA. Skipping release."
+            exit 0
+          fi
           # Never replace an existing release APK: a new runner can produce
           # a DIFFERENT debug signing certificate even for identical source.
           if gh release view frame-123-android >/dev/null 2>&1; then
