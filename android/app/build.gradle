@@ -7,8 +7,8 @@ android {
         applicationId 'app.frame.anime'
         minSdk 24
         targetSdk 35
-        versionCode 126
-        versionName '126.0'
+        versionCode 127
+        versionName '127.0'
     }
     // Only sign production/release APKs when the owner supplies a persistent
     // keystore through encrypted GitHub Actions secrets. Never commit keys.

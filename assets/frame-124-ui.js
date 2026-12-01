@@ -23,7 +23,7 @@ const panel=document.createElement('section');
 panel.id='frame124-command';panel.className='frame124-command';
 panel.setAttribute('aria-label','Hunter Command Center');
 panel.innerHTML=
- '<header class="frame124-head"><div><small>✦ YOUR ANIME COLLECTION · FRAME 126</small><h2>My Anime</h2><p>Tap the stars to rate anime. Save notes, make collections, and track rewatches whenever you want.</p></div>'+
+ '<header class="frame124-head"><div><small>✦ YOUR ANIME COLLECTION · FRAME 127</small><h2>My Anime</h2><p>Tap the stars to rate anime. Save notes, make collections, and track rewatches whenever you want.</p></div>'+
  '<button type="button" data-hunter="random" class="frame124-primary">✦ Pick for me</button></header>'+
  '<div class="frame124-stat-grid" id="frame124-stats" aria-live="polite"></div>'+
  '<button type="button" class="frame126-more-stats" data-hunter="stats">More stats →</button>'+
@@ -130,9 +130,11 @@ function renderCards(){
   const rw=g.items.reduce((n,x)=>n+(state.rewatches[String(x.id)]?.completed||0),0);
   const entries=g.items.filter(x=>x.status==='Plan to Watch').length;
   return '<article class="frame124-series" data-hunter-key="'+esc(g.key)+'">'+
-   (image?'<img loading="lazy" decoding="async" src="'+esc(image)+'" alt="" referrerpolicy="no-referrer">':'<div class="frame124-poster-placeholder">✦</div>')+
-   '<div class="frame124-series-copy"><strong>'+esc(g.name)+'</strong><small>'+g.items.length+' saved '+(g.items.length===1?'season':'seasons')+
-   (entries?' · '+entries+' to watch':'')+'</small>'+
+   '<button type="button" class="frame127-cover" data-hunter="open" data-key="'+esc(g.key)+'" aria-label="Open '+esc(g.name)+'">'+
+   (image?'<img loading="lazy" decoding="async" src="'+esc(image)+'" alt="" referrerpolicy="no-referrer">':'<span class="frame124-poster-placeholder" aria-hidden="true">✦</span>')+
+   '<span class="frame127-cover-shade" aria-hidden="true"></span></button>'+
+   '<div class="frame124-series-copy"><div class="frame127-title-block"><strong title="'+esc(g.name)+'">'+esc(g.name)+'</strong><small>'+g.items.length+' '+(g.items.length===1?'season':'seasons')+
+   (entries?' · '+entries+' to watch':'')+'</small></div>'+
    '<div class="frame125-rating"><div class="frame125-stars" role="group" aria-label="Rate '+esc(g.name)+'">'+
    Array.from({length:5},(_,i)=>{
     const score=(i+1)*2,active=sr>=score,half=sr===score-1;
@@ -142,12 +144,8 @@ function renderCards(){
      '" aria-pressed="'+String(sr===score)+'" title="'+esc('Rate '+score+' out of 10')+'">★</button>';
    }).join('')+'</div>'+
    '<span class="frame125-score">'+(sr?sr+'/10':'Tap to rate')+'</span></div>'+
-   '<div class="frame124-badges">'+
-   (notes?'<span>🔒 '+notes+' '+(notes===1?'note':'notes')+'</span>':'')+
-   (rw?'<span>↻ '+rw+' rewatches</span>':'')+'</div>'+
-   '<div class="frame124-card-actions"><button type="button" data-hunter="edit" data-key="'+esc(g.key)+'">Notes &amp; Rewatch</button>'+
-   '<button type="button" data-hunter="shelves" data-key="'+esc(g.key)+'">Add to shelf</button>'+
-   '<button type="button" data-hunter="open" data-key="'+esc(g.key)+'">Open</button></div></div></article>';
+   '<div class="frame127-card-footer"><button type="button" class="frame127-open" data-hunter="open" data-key="'+esc(g.key)+'">Open <span aria-hidden="true">→</span></button>'+
+   '<button type="button" class="frame127-more" data-hunter="more" data-key="'+esc(g.key)+'" aria-label="More options for '+esc(g.name)+(notes?' · '+notes+' private notes':'')+(rw?' · '+rw+' rewatches':'')+'" title="Notes, rewatches and collections"><span aria-hidden="true">⋯</span></button></div></div></article>';
  }).join('');
 }
 function render(){
@@ -214,6 +212,15 @@ function editGroup(key,seasonId,visible=false){
  '</div><small>Rewatches never change your original episode or completion status.</small></div>');
  modal.dataset.group=key;modal.dataset.season=id;
 }
+function showCardOptions(key){
+ const g=findGroup(key);if(!g)return;
+ const notes=g.items.filter(x=>state.seasonNotes[String(x.id)]).length+(state.seriesNotes[g.key]?1:0);
+ const rw=g.items.reduce((n,x)=>n+(state.rewatches[String(x.id)]?.completed||0),0);
+ openModal('<h2>'+esc(g.name)+'</h2><div class="frame127-option-list">'+
+ '<button type="button" data-hunter="card-notes"><span class="frame127-option-icon" aria-hidden="true">✎</span><span><strong>Ratings, notes &amp; rewatch</strong><small>'+ (notes||rw?notes+' private notes · '+rw+' completed rewatches':'Edit ratings, write private notes or track a rewatch')+'</small></span><span aria-hidden="true">›</span></button>'+
+ '<button type="button" data-hunter="card-shelves"><span class="frame127-option-icon" aria-hidden="true">＋</span><span><strong>My collections</strong><small>Add or remove this anime from your shelves</small></span><span aria-hidden="true">›</span></button></div>');
+ modal.dataset.group=key;
+}
 function showShelfEditor(key){
  const g=findGroup(key);if(!g)return;
  openModal('<h2>Organize '+esc(g.name)+'</h2><p class="frame124-modal-lede">Add or remove this complete anime series from custom shelves.</p>'+
@@ -265,6 +272,7 @@ panel.addEventListener('click',e=>{
   }
   break;
  }
+ case 'more':showCardOptions(key);break;
  case 'stats':showStats();break;
  case 'random':showRandom();break;
  case 'edit':editGroup(key);break;
@@ -319,6 +327,8 @@ document.addEventListener('click',e=>{
  const b=e.target.closest('[data-hunter]');if(!b)return;
  const action=b.dataset.hunter;
  if(action==='close'){closeModal();return}
+ if(action==='card-notes'){editGroup(modal.dataset.group);return}
+ if(action==='card-shelves'){showShelfEditor(modal.dataset.group);return}
  if(action==='reroll'){showRandom();return}
  if(action==='pick-open'){openInLibrary(picked);return}
  if(action==='reveal-series'||action==='reveal-season'){

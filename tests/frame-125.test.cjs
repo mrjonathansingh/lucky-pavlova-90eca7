@@ -85,3 +85,15 @@ test('rating tap updates the existing star nodes, including half stars and clear
  assert.equal(label.textContent,'Tap to rate');
  assert.match(UI,/syncRatingCard\(target,g,next\)/);
 });
+
+
+test('FRAME 127 gallery uses a poster-first layout and keeps secondary actions accessible',()=>{
+ assert.match(UI,/class="frame127-cover" data-hunter="open"/);
+ assert.match(UI,/class="frame127-more" data-hunter="more"/);
+ assert.match(UI,/case 'more':showCardOptions\(key\)/);
+ assert.match(UI,/action==='card-notes'\)\{editGroup\(modal.dataset.group\)/);
+ assert.match(UI,/action==='card-shelves'\)\{showShelfEditor\(modal.dataset.group\)/);
+ assert.match(CSS,/\.frame127-cover\{[^}]*aspect-ratio:4\/5/);
+ assert.match(CSS,/\.frame127-card-footer button\{min-height:44px/);
+ assert.match(CSS,/\.frame125-stars \.frame125-star\{[^}]*min-height:44px!important/);
+});

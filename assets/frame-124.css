@@ -143,3 +143,41 @@
 .frame124-dialog .frame126-activity strong{text-align:right;overflow-wrap:anywhere}
 .frame124-dialog .frame126-track{height:8px;border-radius:5px;background:#392b49;overflow:hidden}
 .frame124-dialog .frame126-track i{display:block;height:100%;background:#b78cff;border-radius:5px}
+
+/* FRAME 127 — artwork-first gallery. Quiet surfaces, consistent card geometry. */
+#frame124-command .frame124-series-grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,218px),1fr));gap:20px;align-items:stretch}
+#frame124-command .frame124-series{display:flex;flex-direction:column;gap:0;padding:0;min-height:0;min-width:0;overflow:hidden;align-items:stretch;background:linear-gradient(155deg,#191721,#101019);border:1px solid #ffffff15;border-radius:16px;box-shadow:0 8px 22px #0003;transition:border-color .18s ease}
+#frame124-command .frame124-series:hover{border-color:#b495df65}
+#frame124-command .frame127-cover{position:relative;display:block;aspect-ratio:4/5;width:100%;height:auto;min-height:0;padding:0;overflow:hidden;border:0;border-radius:0;background:#211c30;box-shadow:none;transform:none;animation:none}
+#frame124-command .frame127-cover img,#frame124-command .frame127-cover .frame124-poster-placeholder{display:block;width:100%;height:100%;object-fit:cover;object-position:center 30%;border-radius:0}
+#frame124-command .frame127-cover .frame124-poster-placeholder{display:grid;place-items:center;font-size:48px;background:radial-gradient(ellipse at center,#392652,#171320)}
+#frame124-command .frame127-cover-shade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(0deg,#10101977,transparent 25%)}
+#frame124-command .frame127-cover:focus-visible{outline-offset:-4px}
+#frame124-command .frame124-series-copy{display:flex;flex:1;flex-direction:column;gap:10px;padding:14px}
+#frame124-command .frame127-title-block{display:flex;flex-direction:column;gap:6px}
+#frame124-command .frame127-title-block strong{font-size:14px;line-height:1.35;font-weight:650;letter-spacing:-.15px;color:#f5f2f9;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.7em;overflow-wrap:anywhere}
+#frame124-command .frame127-title-block small{font-size:11px;line-height:1.4;color:#aaa2b6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#frame124-command .frame125-rating{display:flex;flex-direction:column;align-items:stretch;gap:0;margin:0}
+#frame124-command .frame125-stars{display:flex;justify-content:space-between;width:100%}
+#frame124-command .frame125-stars .frame125-star{flex:1 1 20%;min-width:0!important;min-height:44px!important;padding:0!important;font-size:clamp(22px,2.4vw,29px)!important;color:#656071!important;transform:none!important}
+#frame124-command .frame125-stars .frame125-star.on{color:#eac77e!important}
+#frame124-command .frame125-stars .frame125-star.half{background:linear-gradient(90deg,#eac77e 50%,#656071 50%)!important}
+#frame124-command .frame125-score{display:block;min-height:16px;font-size:11px;font-weight:600;letter-spacing:.1px;color:#bcb2cc}
+#frame124-command .frame127-card-footer{display:flex;gap:8px;margin-top:auto;padding-top:9px;border-top:1px solid #ffffff10}
+#frame124-command .frame127-card-footer button{min-height:44px;border-radius:9px;border:1px solid #ffffff19;background:#ffffff08;box-shadow:none;transform:none;animation:none}
+#frame124-command .frame127-card-footer button:hover{background:#b990ef17;border-color:#b990ef70}
+#frame124-command .frame127-open{flex:1;display:flex;justify-content:space-between;align-items:center;gap:6px;padding:8px 11px;font-size:12px;font-weight:650;color:#e6d7f8}
+#frame124-command .frame127-open span{font-size:17px;font-weight:400;color:#b9a2dc}
+#frame124-command .frame127-more{display:grid;place-items:center;flex:none;width:44px;padding:0;font-size:26px;line-height:1;color:#c7b5db}
+.frame124-dialog .frame127-option-list{display:grid;gap:10px}
+.frame124-dialog .frame127-option-list button{display:grid;grid-template-columns:34px minmax(0,1fr) 14px;gap:12px;align-items:center;text-align:left;padding:14px;background:#ffffff06;border-color:#ffffff19;min-height:64px}
+.frame124-dialog .frame127-option-list button strong,.frame124-dialog .frame127-option-list button small{display:block;line-height:1.4}
+.frame124-dialog .frame127-option-list button small{font-size:11px;font-weight:400;color:#bcb2cc;margin-top:4px}
+.frame124-dialog .frame127-option-icon{display:grid;place-items:center;width:34px;height:34px;border-radius:8px;background:#b990ef1a;color:#d4b7ff;font-size:20px}
+@media(max-width:750px){
+ #frame124-command .frame124-series-grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));gap:12px}
+ #frame124-command .frame124-series-copy{padding:10px;gap:8px}
+ #frame124-command .frame127-title-block strong{font-size:13px}
+ #frame124-command .frame125-stars .frame125-star{font-size:24px!important}
+}
+@media(max-width:350px){#frame124-command .frame124-series-grid{grid-template-columns:1fr}}
