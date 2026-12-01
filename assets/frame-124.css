@@ -249,3 +249,77 @@ body #details:not(.hidden) .details-inner,body[data-frame-universe] #details:not
  #details .frame-series-content .frame-kicker{font-size:8px;letter-spacing:.7px}
 }
 @media(max-width:350px){#details .frame-series-cinematic{align-items:flex-start;gap:10px;padding:12px!important}#details .frame-series-cinematic .frame-series-art{flex-basis:27%}}
+
+/* FRAME 130 — cinematic artwork at the top, calm episode list below.
+   The backdrop is part of the scrolling page, not a fixed wallpaper. */
+body #details:not(.hidden),body[data-frame-universe] #details:not(.hidden){
+ inset:0!important;width:100%!important;max-width:none!important;
+ padding:clamp(16px,3vw,36px) clamp(14px,4vw,64px) 0!important;
+ box-sizing:border-box;background:#0b0b15!important;overflow-x:hidden!important;
+}
+body #details:not(.hidden) .details-inner{
+ width:100%!important;max-width:1120px!important;margin:0 auto!important;
+ box-sizing:border-box;padding:0 0 calc(90px + env(safe-area-inset-bottom))!important;
+}
+#details:not(.hidden)::before{
+ position:absolute;inset:0 0 auto;height:clamp(440px,62vw,660px);transform:none;
+ background:radial-gradient(ellipse at 75% 18%,#283653 0%,#171b30 42%,#0b0b15 82%);
+}
+#details.frame129-has-art:not(.hidden)::before{
+ background-image:var(--frame129-art);
+ background-size:auto 115%;background-position:right 8% top 18%;
+ background-repeat:no-repeat;filter:saturate(.88);transform:none;
+}
+#details:not(.hidden)::after{
+ position:absolute;inset:0 0 auto;height:clamp(440px,62vw,660px);
+ background:linear-gradient(180deg,rgba(11,11,21,.10) 0%,rgba(11,11,21,.25) 35%,rgba(11,11,21,.78) 72%,#0b0b15 100%),
+ linear-gradient(90deg,#0b0b15 0%,rgba(11,11,21,.89) 27%,rgba(11,11,21,.45) 61%,rgba(11,11,21,.12) 100%);
+}
+#details #close-details{
+ position:relative!important;top:auto!important;left:auto!important;right:auto!important;
+ z-index:3!important;display:inline-flex;align-items:center;justify-content:center;
+ margin:0 0 18px!important;min-height:46px!important;padding:10px 18px;
+ color:#f5eeff;background:#171126!important;border:1px solid #9872ce80!important;
+ border-radius:999px!important;backdrop-filter:none!important;transform:none!important;animation:none!important;
+}
+#details .frame-series-cinematic{background:linear-gradient(115deg,#111322eb,#131120b8)!important;border-color:#9e80c954!important}
+#details .frame-episode-results{
+ display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 16px;width:100%;
+}
+#details .frame-episode-results>.frame-episode-pager,#details .frame-episode-results>.frame-episode-loading,#details .frame-episode-results>.frame-load-episodes{grid-column:1/-1}
+#details .frame-episode{
+ display:flex;align-items:center;gap:14px!important;min-width:0;min-height:96px;
+ padding:10px 13px!important;margin:0!important;box-sizing:border-box;
+ background:linear-gradient(120deg,#191625,#14121e)!important;
+ border:1px solid #b29bc52d!important;border-radius:14px!important;
+ color:#f7f2ff;box-shadow:none;transform:none!important;animation:none!important;
+ transition:none!important;touch-action:manipulation;
+}
+#details .frame-episode.watched{border-color:#8c6ab94d!important}
+#details .frame-episode:hover,#details .frame-episode:focus-visible{border-color:#bd8dff!important}
+#details .frame-episode .frame-episode-thumb{
+ width:clamp(92px,11vw,154px);height:auto;aspect-ratio:16/10;border-radius:9px!important;
+ flex:none!important;
+}
+#details .frame-episode .frame-episode-thumb img{opacity:1!important;filter:none!important}
+#details .frame-episode-copy{flex:1;min-width:0}
+#details .frame-episode-copy strong{font-size:14px!important;line-height:1.35;color:#f7f2ff}
+#details .frame-episode-copy small{font-size:11px!important;line-height:1.35;color:#b6adca;margin-top:5px}
+#details .frame-episode .frame-episode-check{
+ display:grid;place-items:center;flex:none;width:32px;height:32px;margin:0;
+ border:1px solid #8e70b35c;border-radius:50%;background:#20182e;
+ color:#ab98c8!important;font-size:17px;line-height:1;font-weight:700;
+}
+#details .frame-episode.watched .frame-episode-check{
+ color:#f8f1ff!important;background:#59319a;border-color:#a878e9;
+}
+@media(max-width:750px){
+ body #details:not(.hidden){padding:14px 12px 0!important}
+ #details.frame129-has-art:not(.hidden)::before{background-size:auto 110%;background-position:right -24px top;filter:saturate(.82);transform:none}
+ #details:not(.hidden)::after{background:linear-gradient(180deg,rgba(11,11,21,.22),rgba(11,11,21,.55) 40%,#0b0b15 100%),linear-gradient(90deg,rgba(11,11,21,.82),rgba(11,11,21,.12))}
+ #details .frame-episode-results{grid-template-columns:1fr;gap:10px}
+ #details .frame-episode{gap:10px!important;min-height:78px;padding:9px 10px!important}
+ #details .frame-episode .frame-episode-thumb{width:94px}
+ #details .frame-episode-copy strong{font-size:13px!important}
+}
+@media(max-width:350px){#details .frame-episode .frame-episode-thumb{width:76px}}

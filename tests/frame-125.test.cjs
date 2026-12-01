@@ -124,3 +124,15 @@ test('FRAME 129 detail artwork follows the selected anime and clears on close',(
  assert.match(source,/frame129SetDetailArt\(poster\)/);
  assert.match(CSS,/#details\.frame129-has-art:not\(\.hidden\)::before/);
 });
+
+
+test('FRAME 130 uses a scrolling cinematic header, full-width details and non-overlapping back control',()=>{
+ const latest=CSS.slice(CSS.indexOf('/* FRAME 130'));
+ assert.match(latest,/inset:0!important;width:100%!important/);
+ assert.match(latest,/position:absolute;inset:0 0 auto;height:/);
+ assert.match(latest,/#details #close-details\{\s*position:relative!important;top:auto!important/);
+ assert.match(latest,/grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/);
+ assert.match(latest,/grid-template-columns:1fr/);
+ assert.match(latest,/\.frame-episode\.watched \.frame-episode-check\{\s*color:#f8f1ff!important;background:#59319a/);
+ assert.match(latest,/\.frame-episode \.frame-episode-thumb img\{opacity:1!important;filter:none!important\}/);
+});
