@@ -3,10 +3,11 @@
 (()=>{
 const KEY='frame_fresh_library_v1',legacy='frame_anime_v2';
 const foot=document.querySelector('.footer');if(!foot)return;
-const panel=document.createElement('section');panel.innerHTML='<div class="backup-tools"><button id="export-frame" type="button">↓ Backup my list</button><label for="import-frame">↑ Restore my list<input id="import-frame" type="file" accept=".json,application/json"></label></div><p class="backup-hint">Save a backup before changing website addresses. Restoring adds saved anime without deleting your existing list.</p>';foot.before(panel);
+const panel=document.createElement('section');panel.innerHTML='<div class="backup-tools"><button id="export-frame" type="button">↓ Backup my list</button><label for="import-frame">↑ Restore my list<input id="import-frame" type="file" accept=".json,application/json"></label></div><p class="backup-hint">Export includes watch progress, Hunter ratings, private notes, rewatches and shelves. A restore merges progress forward without removing existing saved anime.</p>';foot.before(panel);
 document.getElementById('export-frame').addEventListener('click',()=>{
 let current=[],old=[];try{current=JSON.parse(localStorage.getItem(KEY)||'[]')}catch{}try{old=JSON.parse(localStorage.getItem(legacy)||'[]')}catch{}
-let metadata={};try{metadata=JSON.parse(localStorage.getItem('frame_library_metadata_v1')||'{}')}catch{}const payload={app:'FRAME',version:2,exportedAt:new Date().toISOString(),library:Array.isArray(current)?current:[],legacy:Array.isArray(old)?old:[],metadata:metadata&&typeof metadata==='object'&&!Array.isArray(metadata)?metadata:{}};
+let metadata={};try{metadata=JSON.parse(localStorage.getItem('frame_library_metadata_v1')||'{}')}catch{}const hunter=window.Frame124Data?.load(localStorage)||null;
+const payload={app:'FRAME',version:3,exportedAt:new Date().toISOString(),library:Array.isArray(current)?current:[],legacy:Array.isArray(old)?old:[],metadata:metadata&&typeof metadata==='object'&&!Array.isArray(metadata)?metadata:{},hunter};
 const json=JSON.stringify(payload,null,2);
 if(navigator.userAgent.includes('FRAMEAndroid115')&&window.FRAMEAndroidBackup?.saveBackup){
   // Android uses ACTION_CREATE_DOCUMENT: the user chooses where JSON is saved.
@@ -43,6 +44,10 @@ for(const item of data.library){
  }
 }
 localStorage.setItem(KEY,JSON.stringify(existing));if(data.metadata&&typeof data.metadata==='object'&&!Array.isArray(data.metadata)){let currentMeta={};try{currentMeta=JSON.parse(localStorage.getItem('frame_library_metadata_v1')||'{}')}catch{}localStorage.setItem('frame_library_metadata_v1',JSON.stringify({...data.metadata,...currentMeta}))}if(Array.isArray(data.legacy)&&data.legacy.length&&!localStorage.getItem(legacy))localStorage.setItem(legacy,JSON.stringify(data.legacy));
+if(data.hunter&&window.Frame124Data){
+ const D=window.Frame124Data,currentHunter=D.load(localStorage),updated=D.merge(currentHunter,data.hunter);
+ if(!D.persist(localStorage,updated))throw Error('Watchlist restored, but Hunter notes and collections could not be saved. Keep your backup and retry.');
+}
 alert('Backup restored: '+added+' anime added, '+recovered+' existing progress entries updated. '+existing.length+' saved total.');location.reload();
 }catch(err){alert('Could not restore this backup: '+err.message)}finally{e.target.value=''}
 });
