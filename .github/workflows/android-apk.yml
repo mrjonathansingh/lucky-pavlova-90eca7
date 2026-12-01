@@ -8,7 +8,7 @@ on:
 permissions:
   contents: write
 concurrency:
-  group: frame-android-package-128
+  group: frame-android-package-129
   cancel-in-progress: true
 jobs:
   build:
@@ -27,7 +27,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.10.2'
-      - name: Verify FRAME 128 JavaScript and feature tests
+      - name: Verify FRAME 129 JavaScript and feature tests
         run: |
           set -euo pipefail
           for f in assets/frame-core.js assets/frame-features.js assets/frame-101-library.js assets/frame-124-data.js assets/frame-124-ui.js; do node --check "$f"; done
@@ -79,28 +79,28 @@ jobs:
           else
             gradle --no-daemon assembleDebug
           fi
-      - name: Prepare FRAME 128 APK
+      - name: Prepare FRAME 129 APK
         run: |
           set -euo pipefail
           if [ "${FRAME_RELEASE_SIGNED:-false}" = true ]; then
-            cp android/app/build/outputs/apk/release/app-release.apk FRAME-128.apk
+            cp android/app/build/outputs/apk/release/app-release.apk FRAME-129.apk
           else
-            cp android/app/build/outputs/apk/debug/app-debug.apk FRAME-128.apk
+            cp android/app/build/outputs/apk/debug/app-debug.apk FRAME-129.apk
           fi
-          test -s FRAME-128.apk
+          test -s FRAME-129.apk
           # Record the actual signing certificate so builds can be compared.
           APKSIGNER="$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -1)"
           test -x "$APKSIGNER"
-          "$APKSIGNER" verify --print-certs FRAME-128.apk > FRAME-128-cert.txt
-          test -s FRAME-128-cert.txt
+          "$APKSIGNER" verify --print-certs FRAME-129.apk > FRAME-129-cert.txt
+          test -s FRAME-129-cert.txt
           echo "APK signing details:"
-          cat FRAME-128-cert.txt
+          cat FRAME-129-cert.txt
       - uses: actions/upload-artifact@v4
         with:
-          name: FRAME-128-Android-APK
+          name: FRAME-129-Android-APK
           path: |
-            FRAME-128.apk
-            FRAME-128-cert.txt
+            FRAME-129.apk
+            FRAME-129-cert.txt
           retention-days: 30
       - name: Publish direct APK download
         env:
@@ -116,8 +116,8 @@ jobs:
           fi
           # Never replace an existing release APK: a new runner can produce
           # a DIFFERENT debug signing certificate even for identical source.
-          if gh release view frame-128-android >/dev/null 2>&1; then
-            echo "::notice::FRAME 128 release already exists; refusing to overwrite its signed APK."
+          if gh release view frame-129-android >/dev/null 2>&1; then
+            echo "::notice::FRAME 129 release already exists; refusing to overwrite its signed APK."
             exit 0
           fi
           if [ "${FRAME_RELEASE_SIGNED:-false}" = true ]; then
@@ -125,8 +125,8 @@ jobs:
           else
             CHANNEL="DEBUG TEST BUILD — NOT SAFE AS AN IN-PLACE UPDATE"
           fi
-          gh release create frame-128-android FRAME-128.apk \
-            --title "FRAME 128 — $CHANNEL" \
-            --notes "FRAME 128 APK. Shadow Monarch gallery with cinematic poster fade, episode progress, personal ratings and a collections bookmark; hides notes and rewatches without deleting stored data. Data-safe upgrade from FRAME 115–122 is NOT guaranteed because previous builds used ephemeral debug keys. Back up first; see tools/ANDROID-SIGNING-AND-DATA-RECOVERY.md. Channel: $CHANNEL. Permanent signing requires encrypted keystore secrets." \
+          gh release create frame-129-android FRAME-129.apk \
+            --title "FRAME 129 — $CHANNEL" \
+            --notes "FRAME 129 APK. Anime-specific detail backgrounds and brighter cover art, with a static dark overlay. Retains Shadow Monarch library, ratings, collections and episode tracking. Data-safe upgrade from FRAME 115–122 is NOT guaranteed because previous builds used ephemeral debug keys. Back up first; see tools/ANDROID-SIGNING-AND-DATA-RECOVERY.md. Channel: $CHANNEL. Permanent signing requires encrypted keystore secrets." \
             --prerelease \
             --target "${{ github.sha }}"

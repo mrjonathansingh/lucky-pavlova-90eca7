@@ -103,3 +103,24 @@ test('card progress aggregates actual saved seasons and never invents a missing 
  assert.deepEqual(progress([{watched:3,total:null}]),{watched:3,total:null,pct:null});
  assert.deepEqual(progress([{watched:12,total:12}]),{watched:12,total:12,pct:100});
 });
+
+
+test('FRAME 129 detail artwork follows the selected anime and clears on close',()=>{
+ const source=fs.readFileSync(path.join(__dirname,'../assets/frame-core.js'),'utf8');
+ const fn=source.slice(source.indexOf('function frame129SetDetailArt('),source.indexOf("\n(()=>{'use strict'"));
+ const values=new Map(),classes=new Set();
+ const root={style:{getPropertyValue:k=>values.get(k)||'',setProperty:(k,v)=>values.set(k,v),removeProperty:k=>values.delete(k)},classList:{add:k=>classes.add(k),remove:k=>classes.delete(k)}};
+ const set=new Function('document',fn+';return frame129SetDetailArt;')({getElementById:()=>root});
+ set('https://example.com/anime-a.jpg');
+ assert.ok(classes.has('frame129-has-art'));
+ assert.equal(values.get('--frame129-art'),'url("https://example.com/anime-a.jpg")');
+ set('https://example.com/anime-b.jpg');
+ assert.match(values.get('--frame129-art'),/anime-b/);
+ set('javascript:alert(1)');
+ assert.equal(classes.has('frame129-has-art'),false);
+ set('https://example.com/anime-c.jpg');set('');
+ assert.equal(values.has('--frame129-art'),false);
+ assert.match(source,/frame129SetDetailArt\(selected.poster\)/);
+ assert.match(source,/frame129SetDetailArt\(poster\)/);
+ assert.match(CSS,/#details\.frame129-has-art:not\(\.hidden\)::before/);
+});
