@@ -8,7 +8,7 @@ on:
 permissions:
   contents: write
 concurrency:
-  group: frame-android-package-127
+  group: frame-android-package-127-final
   cancel-in-progress: true
 jobs:
   build:
