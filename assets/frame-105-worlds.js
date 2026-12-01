@@ -13,6 +13,12 @@
   archive.className='frame106-library-title';
   archive.innerHTML='<small>SHADOW LEGION · EMERALD</small><h1>My Shadow Archive</h1><p>Your anime. Your progress. Your legion of stories.</p>';
   library.prepend(archive);
+  // FRAME 132: keep the original Vault art on its own visible layer.
+  const vaultArt=document.createElement('div');
+  vaultArt.className='frame132-vault-art';
+  vaultArt.setAttribute('aria-hidden','true');
+  const app=library.closest('.app');
+  if(app)app.prepend(vaultArt);
   const input=document.getElementById('query');
 
   const oldSearch=nav.querySelector('[data-nav="search"]');

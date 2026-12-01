@@ -151,3 +151,17 @@ test('FRAME 131 episode-first layout preserves season management and uses actual
  assert.match(CSS,/frame131-landscape/);
  assert.match(CSS,/frame131-title-hero\{display:block!important/);
 });
+
+
+test('FRAME 132 restores the original statue on a dedicated library-only artwork layer',()=>{
+ const worlds=fs.readFileSync(path.join(__dirname,'../assets/frame-105-worlds.js'),'utf8');
+ const styles=fs.readFileSync(path.join(__dirname,'../assets/frame-105-worlds.css'),'utf8');
+ const latest=styles.slice(styles.indexOf('/* FRAME 132'));
+ assert.match(worlds,/vaultArt\.className='frame132-vault-art'/);
+ assert.match(worlds,/app\.prepend\(vaultArt\)/);
+ assert.match(latest,/\.frame132-vault-art\{display:none!important\}/);
+ assert.match(latest,/body\[data-frame-section="library"\] \.app>\.frame132-vault-art/);
+ assert.match(latest,/frame-114-statue\.webp\?v=132/);
+ assert.match(latest,/z-index:0!important;pointer-events:none!important/);
+ assert.ok(fs.statSync(path.join(__dirname,'../assets/frame-114-statue.webp')).size>1000);
+});

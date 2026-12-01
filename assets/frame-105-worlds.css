@@ -715,3 +715,29 @@ body[data-frame-section="schedule"] nav.bottom button.on span{color:#55edfc!impo
  body[data-frame-section="schedule"] .app::before{background-size:auto, min(100%,1024px) auto,auto!important}
  body[data-frame-section="schedule"] #frame108-calendar{padding-top:24px}
 }
+
+/* FRAME 132 — restore the original smiling statue in the Monarch's Vault.
+   Use a dedicated visible layer, not the legacy negative-z-index app pseudo-element. */
+.frame132-vault-art{display:none!important}
+body[data-frame-section="library"] .app{position:relative!important;isolation:isolate!important;background:transparent!important}
+body[data-frame-section="library"] .app::before{display:none!important;content:none!important}
+body[data-frame-section="library"] .app>.frame132-vault-art{
+ display:block!important;position:absolute!important;inset:0 0 auto!important;
+ width:100%!important;height:clamp(360px,100vw,565px)!important;
+ z-index:0!important;pointer-events:none!important;opacity:1!important;
+ background-image:linear-gradient(180deg,rgba(3,16,14,.12),transparent 24%,transparent 62%,#04110f 100%),linear-gradient(90deg,rgba(3,16,14,.48),transparent 45%,transparent 88%,rgba(3,16,14,.12)),url("./frame-114-statue.webp?v=132")!important;
+ background-repeat:no-repeat!important;background-position:center,center,left 26px!important;
+ background-size:100% 100%,100% 100%,122% auto!important;
+ filter:none!important;transform:none!important;mask-image:none!important;-webkit-mask-image:none!important;
+}
+body[data-frame-section="library"] .app>#library{position:relative!important;z-index:1!important;background:transparent!important}
+body[data-frame-section="library"] .app>header.top,
+body[data-frame-universe="shadow"][data-frame-section="library"] .app>header.top{position:relative!important;z-index:2!important;background:linear-gradient(180deg,#03100e44,transparent)!important}
+body[data-frame-section="library"] .app>header.top::after{display:none!important}
+body[data-frame-section="library"] .frame106-library-title{background:transparent!important}
+@media(min-width:701px){
+ body[data-frame-section="library"] .app>.frame132-vault-art{
+ background-position:center,center,right top!important;
+ background-size:100% 100%,100% 100%,min(90%,1086px) auto!important;
+ }
+}
