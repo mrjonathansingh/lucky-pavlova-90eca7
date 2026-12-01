@@ -103,3 +103,33 @@
  .frame124-dialog .frame124-two{grid-template-columns:1fr}
 }
 @media(prefers-reduced-motion:reduce){#frame124-command *, .frame124-backdrop *{scroll-behavior:auto!important;transition:none!important}}
+
+
+/* FRAME 125 — one-tap rating stars. No new menus or extra dashboard tiles. */
+#frame124-command .frame124-stat-grid{gap:9px}
+#frame124-command .frame124-stat{padding:13px 15px}
+#frame124-command .frame124-stat>span{font-size:12px}
+#frame124-command .frame124-head{padding:20px 24px}
+#frame124-command .frame125-rating{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin:4px 0 2px}
+#frame124-command .frame125-stars{display:inline-flex;align-items:center;gap:0}
+#frame124-command .frame125-stars .frame125-star{
+ display:inline-flex;align-items:center;justify-content:center;flex:none;
+ padding:0 1px!important;min-width:30px!important;min-height:39px!important;
+ font-family:Arial,sans-serif!important;font-size:29px!important;line-height:1!important;
+ background:transparent!important;color:#73687f!important;border:0!important;
+ border-radius:7px!important;box-shadow:none!important;
+}
+#frame124-command .frame125-stars .frame125-star.on{color:#ffd56e!important}
+#frame124-command .frame125-stars .frame125-star.half{
+ background:linear-gradient(90deg,#ffd56e 50%,#73687f 50%)!important;
+ -webkit-background-clip:text!important;background-clip:text!important;
+ -webkit-text-fill-color:transparent!important;
+}
+#frame124-command .frame125-stars .frame125-star:hover,
+#frame124-command .frame125-stars .frame125-star:focus-visible{filter:brightness(1.35);transform:scale(1.08)}
+#frame124-command .frame125-score{font-size:12px;font-weight:750;color:#e7c8ff;white-space:nowrap}
+@media(max-width:430px){
+ #frame124-command .frame124-head{padding:16px}
+ #frame124-command .frame124-stat{padding:12px 13px}
+ #frame124-command .frame125-stars .frame125-star{min-width:32px!important;font-size:27px!important}
+}
