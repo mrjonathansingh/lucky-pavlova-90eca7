@@ -255,17 +255,18 @@ window.addEventListener('frame:series-saved',event=>{
 const metadataButton=tools.querySelector('#frame101-refresh-metadata');
 const metadataStatus=tools.querySelector('#frame101-metadata-status');
 let metadataBusy=false,metadataOffset=0;
-const hasMissing=a=>!a.synopsis||!Number.isFinite(Number(a.total))||Number(a.total)<=0||!a.poster||!a.releaseStatus;
+const hasMissing=a=>!a.synopsis||!Number.isFinite(Number(a.total))||Number(a.total)<=0||!a.poster||!a.releaseStatus||!Array.isArray(a.genres)||!a.genres.length;
 const missingList=()=>library().filter(a=>a&&hasMissing(a));
 function patchMedia(entry,m){
  return {id:String(entry.id),total:Number.isFinite(Number(m.episodes))&&Number(m.episodes)>0?m.episodes:null,
   synopsis:String(m.description||'').replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim(),
   poster:/^https:\/\//.test(m.coverImage?.large||'')?m.coverImage.large:'',
+  genres:Array.isArray(m.genres)?m.genres:[],
   releaseStatus:m.status||'',
   releaseDate:m.startDate?.year?{year:m.startDate.year,month:m.startDate.month||null,day:m.startDate.day||null}:null};
 }
 async function fetchMetadata(entries){
- const fields='id idMal episodes description(asHtml:false) status startDate{year month day} coverImage{large}';
+ const fields='id idMal genres episodes description(asHtml:false) status startDate{year month day} coverImage{large}';
  const query='query FrameMetadata {'+entries.map((entry,i)=>{
   const id=String(entry.id||'');
   if(id.startsWith('ani-')&&/^\d+$/.test(id.slice(4)))return 'm'+i+':Media(id:'+Number(id.slice(4))+',type:ANIME){'+fields+'}';
