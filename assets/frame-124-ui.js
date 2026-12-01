@@ -23,8 +23,8 @@ const panel=document.createElement('section');
 panel.id='frame124-command';panel.className='frame124-command';
 panel.setAttribute('aria-label','Hunter Command Center');
 panel.innerHTML=
- '<header class="frame124-head"><div><small>✦ THE HUNTER COMMAND CENTER · FRAME 124</small><h2>Your anime kingdom</h2><p>Ratings, personal notes, custom shelves and rewatches — without changing your saved episode progress.</p></div>'+
- '<button type="button" data-hunter="random" class="frame124-primary">⚔ Choose my next anime</button></header>'+
+ '<header class="frame124-head"><div><small>✦ YOUR ANIME COLLECTION · FRAME 125</small><h2>My Anime</h2><p>Tap the stars to rate anime. Save notes, make collections, and track rewatches whenever you want.</p></div>'+
+ '<button type="button" data-hunter="random" class="frame124-primary">✦ Pick for me</button></header>'+
  '<div class="frame124-stat-grid" id="frame124-stats" aria-live="polite"></div>'+
  '<div class="frame124-tabhead"><div><h3>My collections</h3><p>Build your own shelves and organize entire anime series.</p></div><form id="frame124-shelf-form"><input name="shelf" maxlength="36" minlength="2" placeholder="New shelf name…" aria-label="New shelf name" required><button type="submit">+ Create shelf</button></form></div>'+
  '<div class="frame124-shelf-list" id="frame124-shelves" role="group" aria-label="Filter collections"></div>'+
@@ -54,14 +54,10 @@ function averageSeason(g){
 function shelfCount(shelf){return shelf.seriesIds.filter(id=>groupList.some(g=>g.key===id)).length}
 function renderStats(){
  const sum=D.statistics(readLibrary(),state,groupList,cacheCatalog());
- const latest=Object.entries(state.activity).sort((a,b)=>b[0].localeCompare(a[0])).slice(0,7);
- const first=latest.reduce((n,[,x])=>n+x.first,0),repeat=latest.reduce((n,[,x])=>n+x.rewatch,0);
- statsEl.innerHTML=stat(sum.series,'Anime series')+stat(sum.completedSeasons,'Completed seasons')+
- stat(sum.watchedEpisodes,'First-watch episodes')+stat(sum.estimatedHours+'h','Estimated watch time','24 min/episode estimate')+
- stat(sum.averageRating??'—','Average personal rating')+stat(sum.rewatchPasses,'Completed rewatches')+
- stat(first+' / '+repeat,'Recent episodes','First watch / rewatch · last 7 logged days')+
- stat(sum.topGenres.map(x=>x.name).slice(0,2).join(' · ')||'Not yet available','Favorite genres',
- sum.genreTagged?'Based on available saved metadata':'Genre details can appear after catalog metadata is available');
+ statsEl.innerHTML=stat(sum.series,'Anime')+
+ stat(sum.completedSeasons,'Completed')+
+ stat(sum.watchedEpisodes,'Episodes watched')+
+ stat(sum.estimatedHours+'h','Watch time','Estimate · 24 min per episode');
 }
 function renderShelves(){
  const entries=[{id:'all',name:'All anime',count:groupList.length},...state.shelves.map(s=>({id:s.id,name:s.name,count:shelfCount(s)}))];
@@ -89,7 +85,7 @@ function renderCards(){
  }
  cardsEl.innerHTML=list.map(g=>{
   const a=g.items.find(x=>x.poster)||g.items[0],image=/^https:\/\//i.test(a.poster||'')?a.poster:'';
-  const sr=groupRating(g),rt=averageSeason(g);
+  const sr=groupRating(g);
   const notes=g.items.filter(x=>state.seasonNotes[String(x.id)]).length+(state.seriesNotes[g.key]?1:0);
   const rw=g.items.reduce((n,x)=>n+(state.rewatches[String(x.id)]?.completed||0),0);
   const entries=g.items.filter(x=>x.status==='Plan to Watch').length;
@@ -97,12 +93,21 @@ function renderCards(){
    (image?'<img loading="lazy" decoding="async" src="'+esc(image)+'" alt="" referrerpolicy="no-referrer">':'<div class="frame124-poster-placeholder">✦</div>')+
    '<div class="frame124-series-copy"><strong>'+esc(g.name)+'</strong><small>'+g.items.length+' saved '+(g.items.length===1?'season':'seasons')+
    (entries?' · '+entries+' to watch':'')+'</small>'+
-   '<div class="frame124-badges"><span>★ '+(sr?sr+'/10':'Unrated')+'</span><span>Seasons '+rt+'</span>'+
+   '<div class="frame125-rating"><div class="frame125-stars" role="group" aria-label="Rate '+esc(g.name)+'">'+
+   Array.from({length:5},(_,i)=>{
+    const score=(i+1)*2,active=sr>=score,half=sr===score-1;
+    return '<button type="button" class="frame125-star'+(active?' on':'')+(half?' half':'')+
+     '" data-hunter="star" data-key="'+esc(g.key)+'" data-score="'+score+
+     '" aria-label="'+esc(sr===score?'Remove rating for '+g.name:'Rate '+g.name+' '+score+' out of 10')+
+     '" aria-pressed="'+String(sr===score)+'" title="'+esc('Rate '+score+' out of 10')+'">★</button>';
+   }).join('')+'</div>'+
+   '<span class="frame125-score">'+(sr?sr+'/10':'Tap to rate')+'</span></div>'+
+   '<div class="frame124-badges">'+
    (notes?'<span>🔒 '+notes+' '+(notes===1?'note':'notes')+'</span>':'')+
    (rw?'<span>↻ '+rw+' rewatches</span>':'')+'</div>'+
-   '<div class="frame124-card-actions"><button type="button" data-hunter="edit" data-key="'+esc(g.key)+'">Rate · Notes · Rewatch</button>'+
-   '<button type="button" data-hunter="shelves" data-key="'+esc(g.key)+'">+ Shelves</button>'+
-   '<button type="button" data-hunter="open" data-key="'+esc(g.key)+'">Open anime</button></div></div></article>';
+   '<div class="frame124-card-actions"><button type="button" data-hunter="edit" data-key="'+esc(g.key)+'">Notes &amp; Rewatch</button>'+
+   '<button type="button" data-hunter="shelves" data-key="'+esc(g.key)+'">Add to shelf</button>'+
+   '<button type="button" data-hunter="open" data-key="'+esc(g.key)+'">Open</button></div></div></article>';
  }).join('');
 }
 function render(){
@@ -204,6 +209,22 @@ panel.addEventListener('click',e=>{
  const target=e.target.closest('[data-hunter]');if(!target)return;
  const key=target.dataset.key;
  switch(target.dataset.hunter){
+ case 'star':{
+  const g=findGroup(key);
+  const score=Number(target.dataset.score);
+  if(!g||![2,4,6,8,10].includes(score))break;
+  const previous=groupRating(g);
+  const next=previous===score?0:score;
+  if(!D.rate(state,'series',g.key,next))break;
+  if(D.persist(STORAGE,state)){
+   render();
+   notify(next?'Rated '+next+'/10':'Rating removed');
+  }else{
+   D.rate(state,'series',g.key,previous);
+   notify('Could not save rating. Please retry.');
+  }
+  break;
+ }
  case 'random':showRandom();break;
  case 'edit':editGroup(key);break;
  case 'shelves':showShelfEditor(key);break;
