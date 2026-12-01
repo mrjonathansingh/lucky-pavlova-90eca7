@@ -68,31 +68,46 @@ jobs:
           else
             gradle --no-daemon assembleDebug
           fi
-      - name: Prepare FRAME 122 APK
+      - name: Prepare FRAME 123 APK
         run: |
           set -euo pipefail
           if [ "${FRAME_RELEASE_SIGNED:-false}" = true ]; then
-            cp android/app/build/outputs/apk/release/app-release.apk FRAME-122.apk
+            cp android/app/build/outputs/apk/release/app-release.apk FRAME-123.apk
           else
-            cp android/app/build/outputs/apk/debug/app-debug.apk FRAME-122.apk
+            cp android/app/build/outputs/apk/debug/app-debug.apk FRAME-123.apk
           fi
-          test -s FRAME-122.apk
+          test -s FRAME-123.apk
+          # Record the actual signing certificate so builds can be compared.
+          APKSIGNER="$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -1)"
+          test -x "$APKSIGNER"
+          "$APKSIGNER" verify --print-certs FRAME-123.apk > FRAME-123-cert.txt
+          grep -q 'Signer #1 certificate SHA-256 digest:' FRAME-123-cert.txt
+          cat FRAME-123-cert.txt
       - uses: actions/upload-artifact@v4
         with:
-          name: FRAME-122-Android-APK
-          path: FRAME-122.apk
+          name: FRAME-123-Android-APK
+          path: |
+            FRAME-123.apk
+            FRAME-123-cert.txt
           retention-days: 30
       - name: Publish direct APK download
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          if gh release view frame-122-android >/dev/null 2>&1; then
-            gh release upload frame-122-android FRAME-122.apk --clobber
-          else
-            gh release create frame-122-android FRAME-122.apk \
-              --title "FRAME 122 — Android APK" \
-              --notes "FRAME 122 APK. Bundles FRAME assets, supports Android-native JSON backups and cached posters. For signed releases, configure GitHub Actions keystore secrets; otherwise APK is debug-signed for testing and may not update an installed version." \
-              --prerelease \
-              --target "${{ github.sha }}"
+          # Never replace an existing release APK: a new runner can produce
+          # a DIFFERENT debug signing certificate even for identical source.
+          if gh release view frame-123-android >/dev/null 2>&1; then
+            echo "::notice::FRAME 123 release already exists; refusing to overwrite its signed APK."
+            exit 0
           fi
+          if [ "${FRAME_RELEASE_SIGNED:-false}" = true ]; then
+            CHANNEL="RELEASE-SIGNED"
+          else
+            CHANNEL="DEBUG TEST BUILD — NOT SAFE AS AN IN-PLACE UPDATE"
+          fi
+          gh release create frame-123-android FRAME-123.apk \
+            --title "FRAME 123 — $CHANNEL" \
+            --notes "FRAME 123 APK. Includes Android backup export and poster caching. Data-safe upgrade from FRAME 115–122 is NOT guaranteed because previous builds used ephemeral debug keys. Back up first; see tools/ANDROID-SIGNING-AND-DATA-RECOVERY.md. Channel: $CHANNEL. Permanent signing requires encrypted keystore secrets." \
+            --prerelease \
+            --target "${{ github.sha }}"
