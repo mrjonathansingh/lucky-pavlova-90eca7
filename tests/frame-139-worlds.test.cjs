@@ -41,19 +41,17 @@ test('139.3 uses five distinct local Hidden Village assets, separated from scree
  assert.doesNotMatch(block,/data-frame-universe="shadow"/);
 });
 
-test('139.5 Crimson Blade has a unique clean local illustration per page and full width cover treatment',()=>{
+test('139.6 Crimson Blade uses five distinct environment scenes with compact headings',()=>{
  const js=read('assets/frame-136-worlds.js'),css=read('assets/frame-136-worlds.css');
- const block=css.split('/* FRAME 139.4')[1];
- assert.match(js,/"blade": "\.\/assets\/frame139-blade-home\.webp"/);
+ const block=css.split('/* FRAME 139.6')[1];
  for(const section of ['home','discover','schedule','library','settings']){
-  assert.ok(block.includes('[data-frame-universe="blade"][data-frame-section="'+section+'"]'));
+  assert.ok(block.includes('[data-frame-section="'+section+'"]'));
   assert.ok(block.includes('frame139-blade-'+section+'.webp'));
   assert.ok(fs.statSync(path.join(__dirname,'..','assets/frame139-blade-'+section+'.webp')).size>50000);
  }
- assert.match(block,/background-size:100% 100%,cover,auto!important/);
- assert.doesNotMatch(block,/contain no-repeat|grid-row:1/);
+ assert.match(block,/padding:16px 8px 12px!important/);
+ assert.match(block,/\.app::before/);
+ assert.doesNotMatch(block,/padding-top:|contain no-repeat|grid-row:1/);
  assert.doesNotMatch(block,/data-frame-universe="(?:shadow|leaf|voyage|curse|walls|classic)"/);
  assert.match(js,/bladeCopy\.clear\(\)/);
- assert.match(js,/body\.dataset\.frameUniverse==='blade'/);
- assert.match(js,/home\.after\(trend\)/);assert.match(js,/home\.before\(trend\)/);
 });

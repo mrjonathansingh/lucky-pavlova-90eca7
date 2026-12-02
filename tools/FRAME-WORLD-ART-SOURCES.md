@@ -18,3 +18,6 @@ Crops from the approved Demon Slayer composite preview: Home (Tanjiro, water bre
 
 ## Crimson Blade 139.5
 Replaced the six low-resolution UI crops with six new text-free generated artwork panels (832 px wide, compressed WebP); these recreate the approved compositions but are not pixel-identical to the concept. Art fills real page headers with cover and bottom fade; no fake controls or data.
+
+## Crimson Blade 139.6
+Replaced library and Settings art with newly generated 1774-pixel-wide clean Upper Moons and Corps estate/crow illustrations. Existing dedicated Tanjiro, Hashira and Infinity Castle scenes remain. Compact secondary page headings, shared environmental artwork layer, real controls and data; no fake content. The new design is an adaptation of the approved board, not a pixel-identical screenshot.
