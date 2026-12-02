@@ -41,6 +41,9 @@
   input.value=name.textContent;
  }
  function open(){
+  if(!page.hidden&&document.body.dataset.frameSection==='settings')return;
+  // Only one screen mode is allowed while Settings is visible.
+  document.body.classList.remove('frame-home-mode','frame-library-mode','frame-discover-mode','frame-search-mode');
   document.body.classList.add('frame135-settings-mode');
   document.body.dataset.frameSection='settings';
   page.hidden=false;form.hidden=true;
