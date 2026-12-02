@@ -290,106 +290,115 @@ body[data-frame-universe="leaf"][data-frame-section="settings"] #frame135-settin
  body[data-frame-universe="leaf"][data-frame-section="home"] #frame-home>.frame-landing-heading>.frame-world-toggle{grid-column:1;grid-row:3;justify-self:start;margin:0 15px!important}
 }
 
-/* FRAME 139.4 — Crimson Blade / Demon Slayer approved artwork.
-   This revision is theme-only; every new selector is scoped to blade.
-   Source: approved five-screen collage, not an embedded UI screenshot. */
+
+/* FRAME 139.4 — replaced in 139.5 with dedicated text-free cinematic illustrations.
+   Every rule is scoped to Crimson Blade, no changes to other worlds. */
 body[data-frame-universe="blade"],#frame-universe-picker [data-universe="blade"]{
- --frame139-rich:#ff5468;--frame139-halo:#e71c43;--frame139-night:#100a12;
- --frame136-card-bg:#21101a;--frame136-card-glow:#c8294a;--frame136-card-accent:#ff6377;
- --frame136-bg:#100a12;--frame136-surface:#1b121c;--frame136-edge:#76313e;
- --frame136-accent:#ff6476;--frame136-glow:#d9264c;
+ --frame139-rich:#ff5869;--frame139-halo:#f02547;--frame139-night:#0c090e;
+ --frame136-bg:#0c090e;--frame136-surface:#181017;--frame136-accent:#ff5869;
+ --frame136-edge:#662a37;--frame136-glow:#ef294d;--frame136-card-bg:#180d17;
+ --frame136-card-glow:#ef294d;--frame136-card-accent:#ff5869;
 }
-body[data-frame-universe="blade"][data-frame-section] #frame-world-backdrop{
- background:radial-gradient(ellipse at 85% 0%,#92204335,transparent 44%),linear-gradient(180deg,#150b13,#0c0a11 70%)!important;
+body[data-frame-universe="blade"][data-frame-section]{
+ --frame136-edge:#662a37!important;--frame136-accent:#ff5869!important;
+ --frame136-surface:#181017!important;--universe-surface:#181017!important;
+ --frame139-night:#0c090e!important;background:#0c090e!important;
 }
+body[data-frame-universe="blade"][data-frame-section] #frame-world-backdrop{background:linear-gradient(180deg,#170c16,#0c090e 72%)!important}
 body[data-frame-universe="blade"][data-frame-section] #frame-world-backdrop::after{background:none!important}
 body[data-frame-universe="blade"][data-frame-section] .app::before{display:none!important;content:none!important}
-/* Main Home artwork has its own row. Existing buttons/data remain below it. */
-body[data-frame-universe="blade"][data-frame-section="home"] #frame-home>.frame-landing-heading{
- display:grid!important;grid-template-columns:minmax(0,1fr) auto;gap:12px 14px;
- align-items:center!important;min-height:0!important;padding:0 0 16px!important;
- overflow:hidden;background:linear-gradient(140deg,#25131f,#100a12 85%)!important;
- border:1px solid #a83b50!important;border-radius:17px!important;
- box-shadow:0 0 20px #d5204328!important;
+body[data-frame-universe="blade"][data-frame-section] .app>header.top{
+ min-height:0!important;height:auto!important;padding:12px 0 10px!important;
+ margin-bottom:0!important;background:transparent!important;border:0!important;
+ box-shadow:none!important;
 }
-body[data-frame-universe="blade"][data-frame-section="home"] #frame-home>.frame-landing-heading::before{
- content:"";display:block!important;grid-column:1/-1;grid-row:1;
- width:100%;aspect-ratio:297/180;position:static!important;inset:auto!important;
- z-index:auto!important;opacity:1!important;pointer-events:none;filter:none!important;
- background:#100a12 url("./frame139-blade-home.webp") center/contain no-repeat!important;
- border-radius:16px 16px 0 0;
-}
-body[data-frame-universe="blade"][data-frame-section="home"] #frame-home>.frame-landing-heading>div{grid-column:1;grid-row:2;min-width:0;padding:0 0 0 15px}
-body[data-frame-universe="blade"][data-frame-section="home"] #frame-home>.frame-landing-heading>.frame-world-toggle{grid-column:2;grid-row:2;align-self:center!important;justify-self:end;margin-right:15px!important;white-space:normal;line-height:1.25}
-body[data-frame-universe="blade"][data-frame-section="home"] #frame-home>.frame-landing-heading h1{font:700 clamp(25px,6vw,39px)/1.08 Georgia,serif!important;margin:4px 0!important}
-body[data-frame-universe="blade"][data-frame-section="home"] #frame-home>.frame-landing-heading p{font-size:13px!important;line-height:1.4!important}
-body[data-frame-universe="blade"][data-frame-section="home"] .frame-feature-empty{background:linear-gradient(135deg,#27151d,#130b13)!important}
-body[data-frame-universe="blade"][data-frame-section="home"] .frame-feature-button{
- background:linear-gradient(145deg,#e83c50,#a31436)!important;border-color:#ff6474!important;
- box-shadow:0 0 13px #e71c4340!important;color:#fff!important;
-}
-body[data-frame-universe="blade"][data-frame-section="home"] :is(.frame-home-metrics,.frame-home-tile,.frame-trending-stage,.frame-trending-mini,.frame-feature){
- border-color:#723441!important;
-}
-body[data-frame-universe="blade"][data-frame-section="home"] :is(.frame-home-metrics strong,.frame-section-kicker){color:#ff6a7a!important}
-body[data-frame-universe="blade"][data-frame-section="discover"] .hero{--blade-picture:url("./frame139-blade-discover.webp");--blade-ratio:288/139}
-body[data-frame-universe="blade"][data-frame-section="schedule"] #frame108-calendar>header{--blade-picture:url("./frame139-blade-schedule.webp");--blade-ratio:296/139}
-body[data-frame-universe="blade"][data-frame-section="library"] .frame106-library-title{--blade-picture:url("./frame139-blade-library.webp");--blade-ratio:293/98}
-body[data-frame-universe="blade"][data-frame-section="settings"] #frame135-settings>.frame135-heading{--blade-picture:url("./frame139-blade-settings.webp");--blade-ratio:174/108}
+body[data-frame-universe="blade"][data-frame-section] .app>header.top::before,body[data-frame-universe="blade"][data-frame-section] .app>header.top::after{display:none!important}
+body[data-frame-universe="blade"][data-frame-section="home"] #frame-home>.frame-landing-heading{--blade-picture:url("./frame139-blade-home.webp?v=1395")}
+body[data-frame-universe="blade"][data-frame-section="discover"] .hero{--blade-picture:url("./frame139-blade-discover.webp?v=1395")}
+body[data-frame-universe="blade"][data-frame-section="schedule"] #frame108-calendar>header{--blade-picture:url("./frame139-blade-schedule.webp?v=1395")}
+body[data-frame-universe="blade"][data-frame-section="library"] .frame106-library-title{--blade-picture:url("./frame139-blade-library.webp?v=1395")}
+body[data-frame-universe="blade"][data-frame-section="settings"] #frame135-settings>.frame135-heading{--blade-picture:url("./frame139-blade-settings.webp?v=1395")}
+/* Artwork fills the actual header width, no contain letterbox and no inset photo frame. */
+body[data-frame-universe="blade"][data-frame-section="home"] #frame-home>.frame-landing-heading,
 body[data-frame-universe="blade"][data-frame-section="discover"] .hero,
 body[data-frame-universe="blade"][data-frame-section="schedule"] #frame108-calendar>header,
 body[data-frame-universe="blade"][data-frame-section="library"] .frame106-library-title,
 body[data-frame-universe="blade"][data-frame-section="settings"] #frame135-settings>.frame135-heading{
- display:grid!important;grid-template-columns:minmax(0,1fr);align-items:start!important;gap:6px;
- position:relative;isolation:isolate;min-height:0!important;padding:0 0 15px!important;overflow:hidden;
- background:linear-gradient(145deg,#22121d,#100a12)!important;
- border:1px solid #77303f!important;border-radius:15px!important;
- text-shadow:0 2px 6px #0009;
+ box-sizing:border-box;position:relative!important;isolation:isolate;
+ display:flex!important;flex-direction:column!important;justify-content:flex-end!important;
+ align-items:flex-start!important;gap:5px!important;overflow:hidden;
+ width:100%!important;min-width:0!important;margin:0 0 12px!important;
+ min-height:clamp(220px,43vw,390px)!important;height:auto!important;
+ padding:clamp(140px,30vw,280px) clamp(12px,3vw,24px) 18px!important;
+ background:linear-gradient(180deg,transparent 0%,transparent 43%,rgba(12,9,14,.38) 65%,#0c090e 100%),var(--blade-picture) center top/cover no-repeat,#0c090e!important;
+ background-size:100% 100%,cover,auto!important;background-position:center,center top,center!important;
+ background-repeat:no-repeat!important;border:0!important;border-radius:0!important;box-shadow:none!important;
+ text-shadow:0 2px 9px #000c;
 }
+body[data-frame-universe="blade"][data-frame-section="home"] #frame-home>.frame-landing-heading::before,
 body[data-frame-universe="blade"][data-frame-section="discover"] .hero::before,
 body[data-frame-universe="blade"][data-frame-section="schedule"] #frame108-calendar>header::before,
 body[data-frame-universe="blade"][data-frame-section="library"] .frame106-library-title::before,
-body[data-frame-universe="blade"][data-frame-section="settings"] #frame135-settings>.frame135-heading::before{
- content:"";display:block!important;grid-column:1/-1;grid-row:1;
- width:100%;aspect-ratio:var(--blade-ratio);max-height:260px;
- position:static!important;inset:auto!important;z-index:auto!important;pointer-events:none;opacity:1!important;filter:none!important;
- background:#100a12 var(--blade-picture) center/contain no-repeat!important;
- border-radius:14px 14px 0 0;
-}
+body[data-frame-universe="blade"][data-frame-section="settings"] #frame135-settings>.frame135-heading::before{display:none!important;content:none!important}
+body[data-frame-universe="blade"][data-frame-section="home"] #frame-home>.frame-landing-heading::after,
+body[data-frame-universe="blade"][data-frame-section="discover"] .hero::after,
+body[data-frame-universe="blade"][data-frame-section="schedule"] #frame108-calendar>header::after,
+body[data-frame-universe="blade"][data-frame-section="library"] .frame106-library-title::after,
+body[data-frame-universe="blade"][data-frame-section="settings"] #frame135-settings>.frame135-heading::after{display:none!important;content:none!important}
 body[data-frame-universe="blade"][data-frame-section="discover"] .hero>*,
 body[data-frame-universe="blade"][data-frame-section="schedule"] #frame108-calendar>header>*,
 body[data-frame-universe="blade"][data-frame-section="library"] .frame106-library-title>*,
-body[data-frame-universe="blade"][data-frame-section="settings"] #frame135-settings>.frame135-heading>*{margin-left:14px!important;margin-right:14px!important}
-body[data-frame-universe="blade"][data-frame-section="settings"] #frame135-settings>.frame135-heading{
- grid-template-columns:minmax(0,1fr) minmax(0,43%);grid-template-rows:auto auto auto;
- padding:12px!important;gap:5px 10px;align-items:center!important;
+body[data-frame-universe="blade"][data-frame-section="settings"] #frame135-settings>.frame135-heading>*{margin:0!important;max-width:100%!important}
+body[data-frame-universe="blade"][data-frame-section="home"] #frame-home>.frame-landing-heading{min-height:clamp(280px,50vw,460px)!important;padding-top:clamp(188px,36vw,340px)!important}
+body[data-frame-universe="blade"][data-frame-section="home"] #frame-home>.frame-landing-heading>div{padding:0!important;max-width:100%;min-width:0}
+body[data-frame-universe="blade"][data-frame-section="home"] #frame-home>.frame-landing-heading>.frame-world-toggle{margin:7px 0 0!important;align-self:flex-start!important;max-width:100%;white-space:normal;color:#fff!important;background:linear-gradient(140deg,#e4314a,#8a1630)!important;border:1px solid #ff7d88!important;box-shadow:0 0 15px #f1314d55!important}
+body[data-frame-universe="blade"][data-frame-section="home"] #frame-home>.frame-landing-heading h1,
+body[data-frame-universe="blade"][data-frame-section="discover"] .hero h1,
+body[data-frame-universe="blade"][data-frame-section="schedule"] #frame108-calendar>header h1,
+body[data-frame-universe="blade"][data-frame-section="library"] .frame106-library-title h1,
+body[data-frame-universe="blade"][data-frame-section="settings"] #frame135-settings>.frame135-heading h1{
+ font:700 clamp(29px,5.8vw,49px)/1.04 Georgia,serif!important;
+ color:#fff!important;letter-spacing:-.6px!important;margin:3px 0!important;text-shadow:0 2px 9px #000;
 }
-body[data-frame-universe="blade"][data-frame-section="settings"] #frame135-settings>.frame135-heading::before{
- grid-column:2;grid-row:1/4;align-self:center;max-height:145px;border-radius:10px;
+body[data-frame-universe="blade"][data-frame-section="home"] #frame-home>.frame-landing-heading p,
+body[data-frame-universe="blade"][data-frame-section="discover"] .hero p,
+body[data-frame-universe="blade"][data-frame-section="schedule"] #frame108-calendar>header p,
+body[data-frame-universe="blade"][data-frame-section="library"] .frame106-library-title p,
+body[data-frame-universe="blade"][data-frame-section="settings"] #frame135-settings>.frame135-heading p{font-size:clamp(13px,2vw,15px)!important;line-height:1.4!important;color:#eee4ea!important;margin:0!important}
+body[data-frame-universe="blade"][data-frame-section="home"] #frame-home>.frame-landing-heading .frame-landing-eyebrow,body[data-frame-universe="blade"][data-frame-section="discover"] .hero .eyebrow,body[data-frame-universe="blade"][data-frame-section="schedule"] #frame108-calendar>header small,body[data-frame-universe="blade"][data-frame-section="library"] .frame106-library-title small,body[data-frame-universe="blade"][data-frame-section="settings"] .frame135-heading small{color:#ff7886!important;letter-spacing:1.6px!important}
+body[data-frame-universe="blade"][data-frame-section="discover"] .hero h1 em{color:#fff!important;text-shadow:0 2px 9px #000!important}
+body[data-frame-universe="blade"][data-frame-section="home"] .frame-feature-empty{background:linear-gradient(135deg,#201019,#0e0a10)!important}
+body[data-frame-universe="blade"][data-frame-section="home"] .frame-feature-button,body[data-frame-universe="blade"][data-frame-section="discover"] .tabs button.on{
+ background:linear-gradient(160deg,#ec3850,#94142d)!important;color:#fff!important;border-color:#ff6578!important;box-shadow:0 0 12px #e82d4744!important;
 }
-body[data-frame-universe="blade"][data-frame-section="settings"] #frame135-settings>.frame135-heading>*{grid-column:1;margin:0!important}
-body[data-frame-universe="blade"][data-frame-section="settings"] #frame135-settings>.frame135-heading small{grid-row:1;font-size:10px!important}
-body[data-frame-universe="blade"][data-frame-section="settings"] #frame135-settings>.frame135-heading h1{grid-row:2;font-size:clamp(27px,7vw,40px)!important}
-body[data-frame-universe="blade"][data-frame-section="settings"] #frame135-settings>.frame135-heading p{grid-row:3;font-size:13px!important}
-body[data-frame-universe="blade"][data-frame-section] nav.bottom>button[data-nav].on{
- background:linear-gradient(145deg,#702033,#22101a)!important;
- box-shadow:inset 0 0 0 1px #ff596b,0 0 13px #d3244547!important;
+body[data-frame-universe="blade"][data-frame-section="home"] :is(.frame-home-metrics,.frame-home-tile,.frame-trending-stage,.frame-trending-mini,.frame-feature){border-color:#662a37!important;background-color:#181017!important}
+body[data-frame-universe="blade"][data-frame-section="home"] :is(.frame-home-metrics strong,.frame-section-kicker){color:#ff6578!important}
+body[data-frame-universe="blade"][data-frame-section] nav.bottom{background:#100c12f5!important;border-color:#5f2633!important}
+body[data-frame-universe="blade"][data-frame-section] nav.bottom>button[data-nav].on{background:linear-gradient(145deg,#641426,#210d15)!important;box-shadow:inset 0 0 0 1px #ff6275,0 0 13px #f0334e55!important;color:#fff!important}
+body[data-frame-universe="blade"][data-frame-section] nav.bottom>button[data-nav].on>span{color:#ff6475!important}
+body[data-frame-universe="blade"][data-frame-section] :is(#frame135-settings .frame135-row,#frame108-calendar .frame108-airing,#frame124-command .frame124-series){border-color:#572733!important}
+body[data-frame-universe="blade"][data-frame-section="settings"] #frame135-settings{padding-top:0!important;gap:16px!important}
+body[data-frame-universe="blade"][data-frame-section="settings"] #frame135-settings>.frame135-heading{min-height:clamp(190px,30vw,300px)!important;padding-top:clamp(115px,20vw,210px)!important}
+body[data-frame-universe="blade"][data-frame-section="discover"] .search{margin-top:0!important}
+#frame-universe-picker.frame139-worlds [data-universe="blade"] .frame136-world-art{background-size:100% 100%,cover!important;background-position:center,center!important}
+@media(max-width:650px){
+ body[data-frame-universe="blade"][data-frame-section="home"] #frame-home>.frame-landing-heading,
+body[data-frame-universe="blade"][data-frame-section="discover"] .hero,
+body[data-frame-universe="blade"][data-frame-section="schedule"] #frame108-calendar>header,
+body[data-frame-universe="blade"][data-frame-section="library"] .frame106-library-title,
+body[data-frame-universe="blade"][data-frame-section="settings"] #frame135-settings>.frame135-heading{min-height:225px!important;padding:145px 13px 15px!important;background-position:center,center top,center!important}
+ body[data-frame-universe="blade"][data-frame-section="home"] #frame-home>.frame-landing-heading{min-height:320px!important;padding-top:220px!important;background-position:center,33% top,center!important}
+ body[data-frame-universe="blade"][data-frame-section="discover"] .hero{background-position:center,53% top,center!important}
+ body[data-frame-universe="blade"][data-frame-section="schedule"] #frame108-calendar>header{background-position:center,50% top,center!important}
+ body[data-frame-universe="blade"][data-frame-section="library"] .frame106-library-title{background-position:center,65% top,center!important}
+ body[data-frame-universe="blade"][data-frame-section="settings"] #frame135-settings>.frame135-heading{min-height:208px!important;padding:138px 13px 15px!important;background-position:center,67% top,center!important}
 }
-body[data-frame-universe="blade"][data-frame-section] nav.bottom>button[data-nav].on>span{color:#ff687a!important}
-body[data-frame-universe="blade"][data-frame-section="discover"] .tabs button.on{
- background:linear-gradient(145deg,#db3449,#701526)!important;color:#fff!important;
-}
-body[data-frame-universe="blade"][data-frame-section="schedule"] #frame108-calendar h2::before{box-shadow:0 0 9px #ee3252!important}
-#frame-universe-picker.frame139-worlds [data-universe="blade"] .frame136-world-art{
- background-position:center,center;background-size:100% 100%,cover;
-}
-@media(min-width:700px){
- body[data-frame-universe="blade"][data-frame-section="home"] #frame-home>.frame-landing-heading{grid-template-columns:minmax(0,59%) minmax(0,41%);grid-template-rows:1fr auto 1fr;gap:8px 0;padding:0!important}
- body[data-frame-universe="blade"][data-frame-section="home"] #frame-home>.frame-landing-heading::before{grid-column:1;grid-row:1/4;max-height:360px;border-radius:16px 0 0 16px}
- body[data-frame-universe="blade"][data-frame-section="home"] #frame-home>.frame-landing-heading>div{grid-column:2;grid-row:2;padding:16px 22px 0}
- body[data-frame-universe="blade"][data-frame-section="home"] #frame-home>.frame-landing-heading>.frame-world-toggle{grid-column:2;grid-row:3;justify-self:start;align-self:start!important;margin:8px 22px 16px!important}
-}
-@media(max-width:390px){
- body[data-frame-universe="blade"][data-frame-section="home"] #frame-home>.frame-landing-heading{grid-template-columns:minmax(0,1fr)}
- body[data-frame-universe="blade"][data-frame-section="home"] #frame-home>.frame-landing-heading>.frame-world-toggle{grid-column:1;grid-row:3;justify-self:start;margin:0 15px!important}
+@media(min-width:900px){
+ body[data-frame-universe="blade"][data-frame-section="home"] #frame-home>.frame-landing-heading,
+body[data-frame-universe="blade"][data-frame-section="discover"] .hero,
+body[data-frame-universe="blade"][data-frame-section="schedule"] #frame108-calendar>header,
+body[data-frame-universe="blade"][data-frame-section="library"] .frame106-library-title,
+body[data-frame-universe="blade"][data-frame-section="settings"] #frame135-settings>.frame135-heading{min-height:clamp(260px,30vw,360px)!important;padding-top:clamp(175px,21vw,270px)!important}
+ body[data-frame-universe="blade"][data-frame-section="home"] #frame-home>.frame-landing-heading{min-height:clamp(300px,32vw,420px)!important;padding-top:clamp(195px,23vw,300px)!important;background-position:center,center 35%,center!important}
+ body[data-frame-universe="blade"][data-frame-section="settings"] #frame135-settings>.frame135-heading{min-height:250px!important;padding-top:165px!important}
 }

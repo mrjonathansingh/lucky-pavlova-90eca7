@@ -92,6 +92,32 @@
  // Home's old random color switch now opens the same explicit picker.
  window.frameCycleWorld=()=>opener.click();
  apply();
+
+ // Crimson Blade copy only: native DOM remains real and all original labels restore on exit.
+ const bladeCopy=new Map();
+ function bladeLabel(node,value){
+  if(!node)return;
+  if(!bladeCopy.has(node))bladeCopy.set(node,node.innerHTML);
+  if(node.textContent!==value)node.textContent=value;
+ }
+ function bladeTitles(){
+  if(body.dataset.frameUniverse!=='blade'){
+   for(const [node,original] of bladeCopy){if(node.isConnected)node.innerHTML=original}
+   bladeCopy.clear();return;
+  }
+  for(const node of bladeCopy.keys())if(!node.isConnected)bladeCopy.delete(node);
+  bladeLabel(document.querySelector('#frame-home .frame-landing-eyebrow'),'CRIMSON BLADE');
+  bladeLabel(document.querySelector('#frame-home .frame-landing-heading h1'),'Demon Slayer World');
+  bladeLabel(document.querySelector('#frame-home .frame-landing-heading p'),'Every journey begins at dawn.');
+  bladeLabel(document.querySelector('.hero h1'),'Discover');
+  bladeLabel(document.querySelector('.hero p'),'Explore anime, seasons and more.');
+  bladeLabel(document.querySelector('#frame108-calendar>header h1'),'Schedule');
+  bladeLabel(document.querySelector('.frame106-library-title h1'),'My List');
+ }
+ const bladeHome=document.getElementById('frame-home');
+ if(bladeHome)new MutationObserver(bladeTitles).observe(bladeHome,{childList:true,subtree:false});
+ window.addEventListener('frame:world-changed',bladeTitles);
+ bladeTitles();
  // No world-art network request during a Shadow/Original cold start.
  // Curated artwork is loaded by CSS only when visible. No startup requests to AniList for themes.
 })();

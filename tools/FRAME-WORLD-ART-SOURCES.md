@@ -15,3 +15,6 @@ Home: third approved forest/waterfall preview. Discover: village/Hokage monument
 
 ## Crimson Blade 139.4
 Crops from the approved Demon Slayer composite preview: Home (Tanjiro, water breathing and crimson moon with decorative world title); Discover (Hashira); Schedule (Infinity Castle); My List (Nichirin blade and butterfly); Settings (Giyu seated under wisteria); world-picker card (Akaza and Rengoku). No external art requests, no fake watch data, and no mock controls. These are source preview crops, not full-resolution standalone paintings; commercial anime-IP clearance is still separate.
+
+## Crimson Blade 139.5
+Replaced the six low-resolution UI crops with six new text-free generated artwork panels (832 px wide, compressed WebP); these recreate the approved compositions but are not pixel-identical to the concept. Art fills real page headers with cover and bottom fade; no fake controls or data.
