@@ -10,7 +10,7 @@
   "shadow": "https://images.wallpapersden.com/image/download/solo-leveling-arise-anime-gaming_bmdubmyUmZqaraWkpJRobWllrWdpZWU.jpg",
   "leaf": "./assets/frame139-leaf-home.webp",
   "voyage": "https://images6.alphacoders.com/123/1234683.jpg",
-  "blade": "https://cdn.fondecranvip.com/2025/07/u5MfhAf1-fond-decran-Tanjiro-Kamado-51.webp",
+  "blade": "./assets/frame139-blade-home.webp",
   "curse": "https://images.alphacoders.com/128/1286721.jpg",
   "walls": "https://images7.alphacoders.com/607/607711.jpg",
   "classic": "./assets/frame-139-eclipse.svg"
@@ -48,7 +48,7 @@
  };
  const nameFor=id=>choices.find(x=>x.id===id)?.name||choices[0].name;
  const artFor=id=>id==='shadow'?localShadow:cinematicArt[id]||'';
- const pickerArt=id=>id==='leaf'?'./assets/frame139-leaf-settings.webp':cinematicArt[id]||artFor(id);
+ const pickerArt=id=>id==='leaf'?'./assets/frame139-leaf-settings.webp':id==='blade'?'./assets/frame139-blade-upper-moons.webp':cinematicArt[id]||artFor(id);
  const sectionArt=id=>cinematicArt[id]||artFor(id);
  function setArt(node,url){
   if(!node)return;

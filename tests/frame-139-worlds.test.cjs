@@ -40,3 +40,19 @@ test('139.3 uses five distinct local Hidden Village assets, separated from scree
  assert.match(block,/grid-row:1/);
  assert.doesNotMatch(block,/data-frame-universe="shadow"/);
 });
+
+test('139.4 Crimson Blade uses a unique local scene on every screen and keeps other worlds unchanged',()=>{
+ const js=read('assets/frame-136-worlds.js'),css=read('assets/frame-136-worlds.css');
+ const block=css.split('/* FRAME 139.4')[1];
+ assert.match(js,/"blade": "\.\/assets\/frame139-blade-home\.webp"/);
+ assert.match(js,/id==='blade'\?'[.]\/assets\/frame139-blade-upper-moons\.webp'/);
+ for(const section of ['home','discover','schedule','library','settings']){
+  assert.ok(block.includes('[data-frame-universe="blade"][data-frame-section="'+section+'"]'));
+  assert.ok(block.includes('frame139-blade-'+section+'.webp'));
+  assert.ok(fs.statSync(path.join(__dirname,'..','assets/frame139-blade-'+section+'.webp')).size>1000);
+ }
+ assert.ok(fs.statSync(path.join(__dirname,'..','assets/frame139-blade-upper-moons.webp')).size>1000);
+ assert.match(block,/center\/contain no-repeat!important/);
+ assert.match(block,/grid-row:1/);
+ assert.doesNotMatch(block,/data-frame-universe="(?:shadow|leaf|voyage|curse|walls|classic)"/);
+});

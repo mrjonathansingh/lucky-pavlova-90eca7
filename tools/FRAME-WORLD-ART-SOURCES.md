@@ -5,10 +5,13 @@ These external illustrations are visual test references, not a representation of
 - shadow: https://images.wallpapersden.com/image/download/solo-leveling-arise-anime-gaming_bmdubmyUmZqaraWkpJRobWllrWdpZWU.jpg
 - leaf: local generated preview art (see below)
 - voyage: https://images6.alphacoders.com/123/1234683.jpg
-- blade: https://cdn.fondecranvip.com/2025/07/u5MfhAf1-fond-decran-Tanjiro-Kamado-51.webp
+- blade: local generated preview art (see below)
 - curse: https://images.alphacoders.com/128/1286721.jpg
 - walls: https://images7.alphacoders.com/607/607711.jpg
 - classic: ./assets/frame-139-eclipse.svg
 
 ## Hidden Village 139.3
 Home: third approved forest/waterfall preview. Discover: village/Hokage monument from full-app preview. Schedule: burning-orange sunset from first Home preview. My List: seated Naruto overlooking sunset village from first of the three alternate Home previews. Settings: Naruto and village from the original world selector. All are cropped decorative art, not embedded app screenshots or controls; no remote art URLs are used for this world. Commercial anime-IP clearance remains separate.
+
+## Crimson Blade 139.4
+Crops from the approved Demon Slayer composite preview: Home (Tanjiro, water breathing and crimson moon with decorative world title); Discover (Hashira); Schedule (Infinity Castle); My List (Nichirin blade and butterfly); Settings (Giyu seated under wisteria); world-picker card (Akaza and Rengoku). No external art requests, no fake watch data, and no mock controls. These are source preview crops, not full-resolution standalone paintings; commercial anime-IP clearance is still separate.
