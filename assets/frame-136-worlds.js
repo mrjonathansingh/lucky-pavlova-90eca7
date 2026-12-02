@@ -3,10 +3,18 @@
  'use strict';
  const choices=window.frame136WorldChoices||[],panel=document.getElementById('frame-universe-picker'),opener=document.getElementById('frame-universe-open');
  if(!panel||!opener||!choices.length)return;
- const body=document.body,KEY='frame136_world_art_v1';
- const valid=url=>typeof url==='string'&&/^https:\/\/[a-z0-9.-]+(?::\d+)?(?:[/?#][^\s"'\\]*)?$/i.test(url);
+ const body=document.body;
  const localShadow='./assets/frame-114-statue.webp?v=132';
  const classicArt='./assets/frame-139-eclipse.svg';
+ const cinematicArt=Object.freeze({
+  "shadow": "https://images.wallpapersden.com/image/download/solo-leveling-arise-anime-gaming_bmdubmyUmZqaraWkpJRobWllrWdpZWU.jpg",
+  "leaf": "https://panelsaga.com/media/wallpapers/Naruto_Sunrise_Over_Konoha_Wallpaper_4K.png",
+  "voyage": "https://images6.alphacoders.com/123/1234683.jpg",
+  "blade": "https://cdn.fondecranvip.com/2025/07/u5MfhAf1-fond-decran-Tanjiro-Kamado-51.webp",
+  "curse": "https://images.alphacoders.com/128/1286721.jpg",
+  "walls": "https://images7.alphacoders.com/607/607711.jpg",
+  "classic": "./assets/frame-139-eclipse.svg"
+});
  const descriptions={
   shadow:'Rule your anime journey alongside the Shadow Monarch.',
   leaf:'A world of ninjas, bonds and endless determination.',
@@ -29,7 +37,6 @@
   label.prepend(symbol);label.append(desc,current);
   const arrow=document.createElement('span');arrow.className='frame139-arrow';arrow.textContent='›';arrow.setAttribute('aria-hidden','true');button.append(arrow);
  }
- let cache={};try{const value=JSON.parse(localStorage.getItem(KEY)||'{}');if(value&&typeof value==='object'&&!Array.isArray(value))cache=value}catch{}
  const labels={
   shadow:['THE MONARCH’S VAULT','My Shadow Archive','Your collection. Your journey.','THE ANIME CHRONICLE'],
   leaf:['THE HIDDEN VILLAGE','My Ninja Archive','Every story is a new mission.','MISSION CHRONICLE'],
@@ -40,9 +47,9 @@
   classic:['YOUR PERSONAL COLLECTION','My anime archive','Every story, right where you left it.','ANIME CHRONICLE']
  };
  const nameFor=id=>choices.find(x=>x.id===id)?.name||choices[0].name;
- const artFor=id=>id==='shadow'?localShadow:valid(cache[id]?.url)?cache[id].url:'';
- const pickerArt=id=>id==='classic'?classicArt:valid(cache[id]?.banner)?cache[id].banner:valid(cache[id]?.url)?cache[id].url:artFor(id);
- const sectionArt=id=>valid(cache[id]?.cover)?cache[id].cover:artFor(id);
+ const artFor=id=>id==='shadow'?localShadow:cinematicArt[id]||'';
+ const pickerArt=id=>cinematicArt[id]||artFor(id);
+ const sectionArt=id=>cinematicArt[id]||artFor(id);
  function setArt(node,url){
   if(!node)return;
   if(url)node.style.setProperty('--frame136-art','url('+JSON.stringify(url)+')');
@@ -61,42 +68,30 @@
   // Secondary artwork is available only for non-Shadow world section backgrounds.
   const alt=id!=='shadow'&&id!=='classic'?sectionArt(id):id==='classic'?classicArt:'';
   if(alt)body.style.setProperty('--frame139-section-art','url('+JSON.stringify(alt)+')');else body.style.removeProperty('--frame139-section-art');
+  // Artwork is a presentation-only layer. No extra anime API calls or changes to data.
+  body.dataset.frame139Theme=id;
+  if(id!=='shadow'){
+   const image=sectionArt(id);
+   body.style.setProperty('--frame139-cinematic','url('+JSON.stringify(image)+')');
+   body.style.setProperty('--frame139-world-name',JSON.stringify(nameFor(id)));
+  }else{
+   body.style.removeProperty('--frame139-cinematic');
+   body.style.removeProperty('--frame139-world-name');
+  }
   for(const b of panel.querySelectorAll('[data-universe]'))setArt(b,pickerArt(b.dataset.universe));
- }
- let running=null;
- async function load(ids){
-  const wanted=choices.filter(w=>ids.includes(w.id)&&w.mal&&(!cache[w.id]||!Object.prototype.hasOwnProperty.call(cache[w.id],'banner')||Date.now()-Number(cache[w.id].time)>7*86400000));
-  if(!wanted.length)return;
-  if(running){await running;return}
-  running=(async()=>{
-   const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),8000);
-   try{
-    const query='query($ids:[Int]){Page(page:1,perPage:20){media(idMal_in:$ids,type:ANIME){idMal bannerImage coverImage{extraLarge large}}}}';
-    const response=await fetch('https://graphql.anilist.co',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},signal:controller.signal,body:JSON.stringify({query,variables:{ids:wanted.map(w=>w.mal)}})});
-    const json=await response.json();if(!response.ok||json.errors?.length||!Array.isArray(json.data?.Page?.media))return;
-    for(const w of wanted){
-     const m=json.data.Page.media.find(a=>a.idMal===w.mal);
-     const url=valid(m?.bannerImage)?m.bannerImage:valid(m?.coverImage?.extraLarge)?m.coverImage.extraLarge:valid(m?.coverImage?.large)?m.coverImage.large:'';
-     cache[w.id]={url,banner:valid(m?.bannerImage)?m.bannerImage:'',cover:valid(m?.coverImage?.extraLarge)?m.coverImage.extraLarge:valid(m?.coverImage?.large)?m.coverImage.large:'',time:Date.now()};
-    }
-    try{localStorage.setItem(KEY,JSON.stringify(cache))}catch{}
-    apply();
-   }catch{}finally{clearTimeout(timer)}
-  })();
-  try{await running}finally{running=null}
  }
  let returnFocus=null;
  opener.addEventListener('click',()=>{if(!panel.hidden)returnFocus=document.activeElement});
  const watchPanel=new MutationObserver(()=>{
-  if(!panel.hidden){apply();load(choices.map(w=>w.id));panel.querySelector('[data-universe-close]')?.focus()}
+  if(!panel.hidden){apply();panel.querySelector('[data-universe-close]')?.focus()}
   else if(returnFocus){returnFocus.focus();returnFocus=null}
  });
  watchPanel.observe(panel,{attributes:true,attributeFilter:['hidden']});
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!panel.hidden){e.preventDefault();panel.hidden=true}});
- window.addEventListener('frame:world-changed',e=>{apply();if(e.detail.id!=='shadow'&&e.detail.id!=='classic')load([e.detail.id])});
+ window.addEventListener('frame:world-changed',apply);
  // Home's old random color switch now opens the same explicit picker.
  window.frameCycleWorld=()=>opener.click();
  apply();
  // No world-art network request during a Shadow/Original cold start.
- setTimeout(()=>{const id=body.dataset.frameUniverse;if(id&&id!=='shadow'&&id!=='classic')load([id])},12000);
+ // Curated artwork is loaded by CSS only when visible. No startup requests to AniList for themes.
 })();

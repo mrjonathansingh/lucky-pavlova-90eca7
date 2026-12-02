@@ -124,3 +124,97 @@ body[data-frame-universe]:not([data-frame-universe="shadow"])[data-frame-section
  #frame-universe-picker.frame139-worlds .frame139-description{font-size:11px}
  #frame-universe-picker.frame139-worlds .frame136-world-label small{font-size:11px}
 }
+
+/* FRAME 139.2 — cinematic atmosphere across every alternate world.
+   Shadow Monarch selectors remain completely excluded. The actual anime,
+   progress, navigation, Settings controls and existing page structure stay. */
+body[data-frame-universe="leaf"],#frame-universe-picker [data-universe="leaf"]{--frame139-rich:#f3af53;--frame139-halo:#ee9c36;--frame139-night:#0a1910;--frame139-image-position:56% 42%}
+body[data-frame-universe="voyage"],#frame-universe-picker [data-universe="voyage"]{--frame139-rich:#5cd8ff;--frame139-halo:#179bfc;--frame139-night:#041522;--frame139-image-position:50% 48%}
+body[data-frame-universe="blade"],#frame-universe-picker [data-universe="blade"]{--frame139-rich:#ff728c;--frame139-halo:#ec2048;--frame139-night:#180a11;--frame139-image-position:54% 42%}
+body[data-frame-universe="curse"],#frame-universe-picker [data-universe="curse"]{--frame139-rich:#bcb1ff;--frame139-halo:#784bff;--frame139-night:#100b24;--frame139-image-position:53% 37%}
+body[data-frame-universe="walls"],#frame-universe-picker [data-universe="walls"]{--frame139-rich:#ffd086;--frame139-halo:#f1a641;--frame139-night:#1a140c;--frame139-image-position:50% 30%}
+body[data-frame-universe="classic"],#frame-universe-picker [data-universe="classic"]{--frame139-rich:#d7b1ff;--frame139-halo:#9653ef;--frame139-night:#0f0b1b;--frame139-image-position:50% 40%}
+#frame-universe-picker [data-universe="shadow"]{--frame139-rich:#d7a3ff;--frame139-halo:#a23aff;--frame139-image-position:50% 34%}
+#frame-universe-picker.frame139-worlds .frame-universe-options>button{
+ border-color:color-mix(in srgb,var(--frame139-rich) 76%,#181021)!important;
+ background:linear-gradient(115deg,var(--frame136-card-bg),#0c0b14 92%)!important;
+ min-height:144px!important;
+ box-shadow:inset 0 0 14px color-mix(in srgb,var(--frame139-halo) 16%,transparent),0 2px 10px #0005!important;
+}
+#frame-universe-picker.frame139-worlds .frame136-world-art{
+ width:56%;background-image:linear-gradient(90deg,transparent 58%,#0e0d18 100%),var(--frame136-art,radial-gradient(ellipse,var(--frame139-halo),#0e0d18));
+ background-position:center,var(--frame139-image-position,center);
+}
+#frame-universe-picker.frame139-worlds .frame139-symbol{color:var(--frame139-rich);text-shadow:0 0 10px var(--frame139-halo)}
+#frame-universe-picker.frame139-worlds button.active{border-color:var(--frame139-rich)!important;box-shadow:0 0 14px var(--frame139-halo),inset 0 0 12px var(--frame139-halo)!important}
+#frame-universe-picker.frame139-worlds .frame139-current{border-color:var(--frame139-rich);background:color-mix(in srgb,var(--frame139-halo) 30%,#0d0a18)}
+/* Use the actual backdrop plus a visible, dedicated header treatment.
+   No dependence on the previous hidden negative-z-index hero. */
+body[data-frame-universe]:not([data-frame-universe="shadow"])[data-frame-section]{
+ --frame-accent:var(--frame139-rich)!important;--world-accent:var(--frame139-rich)!important;
+ --universe-accent:var(--frame139-rich)!important;
+ --universe-border:color-mix(in srgb,var(--frame139-rich) 46%,var(--frame139-night))!important;
+ --universe-bg:var(--frame139-night)!important;
+ --frame136-accent:var(--frame139-rich)!important;
+ --frame136-edge:color-mix(in srgb,var(--frame139-rich) 42%,var(--frame139-night))!important;
+ background:var(--frame139-night)!important;
+}
+body[data-frame-universe]:not([data-frame-universe="shadow"])[data-frame-section] #frame-world-backdrop{
+ background:linear-gradient(180deg,transparent 0%,var(--frame139-night) 87%),radial-gradient(ellipse at 50% 0%,transparent 25%,var(--frame139-night) 100%),var(--frame139-cinematic,none) var(--frame139-image-position)/cover no-repeat,var(--frame139-night)!important;
+ opacity:1!important;filter:none!important;
+}
+body[data-frame-universe]:not([data-frame-universe="shadow"])[data-frame-section] #frame-world-backdrop::after{background:linear-gradient(180deg,#0002 0%,var(--frame139-night) 90%)!important}
+body[data-frame-universe]:not([data-frame-universe="shadow"])[data-frame-section]:not([data-frame-section="settings"]) .app::before{
+ height:clamp(320px,64vw,560px)!important;
+ background:linear-gradient(180deg,transparent 22%,var(--frame139-night) 96%),linear-gradient(90deg,#0008,transparent 75%),var(--frame139-cinematic,none) var(--frame139-image-position)/cover no-repeat,var(--frame139-night)!important;
+ background-position:center,center,var(--frame139-image-position),center!important;
+ background-size:100% 100%,100% 100%,cover,auto!important;
+}
+body[data-frame-universe]:not([data-frame-universe="shadow"])[data-frame-section="home"] #frame-home>.frame-landing-heading{
+ position:relative;isolation:isolate;box-sizing:border-box;
+ min-height:clamp(220px,46vw,360px);align-items:flex-end!important;
+ padding:22px!important;overflow:hidden;border-radius:17px;
+ border:1px solid var(--frame136-edge);
+ background:linear-gradient(0deg,var(--frame139-night) 0%,transparent 80%),linear-gradient(90deg,#0008,transparent 80%),var(--frame139-cinematic,none) var(--frame139-image-position)/cover no-repeat,var(--frame139-night)!important;
+ box-shadow:0 0 18px color-mix(in srgb,var(--frame139-halo) 24%,transparent);
+}
+body[data-frame-universe]:not([data-frame-universe="shadow"])[data-frame-section="home"] .frame-landing-heading h1{font-family:Georgia,serif!important;color:#fff!important;text-shadow:0 2px 12px #000}
+body[data-frame-universe]:not([data-frame-universe="shadow"])[data-frame-section="home"] .frame-landing-heading .frame-landing-eyebrow{color:var(--frame139-rich)!important;text-shadow:0 2px 8px #000}
+body[data-frame-universe]:not([data-frame-universe="shadow"])[data-frame-section="home"] .frame-landing-heading p{color:#fff!important;text-shadow:0 2px 8px #000}
+body[data-frame-universe]:not([data-frame-universe="shadow"])[data-frame-section="home"] .frame-world-toggle{background:color-mix(in srgb,var(--frame139-night) 84%,transparent)!important;color:var(--frame139-rich)!important;border:1px solid var(--frame139-rich)!important}
+body[data-frame-universe]:not([data-frame-universe="shadow"])[data-frame-section="home"] .frame-feature-empty{
+ background:linear-gradient(90deg,var(--frame139-night) 0%,#0006 50%,transparent 100%),linear-gradient(0deg,var(--frame139-night),transparent 80%),var(--frame139-cinematic,none) var(--frame139-image-position)/cover no-repeat,var(--frame139-night)!important;
+}
+body[data-frame-universe]:not([data-frame-universe="shadow"])[data-frame-section="home"] .frame-feature-button{
+ color:#fff!important;border:1px solid var(--frame139-rich)!important;background:linear-gradient(145deg,color-mix(in srgb,var(--frame139-halo) 68%,#111),var(--frame139-night))!important;
+ box-shadow:0 0 14px color-mix(in srgb,var(--frame139-halo) 44%,transparent)!important;
+}
+body[data-frame-universe]:not([data-frame-universe="shadow"])[data-frame-section="home"] :is(.frame-home-metrics,.frame-home-tile,.frame-trending-stage,.frame-trending-mini,.frame-feature){
+ border-color:var(--frame136-edge)!important;
+ box-shadow:0 8px 20px #0006,inset 0 0 12px color-mix(in srgb,var(--frame139-halo) 9%,transparent)!important;
+}
+body[data-frame-universe]:not([data-frame-universe="shadow"])[data-frame-section="home"] :is(.frame-home-metrics strong,.frame-section-kicker){color:var(--frame139-rich)!important}
+body[data-frame-universe]:not([data-frame-universe="shadow"])[data-frame-section="discover"] .hero{
+ border-radius:15px;padding:24px 16px!important;
+ background:linear-gradient(90deg,var(--frame139-night) 0%,#0004 65%,transparent 100%),linear-gradient(0deg,var(--frame139-night),transparent 80%),var(--frame139-cinematic,none) var(--frame139-image-position)/cover no-repeat;
+}
+body[data-frame-universe]:not([data-frame-universe="shadow"])[data-frame-section="discover"] .hero h1 em{color:var(--frame139-rich)!important;text-shadow:0 0 16px var(--frame139-halo)!important}
+body[data-frame-universe]:not([data-frame-universe="shadow"]):is([data-frame-section="discover"],[data-frame-section="search"]) .search{background:color-mix(in srgb,var(--frame139-night) 88%,transparent)!important;border-color:var(--frame139-rich)!important;box-shadow:0 0 12px color-mix(in srgb,var(--frame139-halo) 28%,transparent)!important}
+body[data-frame-universe]:not([data-frame-universe="shadow"])[data-frame-section="discover"] .tabs button.on{background:color-mix(in srgb,var(--frame139-halo) 28%,var(--frame139-night))!important;border-color:var(--frame139-rich)!important;box-shadow:none!important}
+body[data-frame-universe]:not([data-frame-universe="shadow"])[data-frame-section="discover"] #results .anime .cover{border-color:var(--frame136-edge)!important;box-shadow:none!important}
+body[data-frame-universe]:not([data-frame-universe="shadow"])[data-frame-section="schedule"] #frame108-calendar>header,
+body[data-frame-universe]:not([data-frame-universe="shadow"])[data-frame-section="library"] .frame106-library-title,
+body[data-frame-universe]:not([data-frame-universe="shadow"])[data-frame-section="settings"] #frame135-settings>.frame135-heading{
+ box-sizing:border-box;position:relative;isolation:isolate;min-height:clamp(116px,25vw,190px);
+ border-radius:13px;padding:22px 15px!important;
+ background:linear-gradient(90deg,var(--frame139-night) 0%,#0006 55%,transparent 100%),linear-gradient(0deg,var(--frame139-night),transparent 90%),var(--frame139-cinematic,none) var(--frame139-image-position)/cover no-repeat,var(--frame139-night)!important;
+ border:1px solid var(--frame136-edge);
+ text-shadow:0 2px 9px #000;
+}
+body[data-frame-universe]:not([data-frame-universe="shadow"])[data-frame-section="settings"] #frame135-settings>.frame135-heading p{color:#fff!important}
+body[data-frame-universe]:not([data-frame-universe="shadow"])[data-frame-section] nav.bottom{background:color-mix(in srgb,var(--frame139-night) 94%,transparent)!important;border-color:var(--frame136-edge)!important}
+body[data-frame-universe]:not([data-frame-universe="shadow"])[data-frame-section] nav.bottom>button[data-nav].on{background:linear-gradient(145deg,color-mix(in srgb,var(--frame139-halo) 45%,var(--frame139-night)),var(--frame139-night))!important;box-shadow:inset 0 0 0 1px var(--frame139-rich),0 0 12px color-mix(in srgb,var(--frame139-halo) 35%,transparent)!important}
+@media(max-width:520px){
+ #frame-universe-picker.frame139-worlds .frame-universe-options>button{min-height:125px!important}
+ body[data-frame-universe]:not([data-frame-universe="shadow"])[data-frame-section="home"] #frame-home>.frame-landing-heading{padding:16px 12px!important;min-height:235px}
+}

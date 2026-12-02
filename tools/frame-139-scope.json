@@ -5,7 +5,9 @@
     "assets/frame-136-worlds.css",
     "assets/frame-139-eclipse.svg",
     "index.html",
-    "tests/frame-139-worlds.test.cjs"
+    "tests/frame-139-worlds.test.cjs",
+    "tests/frame-136.test.cjs",
+    "tools/FRAME-WORLD-ART-SOURCES.md"
   ],
-  "approvalNote": "User requested anime worlds as previewed. Only world selector, world art, their tests and beta asset loading/build label. No changes to existing screen structure, tracking, navigation or Shadow section art."
+  "approvalNote": "User requested richer cinematic anime worlds as previewed across Home, Discover, Schedule, My List and Settings. Changes limited to theme art, theme styling and related tests/build label; original Shadow screens, data and existing functional controllers remain unchanged."
 }

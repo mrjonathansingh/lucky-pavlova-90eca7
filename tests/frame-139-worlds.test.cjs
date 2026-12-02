@@ -11,8 +11,18 @@ test('139 world picker has all seven descriptions and an accessible selection st
 test('139 art remains scoped to alternate worlds and never changes saved data or Shadow section art',()=>{
  const js=read('assets/frame-136-worlds.js'),css=read('assets/frame-136-worlds.css');
  assert.match(js,/setArt\(body,id==='shadow'\|\|id==='classic'\?'':artFor\(id\)\)/);
- assert.match(js,/frame-114-statue\.webp/);assert.match(js,/banner:valid\(m\?\.bannerImage\)/);
+ assert.match(js,/frame-114-statue\.webp/);assert.match(js,/const cinematicArt=Object\.freeze/);assert.doesNotMatch(js,/fetch\(/);
  assert.match(css,/not\(\[data-frame-universe="shadow"\]\)\[data-frame-section\]:not\(\[data-frame-section="settings"\]\)/);
  assert.doesNotMatch(js,/frame_fresh_library_v1|localStorage\.clear/);
  assert.match(read('assets/frame-139-eclipse.svg'),/<svg/);
+});
+
+test('cinematic alternate-world art is applied on each primary section, not on Shadow',()=>{
+ const css=read('assets/frame-136-worlds.css'),js=read('assets/frame-136-worlds.js');
+ const block=css.split('/* FRAME 139.2')[1];
+ for(const section of ['home','discover','schedule','library','settings'])assert.ok(block.includes('not([data-frame-universe="shadow"])[data-frame-section="'+section+'"]'));
+ assert.match(block,/--frame139-cinematic/);assert.match(block,/frame135-heading/);assert.match(block,/frame-landing-heading/);
+ assert.match(js,/removeProperty\('--frame139-cinematic'\)/);
+ assert.doesNotMatch(js,/fetch\(/);
+ for(const id of ['shadow','leaf','voyage','blade','curse','walls','classic'])assert.ok(js.includes('"'+id+'":'));
 });

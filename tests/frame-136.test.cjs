@@ -8,12 +8,12 @@ test('seven worlds retain existing IDs and add three new choices',()=>{
  assert.match(source,/frame_selected_universe_v1/);
  assert.match(source,/aria-pressed/);
 });
-test('world styling preserves Shadow and only fetches artwork on selection or delayed alternate startup',()=>{
+test('world styling preserves Shadow and does not query catalogue art on startup',()=>{
  const js=read('assets/frame-136-worlds.js'),css=read('assets/frame-136-worlds.css');
  assert.match(css,/body\[data-frame-universe\]:not\(\[data-frame-universe="shadow"\]\)/);
  assert.match(js,/id==='shadow'\|\|id==='classic'\?'':artFor\(id\)/);
  assert.match(js,/frame-114-statue\.webp/);
- assert.match(js,/idMal_in:\$ids/);
+ assert.doesNotMatch(js,/fetch\(|idMal_in/);
  assert.match(js,/window\.frameCycleWorld=\(\)=>opener\.click\(\)/);
  assert.doesNotMatch(js,/frame_fresh_library_v1|localStorage\.clear/);
 });
