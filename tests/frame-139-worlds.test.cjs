@@ -55,3 +55,17 @@ test('139.6 Crimson Blade uses five distinct environment scenes with compact hea
  assert.doesNotMatch(block,/data-frame-universe="(?:shadow|leaf|voyage|curse|walls|classic)"/);
  assert.match(js,/bladeCopy\.clear\(\)/);
 });
+
+test('139.7 limits art to native resolution with responsive pixel-density caps',()=>{
+ const css=read('assets/frame-136-worlds.css').split('/* FRAME 139.7')[1];
+ const dimensions={home:1774,discover:832,schedule:832,library:1582,settings:1592};
+ for(const [section,width] of Object.entries(dimensions)){
+  assert.ok(css.includes('[data-frame-section="'+section+'"]{--blade-art-native:'+width+'px'));
+ }
+ assert.match(css,/width:min\(100%,var\(--blade-art-native\)\)!important/);
+ assert.match(css,/background-size:100% auto!important/);
+ assert.match(css,/min-resolution:2dppx/);
+ assert.match(css,/min-resolution:3dppx/);
+ assert.match(css,/filter:none!important/);
+ assert.doesNotMatch(css,/data-frame-universe="(?:shadow|leaf|voyage|curse|walls|classic)"/);
+});

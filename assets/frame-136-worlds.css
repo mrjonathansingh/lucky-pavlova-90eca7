@@ -386,3 +386,29 @@ body[data-frame-universe="blade"][data-frame139-theme="blade"][data-frame136-wor
  body[data-frame-universe="blade"][data-frame139-theme="blade"][data-frame136-world="blade"][data-frame-section] .app::before{background-size:100% 100%,100% 100%,auto 100%!important;background-position:center,center,right top!important}
  body[data-frame-universe="blade"][data-frame139-theme="blade"][data-frame136-world="blade"][data-frame-section="home"] #frame-home>.frame-landing-heading{min-height:265px!important}
 }
+
+/* FRAME 139.7 — native-resolution artwork, no oversized raster scaling. All rules are Crimson Blade only. */
+body[data-frame-universe="blade"][data-frame139-theme="blade"][data-frame136-world="blade"][data-frame-section="home"]{--blade-art-native:1774px;--blade-art-ratio:1774/887;--blade-scene:url("./frame139-blade-home.webp?v=1397");--blade-position:right top}
+body[data-frame-universe="blade"][data-frame139-theme="blade"][data-frame136-world="blade"][data-frame-section="discover"]{--blade-art-native:832px;--blade-art-ratio:832/309;--blade-scene:url("./frame139-blade-discover.webp?v=1397");--blade-position:right top}
+body[data-frame-universe="blade"][data-frame139-theme="blade"][data-frame136-world="blade"][data-frame-section="schedule"]{--blade-art-native:832px;--blade-art-ratio:832/310;--blade-scene:url("./frame139-blade-schedule.webp?v=1397");--blade-position:right top}
+body[data-frame-universe="blade"][data-frame139-theme="blade"][data-frame136-world="blade"][data-frame-section="library"]{--blade-art-native:1582px;--blade-art-ratio:1582/851;--blade-scene:url("./frame139-blade-library.webp?v=1397");--blade-position:right top}
+body[data-frame-universe="blade"][data-frame139-theme="blade"][data-frame136-world="blade"][data-frame-section="settings"]{--blade-art-native:1592px;--blade-art-ratio:1592/861;--blade-scene:url("./frame139-blade-settings.webp?v=1397");--blade-position:right top}
+body[data-frame-universe="blade"][data-frame139-theme="blade"][data-frame136-world="blade"][data-frame-section] .app::before{
+ inset:0 0 auto auto!important; width:min(100%,var(--blade-art-native))!important; height:auto!important; aspect-ratio:var(--blade-art-ratio); max-height:var(--blade-horizon,320px)!important;
+ background-image:var(--blade-scene,none)!important; background-size:100% auto!important; background-position:right top!important; background-repeat:no-repeat!important;
+ mask-image:linear-gradient(to right,transparent 0%,#000 24%,#000 100%),linear-gradient(to bottom,#000 0%,#000 66%,transparent 100%)!important;
+ mask-composite:intersect!important;-webkit-mask-composite:source-in!important;filter:none!important;backdrop-filter:none!important;opacity:1!important;
+}
+/* The two smaller source illustrations stay at native width rather than stretching across large displays. */
+@media(min-resolution:2dppx){
+ body[data-frame-universe="blade"][data-frame139-theme="blade"][data-frame136-world="blade"][data-frame-section="discover"],body[data-frame-universe="blade"][data-frame139-theme="blade"][data-frame136-world="blade"][data-frame-section="schedule"]{--blade-art-native:416px}
+ body[data-frame-universe="blade"][data-frame139-theme="blade"][data-frame136-world="blade"][data-frame-section="home"]{--blade-art-native:887px}
+ body[data-frame-universe="blade"][data-frame139-theme="blade"][data-frame136-world="blade"][data-frame-section="library"]{--blade-art-native:791px}
+ body[data-frame-universe="blade"][data-frame139-theme="blade"][data-frame136-world="blade"][data-frame-section="settings"]{--blade-art-native:796px}
+}
+@media(min-resolution:3dppx){
+ body[data-frame-universe="blade"][data-frame139-theme="blade"][data-frame136-world="blade"][data-frame-section="home"]{--blade-art-native:591px}
+ body[data-frame-universe="blade"][data-frame139-theme="blade"][data-frame136-world="blade"][data-frame-section="library"]{--blade-art-native:527px}
+ body[data-frame-universe="blade"][data-frame139-theme="blade"][data-frame136-world="blade"][data-frame-section="settings"]{--blade-art-native:530px}
+ body[data-frame-universe="blade"][data-frame139-theme="blade"][data-frame136-world="blade"][data-frame-section="discover"],body[data-frame-universe="blade"][data-frame139-theme="blade"][data-frame136-world="blade"][data-frame-section="schedule"]{--blade-art-native:277px}
+}

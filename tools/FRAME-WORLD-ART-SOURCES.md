@@ -21,3 +21,6 @@ Replaced the six low-resolution UI crops with six new text-free generated artwor
 
 ## Crimson Blade 139.6
 Replaced library and Settings art with newly generated 1774-pixel-wide clean Upper Moons and Corps estate/crow illustrations. Existing dedicated Tanjiro, Hashira and Infinity Castle scenes remain. Compact secondary page headings, shared environmental artwork layer, real controls and data; no fake content. The new design is an adaptation of the approved board, not a pixel-identical screenshot.
+
+## Crimson Blade 139.7
+New standalone Home (1774×887), Upper Moons library (1582×851), and Corps estate Settings (1592×861) WebP illustrations. Discover (832×309) and Schedule (832×310) retain existing clean source art, displayed at native-resolution size with responsive pixel-density caps and edge fade. The change does not claim that these two older illustrations are higher resolution. No screenshot crops, no UI layout changes.

@@ -10,7 +10,7 @@
   "shadow": "https://images.wallpapersden.com/image/download/solo-leveling-arise-anime-gaming_bmdubmyUmZqaraWkpJRobWllrWdpZWU.jpg",
   "leaf": "./assets/frame139-leaf-home.webp",
   "voyage": "https://images6.alphacoders.com/123/1234683.jpg",
-  "blade": "./assets/frame139-blade-home.webp",
+  "blade": "./assets/frame139-blade-home.webp?v=1397",
   "curse": "https://images.alphacoders.com/128/1286721.jpg",
   "walls": "https://images7.alphacoders.com/607/607711.jpg",
   "classic": "./assets/frame-139-eclipse.svg"
