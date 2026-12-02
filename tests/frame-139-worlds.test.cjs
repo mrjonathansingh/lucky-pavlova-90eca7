@@ -54,5 +54,6 @@ test('139.5 Crimson Blade has a unique clean local illustration per page and ful
  assert.doesNotMatch(block,/contain no-repeat|grid-row:1/);
  assert.doesNotMatch(block,/data-frame-universe="(?:shadow|leaf|voyage|curse|walls|classic)"/);
  assert.match(js,/bladeCopy\.clear\(\)/);
- assert.match(js,/body\.dataset\.frameUniverse!=='blade'/);
+ assert.match(js,/body\.dataset\.frameUniverse==='blade'/);
+ assert.match(js,/home\.after\(trend\)/);assert.match(js,/home\.before\(trend\)/);
 });

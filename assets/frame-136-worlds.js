@@ -97,13 +97,23 @@
 
  // Crimson Blade copy only: native DOM remains real and all original labels restore on exit.
  const bladeCopy=new Map();
+ let bladeMovedTrending=false;
+ function bladeHomeOrder(active){
+  const home=document.getElementById('frame-home'),trend=document.querySelector('.app>.frame-trending');
+  if(!home||!trend||home.parentNode!==trend.parentNode)return;
+  if(active){
+   if(trend.compareDocumentPosition(home)&Node.DOCUMENT_POSITION_FOLLOWING){home.after(trend);bladeMovedTrending=true}
+  }else if(bladeMovedTrending){home.before(trend);bladeMovedTrending=false}
+ }
  function bladeLabel(node,value){
   if(!node)return;
   if(!bladeCopy.has(node))bladeCopy.set(node,node.innerHTML);
   if(node.textContent!==value)node.textContent=value;
  }
  function bladeTitles(){
-  if(body.dataset.frameUniverse!=='blade'){
+  const active=body.dataset.frameUniverse==='blade';
+  bladeHomeOrder(active);
+  if(!active){
    for(const [node,original] of bladeCopy){if(node.isConnected)node.innerHTML=original}
    bladeCopy.clear();return;
   }
