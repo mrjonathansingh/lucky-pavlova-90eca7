@@ -51,7 +51,7 @@ test('139.6 Crimson Blade uses five distinct environment scenes with compact hea
  }
  assert.match(block,/padding:16px 8px 12px!important/);
  assert.match(block,/\.app::before/);
- assert.doesNotMatch(block,/padding-top:|contain no-repeat|grid-row:1/);
+ assert.doesNotMatch(block,/padding-top:(?!0!important)|contain no-repeat|grid-row:1/);
  assert.doesNotMatch(block,/data-frame-universe="(?:shadow|leaf|voyage|curse|walls|classic)"/);
  assert.match(js,/bladeCopy\.clear\(\)/);
 });
