@@ -39,7 +39,7 @@ import java.util.Map;
 public class MainActivity extends Activity {
     private static final String SITE_HOST = "mrjonathansingh.github.io";
     private static final String SITE_PATH = "/lucky-pavlova-90eca7/";
-    private static final String HOME = "https://" + SITE_HOST + SITE_PATH + "?v=132";
+    private static final String HOME = "https://" + SITE_HOST + SITE_PATH + "?v=134";
     private WebView web;
     private FramePosterCache posterCache;
     private LinearLayout connectionError;
@@ -94,6 +94,19 @@ public class MainActivity extends Activity {
                 runOnUiThread(() -> saveFrameBackup(json));
             }
         }, "FRAMEAndroidBackup");
+        web.addJavascriptInterface(new Object() {
+            @JavascriptInterface public void configure(String json, boolean prompt) {
+                runOnUiThread(() -> {
+                    if (web == null) return;
+                    Uri here=Uri.parse(web.getUrl()==null?"":web.getUrl());
+                    if (!"https".equalsIgnoreCase(here.getScheme()) || !SITE_HOST.equalsIgnoreCase(here.getHost()) || here.getPath()==null || !here.getPath().startsWith(SITE_PATH)) return;
+                    if (!FrameEpisodeAlertJob.configure(MainActivity.this,json)) return;
+                    if (prompt && android.os.Build.VERSION.SDK_INT>=33 &&
+                        checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS)!=android.content.pm.PackageManager.PERMISSION_GRANTED)
+                        requestPermissions(new String[]{android.Manifest.permission.POST_NOTIFICATIONS},1340);
+                });
+            }
+        }, "FRAMEAndroidAlerts");
         web.setWebChromeClient(new WebChromeClient() {
             @Override
             public boolean onShowFileChooser(WebView view, ValueCallback<Uri[]> filePathCallback,
@@ -213,7 +226,7 @@ public class MainActivity extends Activity {
         connectionError.setBackgroundColor(Color.rgb(7, 9, 18));
 
         TextView headline = new TextView(this);
-        headline.setText("FRAME. 132");
+        headline.setText("FRAME. 134");
         headline.setTextColor(Color.rgb(207, 169, 255));
         headline.setTextSize(28f);
         headline.setGravity(Gravity.CENTER);

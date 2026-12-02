@@ -1,0 +1,18 @@
+/* FRAME 134 — a quiet bell and compact episode inbox. */
+.app>header.top #frame134-bell{position:absolute!important;top:18px!important;right:132px!important;z-index:8!important;display:grid!important;place-items:center;width:44px;height:44px;min-height:44px;padding:0!important;border-radius:50%;border:1px solid #a888d377;background:#151122e8;color:#f1e4ff;box-shadow:none;cursor:pointer}
+#frame134-bell span{position:absolute;right:-3px;top:-3px;min-width:19px;height:19px;padding:0 3px;border-radius:20px;background:#9b57e8;color:white;font:700 10px/19px sans-serif;text-align:center}
+#frame134-bell span[hidden]{display:none!important}
+.frame134-backdrop{position:fixed;inset:0;z-index:2147483001;background:#080611bb;display:flex;align-items:flex-start;justify-content:center;padding:clamp(12px,4vw,35px);overflow:auto}
+.frame134-panel{width:min(100%,470px);max-height:85dvh;overflow:auto;box-sizing:border-box;background:#151120;border:1px solid #8c65bd80;border-radius:19px;padding:20px;display:grid;gap:15px;color:#f6edff;font-family:inherit;box-shadow:0 20px 60px #0009}
+.frame134-panel header{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.frame134-panel h2{font-size:23px;margin:0;font-weight:750}
+.frame134-panel button{min-height:40px;padding:8px 12px;border-radius:9px;border:1px solid #8c65bd66;background:#2a1b43;color:#f6edff;font:inherit;font-size:12px;cursor:pointer}
+.frame134-panel header button{font-size:22px;min-width:40px}
+.frame134-toggle{display:flex;justify-content:space-between;align-items:center;gap:14px;background:#21182e;border-radius:12px;padding:13px;cursor:pointer}
+.frame134-toggle span{display:grid;gap:4px}
+.frame134-toggle input{width:24px;height:24px;accent-color:#a665ef;flex:none}
+.frame134-panel small,.frame134-panel p{font-size:12px;color:#c2b5d3;line-height:1.5;margin:0}
+.frame134-actions{display:flex;gap:8px;flex-wrap:wrap}
+.frame134-alert-row{padding:12px 0;border-top:1px solid #ffffff13;display:grid;gap:5px}
+.frame134-alert-row.unread strong::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:#b07afa;margin:0 8px 2px 0}
+@media(max-width:420px){.app>header.top #frame134-bell{right:108px!important;top:15px!important;width:38px;height:38px;min-height:38px}.app>header.top #frame134-bell svg{width:20px;height:20px}}
