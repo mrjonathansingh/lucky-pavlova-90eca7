@@ -46,7 +46,3 @@ body.frame135-settings-mode nav.bottom>button[data-nav="settings"].on{background
  #frame135-settings{padding:25px 3px 30px;gap:22px}
 }
 @media(max-width:350px){body nav.bottom>button[data-nav]{font-size:9px!important;padding-inline:1px!important}}
-
-/* Settings navigation isolation: no earlier screen can remain visible under Settings. */
-body.frame135-settings-mode[data-frame-section="settings"] .app>*:not(#frame135-settings){display:none!important}
-body.frame135-settings-mode[data-frame-section="settings"] #frame135-settings:not([hidden]){display:grid!important}

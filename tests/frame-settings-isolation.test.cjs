@@ -1,7 +1,15 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const read=p=>fs.readFileSync(path.join(__dirname,'..',p),'utf8');
-test('Settings clears the preceding screen modes before opening',()=>{
+test('Recovery restores original Home and world picker instead of loading FRAME 137',()=>{
+ const html=read('index.html'),home=read('assets/frame-features.js');
+ assert.doesNotMatch(html,/frame-137-home/);
+ assert.match(home,/class="frame-feature"/);
+ assert.match(home,/className='frame-trending'/);
+ assert.doesNotMatch(home,/frame137RenderHome/);
+ assert.match(read('assets/frame-135-settings.css'),/body\.frame135-settings-mode \.app>\*:not\(#frame135-settings\)/);
+});
+test('Settings clears preceding modes before opening',()=>{
  const js=read('assets/frame-135-settings.js');
  const fn=js.slice(js.indexOf(' function open(){'),js.indexOf(' function close(){'));
  const classes=new Set(['frame-home-mode','frame-library-mode','frame-discover-mode','frame-search-mode']);
@@ -10,10 +18,4 @@ test('Settings clears the preceding screen modes before opening',()=>{
  const page={hidden:true},form={hidden:false},nav={querySelectorAll:()=>[other,tab]};
  const open=new Function('document','page','form','nav','tab','refreshProfile','refreshAlerts','window',fn+';return open')({body},page,form,nav,tab,()=>{},()=>{},{scrollTo(){}});
  open();assert.deepEqual([...classes],['frame135-settings-mode']);assert.equal(body.dataset.frameSection,'settings');assert.equal(page.hidden,false);
-});
-test('Home rules do not leak into Settings and 137 Settings artwork overrides are gone',()=>{
- const css=read('assets/frame-137-home.css');
- assert.doesNotMatch(css,/frame135-heading|frame135-group|#frame-universe-picker/);
- assert.match(css,/body\.frame-home-mode\[data-frame-universe\]\[data-frame-section="home"\] \.app>header\.top/);
- assert.match(read('assets/frame-135-settings.css'),/body\.frame135-settings-mode\[data-frame-section="settings"\] \.app>\*:not\(#frame135-settings\)/);
 });

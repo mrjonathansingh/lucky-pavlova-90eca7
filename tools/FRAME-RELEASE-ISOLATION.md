@@ -10,4 +10,4 @@ Protected behavior: saved watchlist IDs and progress; ratings and collections; i
 
 Release gate: run all Node tests and syntax checks; compare at mobile and desktop widths; check all five tabs in both directions, return from detail screens, test backup/restore with fixture data, and check artwork across worlds. Verify Android compilation and signing continuity; actual device results require device testing. Never claim these checks passed without evidence. User approves the preview before main is updated. Keep recovery commits unchanged.
 
-Current fix scope: restore Settings and world chooser styling from FRAME 136, clear other navigation modes when Settings opens, restrict Home selectors to Home. No version bump or main update in this candidate.
+Current recovery scope: restore FRAME 136 Home, Settings and world picker from actual source; remove FRAME 137 Home scripts/styles; retain Settings mode fix. Candidate build 138 avoids APK downgrades and stale caches. No main update until user approval. Verify artwork, tab switching and APK before claiming stability.

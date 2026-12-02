@@ -18,7 +18,6 @@
  };
  const nameFor=id=>choices.find(x=>x.id===id)?.name||choices[0].name;
  const artFor=id=>id==='shadow'?localShadow:valid(cache[id]?.url)?cache[id].url:'';
- window.frame137WorldArt=artFor;
  function setArt(node,url){
   if(!node)return;
   if(url)node.style.setProperty('--frame136-art','url('+JSON.stringify(url)+')');
@@ -53,7 +52,7 @@
      cache[w.id]={url,time:Date.now()};
     }
     try{localStorage.setItem(KEY,JSON.stringify(cache))}catch{}
-    apply();window.dispatchEvent(new Event('frame:world-art-ready'));
+    apply();
    }catch{}finally{clearTimeout(timer)}
   })();
   try{await running}finally{running=null}
