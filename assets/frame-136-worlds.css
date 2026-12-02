@@ -218,3 +218,74 @@ body[data-frame-universe]:not([data-frame-universe="shadow"])[data-frame-section
  #frame-universe-picker.frame139-worlds .frame-universe-options>button{min-height:125px!important}
  body[data-frame-universe]:not([data-frame-universe="shadow"])[data-frame-section="home"] #frame-home>.frame-landing-heading{padding:16px 12px!important;min-height:235px}
 }
+
+/* FRAME 139.3 — Hidden Village, approved forest-and-waterfall artwork.
+   Only this world is affected. Every image is a separate local asset.
+   Decorative art is a dedicated layout item, not a layer behind controls. */
+body[data-frame-universe="leaf"][data-frame-section] #frame-world-backdrop{
+ background:radial-gradient(ellipse at 85% 2%,#34492a70,transparent 52%),linear-gradient(180deg,#0c171b,var(--frame139-night))!important;
+}
+body[data-frame-universe="leaf"][data-frame-section] #frame-world-backdrop::after{background:none!important}
+body[data-frame-universe="leaf"][data-frame-section] .app::before{display:none!important;content:none!important}
+body[data-frame-universe="leaf"][data-frame-section="home"] #frame-home>.frame-landing-heading{
+ display:grid!important;grid-template-columns:minmax(0,1fr) auto;gap:12px 14px;align-items:center!important;
+ min-height:0!important;overflow:hidden;padding:0 0 16px!important;
+ background:linear-gradient(150deg,#122626,#0b1519 80%)!important;
+ border:1px solid var(--frame136-edge);border-radius:18px!important;
+}
+body[data-frame-universe="leaf"][data-frame-section="home"] #frame-home>.frame-landing-heading::before{
+ content:"";display:block!important;grid-column:1/-1;grid-row:1;
+ width:100%;aspect-ratio:530/492;min-height:0;
+ background:#0b1e25 url("./frame139-leaf-home.webp") center/contain no-repeat!important;
+ opacity:1!important;position:static!important;inset:auto!important;pointer-events:none;
+ border-radius:17px 17px 0 0;
+}
+body[data-frame-universe="leaf"][data-frame-section="home"] #frame-home>.frame-landing-heading>div{
+ grid-column:1;grid-row:2;min-width:0;padding:0 0 0 15px;
+}
+body[data-frame-universe="leaf"][data-frame-section="home"] #frame-home>.frame-landing-heading>.frame-world-toggle{
+ grid-column:2;grid-row:2;align-self:center!important;justify-self:end;margin-right:15px!important;
+ max-width:100%;white-space:normal;line-height:1.25;
+}
+body[data-frame-universe="leaf"][data-frame-section="home"] #frame-home>.frame-landing-heading h1{margin:4px 0!important;font-size:clamp(25px,6vw,38px)!important;line-height:1.1!important}
+body[data-frame-universe="leaf"][data-frame-section="home"] #frame-home>.frame-landing-heading p{font-size:13px!important;line-height:1.35!important}
+body[data-frame-universe="leaf"][data-frame-section="home"] .frame-feature-empty{background:linear-gradient(135deg,#172a21,#0b171b)!important}
+body[data-frame-universe="leaf"][data-frame-section="discover"] .hero{--leaf-picture:url("./frame139-leaf-discover.webp");--leaf-ratio:253/203}
+body[data-frame-universe="leaf"][data-frame-section="schedule"] #frame108-calendar>header{--leaf-picture:url("./frame139-leaf-schedule.webp");--leaf-ratio:553/186}
+body[data-frame-universe="leaf"][data-frame-section="library"] .frame106-library-title{--leaf-picture:url("./frame139-leaf-library.webp");--leaf-ratio:510/480}
+body[data-frame-universe="leaf"][data-frame-section="settings"] #frame135-settings>.frame135-heading{--leaf-picture:url("./frame139-leaf-settings.webp");--leaf-ratio:354/147}
+body[data-frame-universe="leaf"][data-frame-section="discover"] .hero,
+body[data-frame-universe="leaf"][data-frame-section="schedule"] #frame108-calendar>header,
+body[data-frame-universe="leaf"][data-frame-section="library"] .frame106-library-title,
+body[data-frame-universe="leaf"][data-frame-section="settings"] #frame135-settings>.frame135-heading{
+ display:grid!important;grid-template-columns:minmax(0,1fr);gap:6px;align-items:start!important;
+ position:relative;min-height:0!important;padding:0 0 15px!important;overflow:hidden;
+ background:linear-gradient(150deg,#172921,#0b151b)!important;border:1px solid var(--frame136-edge);border-radius:15px!important;
+}
+body[data-frame-universe="leaf"][data-frame-section="discover"] .hero::before,
+body[data-frame-universe="leaf"][data-frame-section="schedule"] #frame108-calendar>header::before,
+body[data-frame-universe="leaf"][data-frame-section="library"] .frame106-library-title::before,
+body[data-frame-universe="leaf"][data-frame-section="settings"] #frame135-settings>.frame135-heading::before{
+ content:"";display:block!important;grid-column:1/-1;grid-row:1;
+ width:100%;aspect-ratio:var(--leaf-ratio);max-height:265px;
+ position:static!important;inset:auto!important;pointer-events:none;opacity:1!important;
+ background:#0b1b21 var(--leaf-picture) center/contain no-repeat!important;
+ border-radius:14px 14px 0 0;
+}
+body[data-frame-universe="leaf"][data-frame-section="discover"] .hero>*,
+body[data-frame-universe="leaf"][data-frame-section="schedule"] #frame108-calendar>header>*,
+body[data-frame-universe="leaf"][data-frame-section="library"] .frame106-library-title>*,
+body[data-frame-universe="leaf"][data-frame-section="settings"] #frame135-settings>.frame135-heading>*{margin-left:14px!important;margin-right:14px!important}
+body[data-frame-universe="leaf"][data-frame-section="settings"] #frame135-settings>.frame135-heading::before{max-height:144px}
+@media(min-width:700px){
+ body[data-frame-universe="leaf"][data-frame-section="home"] #frame-home>.frame-landing-heading{
+  grid-template-columns:minmax(0,54%) minmax(0,46%);grid-template-rows:1fr auto 1fr;gap:8px 0;padding:0!important;
+ }
+ body[data-frame-universe="leaf"][data-frame-section="home"] #frame-home>.frame-landing-heading::before{grid-column:1;grid-row:1/4;max-height:410px;border-radius:17px 0 0 17px}
+ body[data-frame-universe="leaf"][data-frame-section="home"] #frame-home>.frame-landing-heading>div{grid-column:2;grid-row:2;padding:16px 22px 0}
+ body[data-frame-universe="leaf"][data-frame-section="home"] #frame-home>.frame-landing-heading>.frame-world-toggle{grid-column:2;grid-row:3;justify-self:start;align-self:start!important;margin:8px 22px 16px!important}
+}
+@media(max-width:390px){
+ body[data-frame-universe="leaf"][data-frame-section="home"] #frame-home>.frame-landing-heading{grid-template-columns:minmax(0,1fr)}
+ body[data-frame-universe="leaf"][data-frame-section="home"] #frame-home>.frame-landing-heading>.frame-world-toggle{grid-column:1;grid-row:3;justify-self:start;margin:0 15px!important}
+}

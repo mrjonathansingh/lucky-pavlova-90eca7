@@ -26,3 +26,17 @@ test('cinematic alternate-world art is applied on each primary section, not on S
  assert.doesNotMatch(js,/fetch\(/);
  for(const id of ['shadow','leaf','voyage','blade','curse','walls','classic'])assert.ok(js.includes('"'+id+'":'));
 });
+
+test('139.3 uses five distinct local Hidden Village assets, separated from screen controls',()=>{
+ const css=read('assets/frame-136-worlds.css'),js=read('assets/frame-136-worlds.js');
+ const block=css.split('/* FRAME 139.3')[1];
+ assert.match(js,/"leaf": "\.\/assets\/frame139-leaf-home\.webp"/);
+ for(const section of ['home','discover','schedule','library','settings']){
+  assert.ok(block.includes('[data-frame-universe="leaf"][data-frame-section="'+section+'"]'));
+  assert.ok(block.includes('frame139-leaf-'+section+'.webp'));
+  assert.ok(fs.statSync(path.join(__dirname,'..','assets/frame139-leaf-'+section+'.webp')).size>1000);
+ }
+ assert.match(block,/center\/contain no-repeat!important/);
+ assert.match(block,/grid-row:1/);
+ assert.doesNotMatch(block,/data-frame-universe="shadow"/);
+});

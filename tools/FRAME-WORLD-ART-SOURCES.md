@@ -3,9 +3,12 @@
 These external illustrations are visual test references, not a representation of commercial-use rights. Check permissions before distributing commercially. The beta uses remote artwork and local gradient fallbacks; the exact generated previews are not embedded.
 
 - shadow: https://images.wallpapersden.com/image/download/solo-leveling-arise-anime-gaming_bmdubmyUmZqaraWkpJRobWllrWdpZWU.jpg
-- leaf: https://panelsaga.com/media/wallpapers/Naruto_Sunrise_Over_Konoha_Wallpaper_4K.png
+- leaf: local generated preview art (see below)
 - voyage: https://images6.alphacoders.com/123/1234683.jpg
 - blade: https://cdn.fondecranvip.com/2025/07/u5MfhAf1-fond-decran-Tanjiro-Kamado-51.webp
 - curse: https://images.alphacoders.com/128/1286721.jpg
 - walls: https://images7.alphacoders.com/607/607711.jpg
 - classic: ./assets/frame-139-eclipse.svg
+
+## Hidden Village 139.3
+Home: third approved forest/waterfall preview. Discover: village/Hokage monument from full-app preview. Schedule: burning-orange sunset from first Home preview. My List: seated Naruto overlooking sunset village from first of the three alternate Home previews. Settings: Naruto and village from the original world selector. All are cropped decorative art, not embedded app screenshots or controls; no remote art URLs are used for this world. Commercial anime-IP clearance remains separate.

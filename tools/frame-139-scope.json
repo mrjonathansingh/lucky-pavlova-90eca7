@@ -7,7 +7,12 @@
     "index.html",
     "tests/frame-139-worlds.test.cjs",
     "tests/frame-136.test.cjs",
-    "tools/FRAME-WORLD-ART-SOURCES.md"
+    "tools/FRAME-WORLD-ART-SOURCES.md",
+    "assets/frame139-leaf-home.webp",
+    "assets/frame139-leaf-discover.webp",
+    "assets/frame139-leaf-schedule.webp",
+    "assets/frame139-leaf-library.webp",
+    "assets/frame139-leaf-settings.webp"
   ],
-  "approvalNote": "User requested richer cinematic anime worlds as previewed across Home, Discover, Schedule, My List and Settings. Changes limited to theme art, theme styling and related tests/build label; original Shadow screens, data and existing functional controllers remain unchanged."
+  "approvalNote": "User requested richer cinematic anime worlds as previewed across Home, Discover, Schedule, My List and Settings. Changes limited to theme art, theme styling and related tests/build label; original Shadow screens, data and existing functional controllers remain unchanged. User selected the third Hidden Village forest-and-waterfall preview; embed five distinct local crops from generated previews and dedicate visible art areas to each of its five screens. No other world visual changes in this revision."
 }
