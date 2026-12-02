@@ -69,6 +69,7 @@
     try{
       localStorage.setItem(scheduleStorageKey,
         JSON.stringify({key,time:Date.now(),complete,entries:all}));
+      window.dispatchEvent(new Event('frame:schedule-cache-updated'));
     }catch{}
   };
   const storedSchedule=(()=>{

@@ -113,6 +113,7 @@ setTimeout(jump,100);
 }
 function render(){
 frame115HomeSnapshot=frame115HomeSignature();
+if(window.frame137RenderHome){window.frame137RenderHome();return}
 const all=groups(),watching=all.filter(g=>g.items.some(a=>a.status==='Watching')),planned=all.filter(g=>g.items.some(a=>a.status==='Plan to Watch')),completed=all.filter(g=>g.items.every(a=>a.status==='Completed'));
 const watchingQueue=[...watching.filter(g=>g.items.some(a=>Number(a.watched)>0)),...watching.filter(g=>!g.items.some(a=>Number(a.watched)>0))];
 const current=watchingQueue.length?watchingQueue[featuredIndex%watchingQueue.length]:null;
@@ -140,6 +141,7 @@ if(section==='search'){const input=document.getElementById('query');input?.focus
 else window.scrollTo({top:0,behavior:'auto'});
 },true);
 home.addEventListener('click',e=>{
+ if(home.classList.contains('frame137-home'))return;
  const page=e.target.closest('[data-home-feature-prev],[data-home-feature-next]');
  if(page){
   const total=groups().filter(g=>g.items.some(a=>a.status==='Watching')).length;
@@ -154,7 +156,7 @@ else{navigate('discover');document.querySelector('.tabs [data-view="discover"]')
 });
 let swipeStart=null;
 home.addEventListener('touchstart',e=>{
- if(!e.target.closest('.frame-feature:not(.frame-feature-empty)')||e.touches.length!==1)return;
+ if(home.classList.contains('frame137-home')||!e.target.closest('.frame-feature:not(.frame-feature-empty)')||e.touches.length!==1)return;
  swipeStart={x:e.touches[0].clientX,y:e.touches[0].clientY};
 },{passive:true});
 home.addEventListener('touchend',e=>{
@@ -256,7 +258,7 @@ if(!shelf){shelf=document.createElement('div');shelf.className='frame-trending-s
 shelf.innerHTML=list.map((a,i)=>'<button class="frame-trending-mini '+(i===index?'active':'')+'" data-trend-index="'+i+'"><span class="frame-trending-mini-cover"><img src="'+esc(a.coverImage?.large||'')+'" alt="" loading="lazy" referrerpolicy="no-referrer"></span><span class="frame-trending-mini-copy"><small>0'+(i+1)+' / TRENDING</small><strong>'+esc(a.title?.english||a.title?.romaji||'Anime')+'</strong></span></button>').join('');
 }
 function change(n){if(!list.length)return;index=(n+list.length)%list.length;display();renderShelf()}
-function start(){clearInterval(interval);if(window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;interval=setInterval(()=>{if(!document.hidden&&document.body.classList.contains('frame-home-mode'))change(index+1)},6500)}
+function start(){clearInterval(interval);if(window.frame137RenderHome)return;if(window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;interval=setInterval(()=>{if(!document.hidden&&document.body.classList.contains('frame-home-mode'))change(index+1)},6500)}
 section.addEventListener('click',e=>{
 if(e.target.closest('[data-trend-next]')){change(index+1);start()}
 else if(e.target.closest('[data-trend-prev]')){change(index-1);start()}
@@ -270,7 +272,7 @@ try{
 const query='query { Page(page:1,perPage:7) { media(type:ANIME,sort:TRENDING_DESC,isAdult:false) { id title { english romaji } coverImage { extraLarge large } bannerImage episodes format seasonYear description(asHtml:false) } } }';
 const r=await fetch('https://graphql.anilist.co',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({query}),signal:controller.signal});
 if(!r.ok)throw Error('Anime feed unavailable');const json=await r.json();list=(json.data?.Page?.media||[]).filter(a=>a.coverImage?.large);if(!list.length)throw Error('No trending data');
-display();renderShelf();start();
+display();renderShelf();start();window.frame137Trending=list;window.dispatchEvent(new Event('frame:trending-ready'));
 }catch(e){section.querySelector('.frame-trending-stage').innerHTML='<div class="frame-trending-placeholder">Trending anime is temporarily unavailable. <button data-trend-retry>Try again</button></div>'}
 finally{clearTimeout(timeout)}
 }

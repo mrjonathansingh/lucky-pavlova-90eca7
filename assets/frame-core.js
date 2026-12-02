@@ -1035,6 +1035,7 @@ async function hydrateSavedSeason(entry,requestedId){
   }
  }finally{frameMetadataRequests.delete(id)}
 }
+window.frame137OpenSeries=(key,seasonId)=>openSeries(key,seasonId);
 function openSeries(key,requestedSeasonId){
 const g=groups().find(x=>x.key===key);if(!g)return;activeKey=key;
 const first=[...g.items].sort((x,y)=>(x.startYear||0)-(y.startYear||0))[0];
