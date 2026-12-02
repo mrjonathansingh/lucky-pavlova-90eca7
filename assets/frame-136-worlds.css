@@ -59,3 +59,68 @@ body[data-frame-universe]:not([data-frame-universe="shadow"])[data-frame-section
 body[data-frame-universe]:not([data-frame-universe="shadow"])[data-frame-section] #details :is(.frame-series-hero-meter span,.frame-progress-bar>div){background:var(--frame136-accent)!important}
 body[data-frame-universe]:not([data-frame-universe="shadow"])[data-frame-section] #details .frame-episode.watched .frame-episode-check{background:var(--frame136-edge)!important;border-color:var(--frame136-accent)!important}
 body[data-frame-universe]:not([data-frame-universe="shadow"])[data-frame-section] #details .frame131-title-hero .frame-series-content::before{background:var(--frame136-accent)!important}
+
+/* FRAME 139: only the anime-world chooser and alternate-world art.
+   Do not modify Shadow Monarch, the Home layout, Settings page, or nav. */
+#frame-universe-picker.frame139-worlds:not([hidden]){
+ top:clamp(10px,3vh,28px)!important;max-height:calc(100dvh - 24px)!important;
+ width:min(800px,calc(100vw - 24px))!important;overflow-y:auto;overscroll-behavior:contain;
+ background:linear-gradient(180deg,#1d142d 0%,#100d19 240px)!important;
+ padding:18px!important;scrollbar-width:thin;scrollbar-color:#7855a4 transparent;
+}
+#frame-universe-picker.frame139-worlds .frame-universe-head{
+ position:relative;isolation:isolate;min-height:98px;align-items:center;
+ padding:14px 0 14px 13px;border-left:3px solid #b879fa;
+}
+#frame-universe-picker.frame139-worlds .frame-universe-head::before{
+ content:"";position:absolute;inset:-18px -18px -28px 0;z-index:-1;pointer-events:none;
+ background:linear-gradient(90deg,#100d19 0%,#100d19a0 55%,#100d1920),linear-gradient(0deg,#100d19,transparent 80%),url("./frame-114-statue.webp") right 24%/cover no-repeat;
+ opacity:.75;
+}
+#frame-universe-picker.frame139-worlds .frame-universe-head strong{font:700 clamp(24px,4.5vw,34px)/1.1 Georgia,serif;color:#fff}
+#frame-universe-picker.frame139-worlds>p{position:relative;margin:5px 0 17px;font-size:13px;color:#d5c8e5;line-height:1.45}
+#frame-universe-picker.frame139-worlds .frame-universe-options{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:12px}
+#frame-universe-picker.frame139-worlds .frame-universe-options>button{
+ display:grid!important;grid-template-columns:minmax(0,1fr) 16px;align-items:center!important;
+ box-sizing:border-box;width:100%;min-height:126px!important;aspect-ratio:auto!important;
+ padding:12px 13px 12px 43%!important;border:1px solid var(--frame136-card-accent,#ab82e5)!important;
+ background:var(--frame136-card-bg,#272039)!important;border-radius:14px!important;box-shadow:none!important;
+ transition:none!important;transform:none!important;animation:none!important;touch-action:manipulation;
+}
+#frame-universe-picker.frame139-worlds .frame136-world-art{
+ inset:0 auto 0 0;width:54%;z-index:-1;pointer-events:none;
+ background-image:linear-gradient(90deg,transparent 55%,var(--frame136-card-bg) 96%),var(--frame136-art,radial-gradient(ellipse at 20% 45%,var(--frame136-card-glow),var(--frame136-card-bg) 85%));
+ background-size:100% 100%,cover;background-position:center,center;background-repeat:no-repeat;
+}
+#frame-universe-picker.frame139-worlds .frame136-world-label{display:grid;grid-template-columns:24px minmax(0,1fr);align-items:center;gap:4px 7px;min-width:0}
+#frame-universe-picker.frame139-worlds .frame139-symbol{grid-column:1;grid-row:1;color:var(--frame136-card-accent,#c89afa);font-size:22px;line-height:1;text-align:center}
+#frame-universe-picker.frame139-worlds .frame136-world-label strong{grid-column:2;font:700 clamp(18px,3vw,25px)/1.12 Georgia,serif;color:#fff;overflow-wrap:anywhere}
+#frame-universe-picker.frame139-worlds .frame136-world-label small{grid-column:2;color:#e0d9eb;font-size:12px;font-style:italic;line-height:1.25}
+#frame-universe-picker.frame139-worlds .frame139-description{grid-column:2;color:#dfd9e8;font-size:12px;line-height:1.35}
+#frame-universe-picker.frame139-worlds .frame139-current{display:none;grid-column:2;justify-self:start;border:1px solid var(--frame136-card-accent);border-radius:999px;padding:3px 7px;font-size:10px;font-weight:700;color:#fff;background:#09081266}
+#frame-universe-picker.frame139-worlds button.active{border:2px solid var(--frame136-card-accent,#c89afa)!important;box-shadow:0 0 12px color-mix(in srgb,var(--frame136-card-accent) 35%,transparent)!important}
+#frame-universe-picker.frame139-worlds button.active .frame139-current{display:inline-block}
+#frame-universe-picker.frame139-worlds .frame136-selected{display:none!important}
+#frame-universe-picker.frame139-worlds .frame139-arrow{color:#fff;font-size:25px;justify-self:end}
+#frame-universe-picker.frame139-worlds button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+/* Alternate-world pages keep their current layout, with the selected world's
+   art behind the existing title area. No new layers on Shadow or Settings. */
+body[data-frame-universe]:not([data-frame-universe="shadow"])[data-frame-section]:not([data-frame-section="settings"]) .app::before{
+ background-image:linear-gradient(180deg,transparent 12%,var(--frame136-bg) 100%),linear-gradient(90deg,var(--frame136-bg) 0%,transparent 78%),var(--frame136-art,var(--frame139-section-art,radial-gradient(ellipse at 80% 20%,var(--frame136-glow),transparent 80%)))!important;
+ background-size:100% 100%,100% 100%,cover!important;background-position:center,center,right 30%!important;background-repeat:no-repeat!important;
+}
+body[data-frame-universe]:not([data-frame-universe="shadow"])[data-frame-section="library"] .app::before,
+body[data-frame-universe]:not([data-frame-universe="shadow"])[data-frame-section="discover"] .app::before{
+ background-image:linear-gradient(180deg,transparent 10%,var(--frame136-bg) 100%),linear-gradient(90deg,var(--frame136-bg) 0%,transparent 85%),var(--frame139-section-art,var(--frame136-art,radial-gradient(ellipse at 80% 20%,var(--frame136-glow),transparent 80%)))!important;
+}
+@media(max-width:520px){
+ #frame-universe-picker.frame139-worlds:not([hidden]){padding:13px!important}
+ #frame-universe-picker.frame139-worlds .frame-universe-head{min-height:76px}
+ #frame-universe-picker.frame139-worlds .frame-universe-options>button{padding:10px 8px 10px 39%!important;min-height:112px!important;grid-template-columns:minmax(0,1fr) 12px}
+ #frame-universe-picker.frame139-worlds .frame136-world-art{width:52%}
+ #frame-universe-picker.frame139-worlds .frame136-world-label{grid-template-columns:18px minmax(0,1fr);gap:4px}
+ #frame-universe-picker.frame139-worlds .frame139-symbol{font-size:17px}
+ #frame-universe-picker.frame139-worlds .frame136-world-label strong{font-size:17px}
+ #frame-universe-picker.frame139-worlds .frame139-description{font-size:11px}
+ #frame-universe-picker.frame139-worlds .frame136-world-label small{font-size:11px}
+}

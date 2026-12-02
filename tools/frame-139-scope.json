@@ -1,5 +1,11 @@
 {
   "baseline": "a064b0858f1345761f2bf377786681f82d18de99",
-  "approvedChanges": [],
-  "approvalNote": "No FRAME 139 feature scope approved yet."
+  "approvedChanges": [
+    "assets/frame-136-worlds.js",
+    "assets/frame-136-worlds.css",
+    "assets/frame-139-eclipse.svg",
+    "index.html",
+    "tests/frame-139-worlds.test.cjs"
+  ],
+  "approvalNote": "User requested anime worlds as previewed. Only world selector, world art, their tests and beta asset loading/build label. No changes to existing screen structure, tracking, navigation or Shadow section art."
 }
