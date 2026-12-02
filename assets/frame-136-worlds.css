@@ -408,3 +408,16 @@ body[data-frame-universe="blade"][data-frame139-theme="blade"][data-frame136-wor
 body[data-frame-universe="blade"][data-frame139-theme="blade"][data-frame136-world="blade"] nav.bottom [data-frame100-go="jinwoo"]{display:none!important}
 body[data-frame-universe="blade"][data-frame-section="home"][data-frame139-theme="blade"][data-frame136-world="blade"] #frame-home{margin-top:0!important;order:0!important}
 body[data-frame-universe="blade"][data-frame-section="home"][data-frame139-theme="blade"][data-frame136-world="blade"] .app>.frame-trending{margin-top:20px!important;order:0!important}
+
+/* Compact, honest empty watchlist state: no fabricated anime entries. */
+body[data-frame-universe="blade"][data-frame-section="home"][data-frame139-theme="blade"][data-frame136-world="blade"] #frame-home>.frame-feature.frame-feature-empty{
+ display:block!important;min-height:0!important;height:auto!important;max-height:none!important;
+ padding:0!important;border-radius:12px!important;margin:8px 0 14px!important;
+}
+body[data-frame-universe="blade"][data-frame-section="home"][data-frame139-theme="blade"][data-frame136-world="blade"] #frame-home>.frame-feature.frame-feature-empty .frame-feature-content{
+ position:relative!important;inset:auto!important;min-height:0!important;height:auto!important;
+ width:auto!important;max-width:100%!important;padding:16px!important;
+}
+body[data-frame-universe="blade"][data-frame-section="home"][data-frame139-theme="blade"][data-frame136-world="blade"] #frame-home>.frame-feature.frame-feature-empty h2{
+ font-size:clamp(20px,3vw,27px)!important;line-height:1.18!important;margin:0 0 7px!important;
+}
