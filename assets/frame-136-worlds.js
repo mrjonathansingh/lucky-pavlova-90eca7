@@ -50,8 +50,10 @@
  const artFor=id=>id==='shadow'?localShadow:cinematicArt[id]||'';
  const pickerArt=id=>id==='leaf'?'./assets/frame139-leaf-settings.webp':id==='blade'?'./assets/frame139-blade-upper-moons.webp':cinematicArt[id]||artFor(id);
  const sectionArt=id=>cinematicArt[id]||artFor(id);
+ const resolveBladeArt=url=>typeof url==='string'&&url.startsWith('./assets/frame139-blade-')?new URL(url,document.baseURI).href:url;
  function setArt(node,url){
   if(!node)return;
+  url=resolveBladeArt(url);
   if(url)node.style.setProperty('--frame136-art','url('+JSON.stringify(url)+')');
   else node.style.removeProperty('--frame136-art');
  }
@@ -67,12 +69,12 @@
   setArt(body,id==='shadow'||id==='classic'?'':artFor(id));
   // Secondary artwork is available only for non-Shadow world section backgrounds.
   const alt=id!=='shadow'&&id!=='classic'?sectionArt(id):id==='classic'?classicArt:'';
-  if(alt)body.style.setProperty('--frame139-section-art','url('+JSON.stringify(alt)+')');else body.style.removeProperty('--frame139-section-art');
+  if(alt)body.style.setProperty('--frame139-section-art','url('+JSON.stringify(resolveBladeArt(alt))+')');else body.style.removeProperty('--frame139-section-art');
   // Artwork is a presentation-only layer. No extra anime API calls or changes to data.
   body.dataset.frame139Theme=id;
   if(id!=='shadow'){
    const image=sectionArt(id);
-   body.style.setProperty('--frame139-cinematic','url('+JSON.stringify(image)+')');
+   body.style.setProperty('--frame139-cinematic','url('+JSON.stringify(resolveBladeArt(image))+')');
    body.style.setProperty('--frame139-world-name',JSON.stringify(nameFor(id)));
   }else{
    body.style.removeProperty('--frame139-cinematic');
