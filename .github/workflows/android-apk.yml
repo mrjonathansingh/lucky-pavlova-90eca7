@@ -8,7 +8,7 @@ on:
 permissions:
   contents: write
 concurrency:
-  group: frame-android-package-135
+  group: frame-android-package-136
   cancel-in-progress: true
 jobs:
   build:
@@ -27,11 +27,11 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.10.2'
-      - name: Verify FRAME 135 JavaScript and feature tests
+      - name: Verify FRAME 136 JavaScript and feature tests
         run: |
           set -euo pipefail
-          for f in assets/frame-core.js assets/frame-features.js assets/frame-101-library.js assets/frame-124-data.js assets/frame-124-ui.js assets/frame-134-alerts.js assets/frame-135-settings.js; do node --check "$f"; done
-          node --test tests/frame-124.test.cjs tests/frame-125.test.cjs tests/frame-134.test.cjs tests/frame-135.test.cjs
+          for f in assets/frame-core.js assets/frame-features.js assets/frame-101-library.js assets/frame-124-data.js assets/frame-124-ui.js assets/frame-134-alerts.js assets/frame-135-settings.js assets/frame-136-worlds.js; do node --check "$f"; done
+          node --test tests/frame-124.test.cjs tests/frame-125.test.cjs tests/frame-134.test.cjs tests/frame-135.test.cjs tests/frame-136.test.cjs
       - name: Bundle FRAME website into the APK
         run: |
           set -euo pipefail
@@ -79,28 +79,28 @@ jobs:
           else
             gradle --no-daemon assembleDebug
           fi
-      - name: Prepare FRAME 135 APK
+      - name: Prepare FRAME 136 APK
         run: |
           set -euo pipefail
           if [ "${FRAME_RELEASE_SIGNED:-false}" = true ]; then
-            cp android/app/build/outputs/apk/release/app-release.apk FRAME-135.apk
+            cp android/app/build/outputs/apk/release/app-release.apk FRAME-136.apk
           else
-            cp android/app/build/outputs/apk/debug/app-debug.apk FRAME-135.apk
+            cp android/app/build/outputs/apk/debug/app-debug.apk FRAME-136.apk
           fi
-          test -s FRAME-135.apk
+          test -s FRAME-136.apk
           # Record the actual signing certificate so builds can be compared.
           APKSIGNER="$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -1)"
           test -x "$APKSIGNER"
-          "$APKSIGNER" verify --print-certs FRAME-135.apk > FRAME-135-cert.txt
-          test -s FRAME-135-cert.txt
+          "$APKSIGNER" verify --print-certs FRAME-136.apk > FRAME-136-cert.txt
+          test -s FRAME-136-cert.txt
           echo "APK signing details:"
-          cat FRAME-135-cert.txt
+          cat FRAME-136-cert.txt
       - uses: actions/upload-artifact@v4
         with:
-          name: FRAME-135-Android-APK
+          name: FRAME-136-Android-APK
           path: |
-            FRAME-135.apk
-            FRAME-135-cert.txt
+            FRAME-136.apk
+            FRAME-136-cert.txt
           retention-days: 30
       - name: Publish direct APK download
         env:
@@ -116,8 +116,8 @@ jobs:
           fi
           # Never replace an existing release APK: a new runner can produce
           # a DIFFERENT debug signing certificate even for identical source.
-          if gh release view frame-135-android >/dev/null 2>&1; then
-            echo "::notice::FRAME 135 release already exists; refusing to overwrite its signed APK."
+          if gh release view frame-136-android >/dev/null 2>&1; then
+            echo "::notice::FRAME 136 release already exists; refusing to overwrite its signed APK."
             exit 0
           fi
           if [ "${FRAME_RELEASE_SIGNED:-false}" = true ]; then
@@ -125,8 +125,8 @@ jobs:
           else
             CHANNEL="DEBUG TEST BUILD — NOT SAFE AS AN IN-PLACE UPDATE"
           fi
-          gh release create frame-135-android FRAME-135.apk \
-            --title "FRAME 135 — $CHANNEL" \
-            --notes "FRAME 135 APK. Dedicated Settings navigation with a local profile, notifications, anime worlds and existing backup/import tools. Data-safe upgrade from FRAME 115–122 is NOT guaranteed because previous builds used ephemeral debug keys. Back up first; see tools/ANDROID-SIGNING-AND-DATA-RECOVERY.md. Channel: $CHANNEL. Permanent signing requires encrypted keystore secrets." \
+          gh release create frame-136-android FRAME-136.apk \
+            --title "FRAME 136 — $CHANNEL" \
+            --notes "FRAME 136 APK. Seven selectable anime-inspired worlds with artwork picker, world-specific palettes and the original Shadow Monarch section art. Data-safe upgrade from FRAME 115–122 is NOT guaranteed because previous builds used ephemeral debug keys. Back up first; see tools/ANDROID-SIGNING-AND-DATA-RECOVERY.md. Channel: $CHANNEL. Permanent signing requires encrypted keystore secrets." \
             --prerelease \
             --target "${{ github.sha }}"

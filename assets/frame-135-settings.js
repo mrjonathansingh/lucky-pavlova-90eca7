@@ -22,7 +22,7 @@
  '<form class="frame135-profile-editor" hidden><label>Display name<input name="displayName" maxlength="32" required autocomplete="nickname"></label><div><button type="submit">Save</button><button type="button" data-setting="cancel-profile">Cancel</button></div><small>No online account or cloud sync is connected yet.</small></form>'+
  '<section class="frame135-group"><h2>Preferences</h2><div>'+row('notifications','bell','Notifications','Episode alerts &amp; inbox')+row('worlds','world','Anime worlds','Choose your theme')+'</div></section>'+
  '<section class="frame135-group"><h2>Your data</h2><div>'+row('backup','backup','Export backup','Save your anime and watch progress')+row('restore','restore','Import backup','Restore from a FRAME JSON file')+'</div><p>Import merges into your existing library. It does not delete saved anime.</p></section>'+
- '<section class="frame135-group"><h2>About</h2><div>'+row('about','info','FRAME','Version &amp; storage information')+'</div><p class="frame135-about" hidden>FRAME 135 · Your personal anime tracker. Anime information from AniList and Jikan / MyAnimeList. Your data is stored on this device; export a backup before changing devices or reinstalling.</p></section>';
+ '<section class="frame135-group"><h2>About</h2><div>'+row('about','info','FRAME','Version &amp; storage information')+'</div><p class="frame135-about" hidden>FRAME 136 · Your personal anime tracker. Anime information from AniList and Jikan / MyAnimeList. Your data is stored on this device; export a backup before changing devices or reinstalling.</p></section>';
  app.append(page);
  const form=page.querySelector('form'),name=page.querySelector('[data-profile-name]');
  const input=form.elements.displayName;

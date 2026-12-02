@@ -716,20 +716,24 @@ window.frameCycleWorld();
 'use strict';
 const KEY='frame_selected_universe_v1';
 const choices=[
-{id:'shadow',name:'Shadow Monarch',tag:'Solo Leveling inspired',message:'The shadows await your command.'},
-{id:'leaf',name:'Hidden Village',tag:'Naruto inspired',message:'Your next mission is ready.'},
-{id:'voyage',name:'Grand Voyage',tag:'One Piece inspired',message:'Set a course for your next anime.'},
+{id:'shadow',name:'Shadow Monarch',tag:'Solo Leveling inspired',message:'The shadows await your command.',mal:52299},
+{id:'leaf',name:'Hidden Village',tag:'Naruto inspired',message:'Your next mission is ready.',mal:20},
+{id:'voyage',name:'Grand Voyage',tag:'One Piece inspired',message:'Set a course for your next anime.',mal:21},
+{id:'blade',name:'Crimson Blade',tag:'Demon Slayer inspired',message:'A new dawn awaits.',mal:38000},
+{id:'curse',name:'Cursed Realm',tag:'Jujutsu Kaisen inspired',message:'Enter the domain.',mal:40748},
+{id:'walls',name:'Beyond the Walls',tag:'Attack on Titan inspired',message:'Explore beyond the horizon.',mal:16498},
 {id:'classic',name:'FRAME Original',tag:'Cinematic anime library',message:'Your anime world, your rules.'}
 ];
+window.frame136WorldChoices=choices;
 let chosen='shadow';try{chosen=localStorage.getItem(KEY)||'shadow'}catch{}
 if(!choices.some(x=>x.id===chosen))chosen='shadow';
-const panel=document.createElement('div');panel.id='frame-universe-picker';panel.hidden=true;panel.innerHTML='<div class="frame-universe-head"><strong>Choose your anime world</strong><button type="button" data-universe-close aria-label="Close worlds">×</button></div><p>Change your atmosphere anytime. Your saved anime stays exactly as it is.</p><div class="frame-universe-options">'+choices.map(x=>'<button type="button" data-universe="'+x.id+'"><strong>'+x.name+'</strong><small>'+x.tag+'</small></button>').join('')+'</div>';
+const panel=document.createElement('div');panel.id='frame-universe-picker';panel.hidden=true;panel.innerHTML='<div class="frame-universe-head"><div><small>FRAME · WORLDS</small><strong>Choose your world</strong></div><button type="button" data-universe-close aria-label="Close worlds">×</button></div><p>Change the atmosphere, not your collection.</p><div class="frame-universe-options">'+choices.map(x=>'<button type="button" data-universe="'+x.id+'" aria-pressed="false"><span class="frame136-world-art" aria-hidden="true"></span><span class="frame136-world-label"><strong>'+x.name+'</strong><small>'+x.tag+'</small></span><span class="frame136-selected" aria-hidden="true">✓</span></button>').join('')+'</div>';
 document.body.append(panel);
 const opener=document.createElement('button');opener.id='frame-universe-open';opener.type='button';opener.textContent='⚔ Worlds';opener.setAttribute('aria-label','Choose anime world');document.querySelector('.top')?.append(opener);
 const buddy=document.createElement('div');buddy.id='frame-companion';buddy.innerHTML='<button type="button" id="frame-companion-toggle" aria-expanded="false" aria-label="Open anime guide"><span class="frame-companion-face" aria-hidden="true"><i></i><b></b><em></em></span><span class="frame-companion-glow"></span></button><section id="frame-companion-panel" hidden><div class="frame-companion-head"><strong>BELU <small>YOUR ANIME GUIDE</small></strong><button type="button" data-belu-close aria-label="Close guide">×</button></div><p id="frame-belu-response">The shadows await your command.</p><div class="frame-belu-actions"><button data-belu="watching">Continue watching</button><button data-belu="library">My anime</button><button data-belu="discover">Discover anime</button><button data-belu="worlds">Change world</button></div><form id="frame-belu-form"><input aria-label="Ask Belu" placeholder="Ask Belu to navigate…" maxlength="120"><button type="submit">Go</button></form><small class="frame-belu-disclaimer">Local navigation assistant · No cloud AI connected</small></section>';
 document.body.append(buddy);
 const response=buddy.querySelector('#frame-belu-response'),bubble=buddy.querySelector('#frame-companion-panel'),toggle=buddy.querySelector('#frame-companion-toggle');
-function choose(id){const w=choices.find(x=>x.id===id);if(!w)return;chosen=id;try{localStorage.setItem(KEY,id)}catch{}document.body.dataset.frameUniverse=id;document.querySelectorAll('[data-universe]').forEach(b=>b.classList.toggle('active',b.dataset.universe===id));response.textContent=w.message;panel.hidden=true;const label=document.getElementById('frame-world-label');if(label)label.textContent=w.name;}
+function choose(id){const w=choices.find(x=>x.id===id);if(!w)return;chosen=id;try{localStorage.setItem(KEY,id)}catch{}document.body.dataset.frameUniverse=id;document.querySelectorAll('[data-universe]').forEach(b=>{const active=b.dataset.universe===id;b.classList.toggle('active',active);b.setAttribute('aria-pressed',String(active))});response.textContent=w.message;panel.hidden=true;const label=document.getElementById('frame-world-label');if(label)label.textContent=w.name;window.dispatchEvent(new CustomEvent('frame:world-changed',{detail:{id,name:w.name}}));}
 choose(chosen);
 opener.addEventListener('click',()=>{panel.hidden=!panel.hidden;bubble.hidden=true;toggle.setAttribute('aria-expanded','false')});
 panel.addEventListener('click',e=>{const b=e.target.closest('[data-universe]');if(b)choose(b.dataset.universe);if(e.target.closest('[data-universe-close]'))panel.hidden=true});
