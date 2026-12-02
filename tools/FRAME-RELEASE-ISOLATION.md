@@ -1,13 +1,13 @@
-# FRAME release isolation
+# FRAME 138 approved baseline
 
-Do not push new features directly to main. Work on develop/frame-next or a narrowly scoped feature branch and review a diff before release. Main is the live release branch. The checkpoint branches are recovery snapshots, not a claim that every feature has been tested.
+User approved FRAME 138 after the Home and Settings recovery. Immutable commit reference: a064b0858f1345761f2bf377786681f82d18de99. Recovery branch: checkpoint/frame-138-approved. Main remains at this baseline until a separately tested release is approved. Develop only on develop/frame-139 or a dedicated feature branch.
 
-- checkpoint/frame-132-user-confirmed: statue restoration confirmed by the user.
-- checkpoint/frame-137-current: last deployed source candidate; known Settings regression.
-- FRAME 136 (e2e5dea76943bafdbc66e2695f5add9bea4bd96c): user-requested Settings visual reference, including the world chooser.
+Do not redesign or refactor existing screens as incidental work. Preserve Home, Discover, Schedule, My List, Settings (FRAME 136 layout), five-tab navigation, all existing worlds and original artwork (especially the smiling statue), episode details and watched progress, ratings, collections, backups/import, notifications, local storage keys, APK signing and update compatibility.
 
-Protected behavior: saved watchlist IDs and progress; ratings and collections; import/export merge behavior; original statue, home and ice artwork; episode detail navigation; notifications and permissions; five-tab navigation; existing world selections. Keep edits targeted. A changed protected feature requires explicit scope and focused tests. No unrelated visual changes.
+Before any 139 work: obtain user-approved feature scope, record exact permitted paths and approval rationale in tools/frame-139-scope.json. Do not authorize unrelated changes. The scope gate compares every changed path against the approved baseline, including deletions and additions. Never change or bypass the gate to make a feature pass. A new CSS file can still override old screens: scope checking is not a substitute for visual and behavioral tests.
 
-Release gate: run all Node tests and syntax checks; compare at mobile and desktop widths; check all five tabs in both directions, return from detail screens, test backup/restore with fixture data, and check artwork across worlds. Verify Android compilation and signing continuity; actual device results require device testing. Never claim these checks passed without evidence. User approves the preview before main is updated. Keep recovery commits unchanged.
+Before release: run regression gate, test all five tabs, artwork, episode tracking, rating/collections, backup/import using fixture data, and verify mobile/desktop layout, APK compilation and signing continuity. Actual device results require actual device testing. Obtain user approval before updating main. Do not claim a live preview or successful build without verification. No forced update or deletion of the checkpoint.
 
-Current recovery scope: restore FRAME 136 Home, Settings and world picker from actual source; remove FRAME 137 Home scripts/styles; retain Settings mode fix. Candidate build 138 avoids APK downgrades and stale caches. No main update until user approval. Verify artwork, tab switching and APK before claiming stability.
+Earlier recovery snapshots remain available: checkpoint/frame-132-user-confirmed, checkpoint/frame-137-current. FRAME 138 is the current user-approved reference, not an assertion of exhaustive testing.
+
+GitHub branch protection and required checks must be configured separately in repository settings; this workflow by itself does not prohibit a direct push.

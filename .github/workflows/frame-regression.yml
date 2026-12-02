@@ -1,0 +1,26 @@
+name: FRAME regression gate
+on:
+  push:
+    branches: ['develop/frame-139']
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  regression:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Check approved change scope
+        run: node tools/check-frame-scope.cjs
+      - name: Check JavaScript syntax
+        run: |
+          find assets -type f -name '*.js' -print0 | xargs -0 -r -n 1 node --check
+      - name: Run regression tests
+        run: node --test tests/*.test.cjs
