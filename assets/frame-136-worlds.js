@@ -41,7 +41,7 @@
   shadow:['THE MONARCH’S VAULT','My Shadow Archive','Your collection. Your journey.','THE ANIME CHRONICLE'],
   leaf:['THE HIDDEN VILLAGE','My Ninja Archive','Every story is a new mission.','MISSION CHRONICLE'],
   voyage:['THE GRAND VOYAGE','My Logbook','Chart your next adventure.','VOYAGE CHRONICLE'],
-  blade:['THE CRIMSON BLADE','My Slayer Archive','Every journey begins at dawn.','SLAYER CHRONICLE'],
+  blade:['THE CRIMSON BLADE','My List','Every journey begins at dawn.','SLAYER CHRONICLE'],
   curse:['THE CURSED REALM','My Domain','Your stories. Your domain.','DOMAIN CHRONICLE'],
   walls:['BEYOND THE WALLS','My Expedition','Discover what lies beyond.','EXPEDITION CHRONICLE'],
   classic:['YOUR PERSONAL COLLECTION','My anime archive','Every story, right where you left it.','ANIME CHRONICLE']
@@ -112,7 +112,6 @@
   bladeLabel(document.querySelector('.hero h1'),'Discover');
   bladeLabel(document.querySelector('.hero p'),'Explore anime, seasons and more.');
   bladeLabel(document.querySelector('#frame108-calendar>header h1'),'Schedule');
-  bladeLabel(document.querySelector('.frame106-library-title h1'),'My List');
  }
  const bladeHome=document.getElementById('frame-home');
  if(bladeHome)new MutationObserver(bladeTitles).observe(bladeHome,{childList:true,subtree:false});
