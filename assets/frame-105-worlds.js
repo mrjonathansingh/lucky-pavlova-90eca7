@@ -184,6 +184,14 @@
   setInterval(()=>{if(active)updateCountdowns()},30000);
   document.addEventListener('click',e=>{
     const b=e.target.closest('nav.bottom [data-nav]');if(!b)return;
+    if(b.dataset.nav==='settings'){
+      e.preventDefault();e.stopImmediatePropagation();
+      window.frameLeaveSearch?.();
+      active=false;calendar.hidden=true;requestId++;airingController?.abort();
+      window.frame135OpenSettings?.();
+      return;
+    }
+    window.frame135CloseSettings?.();
     if(b===scheduleButton){
       e.preventDefault();e.stopImmediatePropagation();
       window.frameLeaveSearch?.();
@@ -196,6 +204,7 @@
   },true);
   // The already functioning nav owns routing; this decorates the active page only.
   function sync(){
+    if(body.classList.contains('frame135-settings-mode')){body.dataset.frameSection='settings';return;}
     if(active){body.dataset.frameSection='schedule';return;}
     let next='home';
     if(body.classList.contains('frame-search-mode')||nav.querySelector('[data-nav="search"].on'))next='search';

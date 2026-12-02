@@ -42,7 +42,7 @@
  const persist=()=>{try{localStorage.setItem(KEY,JSON.stringify(state));return true}catch{return false}};
  const bell=document.createElement('button');bell.type='button';bell.id='frame134-bell';
  bell.innerHTML='<svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg><span hidden></span>';
- host.append(bell);
+ // The inbox is opened from Settings; no floating header bell.
  let panel=null,busy=false,lastCheck=0,lastError=false;
  const list=()=>D.watchlist(read(LIB,[]));
  const native=()=>window.FRAMEAndroidAlerts;
@@ -53,6 +53,7 @@
   const n=state.items.filter(x=>!x.read).length,dot=bell.querySelector('span');
   dot.hidden=!n;dot.textContent=n>99?'99+':String(n);
   bell.setAttribute('aria-label','Episode notifications'+(n?', '+n+' unread':''));
+  window.dispatchEvent(new CustomEvent('frame:alerts-changed',{detail:{enabled:state.enabled,unread:n}}));
   if(!panel)return;
   const toggle=panel.querySelector('input');toggle.checked=state.enabled;
   const status=panel.querySelector('[data-alert-status]');
@@ -66,8 +67,10 @@
    row.append(title,meta);rows.append(row);
   }
  }
- function close(){panel?.remove();panel=null;bell.focus()}
- bell.addEventListener('click',()=>{
+ let returnFocus=null;
+ function close(){panel?.remove();panel=null;returnFocus?.focus();returnFocus=null}
+ function openAlerts(){
+  returnFocus=document.activeElement;
   if(panel){close();return}
   panel=document.createElement('div');panel.className='frame134-backdrop';
   panel.innerHTML='<section class="frame134-panel" role="dialog" aria-modal="true" aria-label="Episode notifications"><header><h2>Notifications</h2><button type="button" data-close-alert aria-label="Close">×</button></header><label class="frame134-toggle"><span><strong>New episode alerts</strong><small>Anime you are watching or plan to watch</small></span><input type="checkbox"></label><p data-alert-status role="status"></p><div class="frame134-actions"><button type="button" data-check-alert>Check now</button><button type="button" data-read-alert>Mark all as read</button></div><div data-alert-rows></div><small>Based on AniList airing times, not streaming availability.</small></section>';
@@ -84,7 +87,9 @@
   });
   panel.querySelector('[data-close-alert]').focus();paint();
   if(state.enabled)check();
- });
+ }
+ window.frame134OpenAlerts=openAlerts;
+ window.frame134AlertSummary=()=>({enabled:state.enabled,unread:state.items.filter(x=>!x.read).length});
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&panel)close()});
  async function check(force=false){
   if(!state.enabled||busy||(!force&&Date.now()-lastCheck<15*60000)||document.hidden)return;
