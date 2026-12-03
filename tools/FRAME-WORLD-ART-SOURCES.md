@@ -27,3 +27,11 @@ New standalone Home (1774×887), Upper Moons library (1582×851), and Corps esta
 
 ## FRAME 139.8
 Shadow Discover restores the original 138 remote wallpaper at build time as a same-origin JPEG; Vercel preview fails if original source is unavailable or invalid. Existing artwork, Shadow other pages and alternate-world assets are unchanged. Original artwork rights remain separate.
+
+## FRAME 140 Cursed Realm visual preview
+Provisional third-party scene references for private design evaluation, not a commercial license or official collaboration. Downloaded and optimized at preview build only; no runtime wallpaper network calls for these five scenes. Source URLs:
+- home: https://images.hdqwalls.com/download/satoru-gojo-the-limitless-sorcerer-re-5120x2880.jpg
+- discover: https://staticg.sportskeeda.com/editor/2023/09/dff48-16950406372284-1920.jpg
+- schedule: https://wallpaperbat.com/img/108780598-sukuna-red-shrine-live-wallpaper.jpg
+- library: https://wallpaper.forfun.com/fetch/dc/dc4100cb85b05afb28e483a479436ef5.jpeg
+- settings: https://static.wikia.nocookie.net/jujutsu-kaisen/images/d/d9/Tokyo_Metropolitan_Jujutsu_Technical_School_%28Anime%29.png/revision/latest/scale-to-width-down/1200?cb=20201010033541

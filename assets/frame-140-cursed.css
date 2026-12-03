@@ -1,0 +1,90 @@
+/* FRAME 140 — Cursed Realm design candidate. Every rule belongs exclusively to curse.
+   Locked shared world files and Crimson Blade are not edited. */
+body[data-frame-universe="curse"][data-frame139-theme="curse"][data-frame136-world="curse"][data-frame-section="home"]{--curse-scene:url("./frame140-curse-home.webp");--curse-width:1920px;--curse-ratio:1920/1080;--frame139-rich:#7bd9ff;--frame139-halo:#416ce7;--frame139-night:#080c1b;--frame136-bg:#080c1b;--frame136-surface:color-mix(in srgb,#080c1b 90%,#7bd9ff);--frame136-glow:#416ce7;}
+body[data-frame-universe="curse"][data-frame139-theme="curse"][data-frame136-world="curse"][data-frame-section="discover"]{--curse-scene:url("./frame140-curse-discover.webp");--curse-width:1863px;--curse-ratio:1863/1036;--frame139-rich:#bcabff;--frame139-halo:#8154d5;--frame139-night:#100c1a;--frame136-bg:#100c1a;--frame136-surface:color-mix(in srgb,#100c1a 90%,#bcabff);--frame136-glow:#8154d5;}
+body[data-frame-universe="curse"][data-frame139-theme="curse"][data-frame136-world="curse"][data-frame-section="schedule"]{--curse-scene:url("./frame140-curse-schedule.webp");--curse-width:1920px;--curse-ratio:1920/1080;--frame139-rich:#ff788d;--frame139-halo:#b72c49;--frame139-night:#140b14;--frame136-bg:#140b14;--frame136-surface:color-mix(in srgb,#140b14 90%,#ff788d);--frame136-glow:#b72c49;}
+body[data-frame-universe="curse"][data-frame139-theme="curse"][data-frame136-world="curse"][data-frame-section="library"]{--curse-scene:url("./frame140-curse-library.webp");--curse-width:1920px;--curse-ratio:1920/1156;--frame139-rich:#99c1ff;--frame139-halo:#5265d3;--frame139-night:#0b101e;--frame136-bg:#0b101e;--frame136-surface:color-mix(in srgb,#0b101e 90%,#99c1ff);--frame136-glow:#5265d3;}
+body[data-frame-universe="curse"][data-frame139-theme="curse"][data-frame136-world="curse"][data-frame-section="settings"]{--curse-scene:url("./frame140-curse-settings.webp");--curse-width:1200px;--curse-ratio:1200/675;--frame139-rich:#c4d4b8;--frame139-halo:#658b77;--frame139-night:#0e1519;--frame136-bg:#0e1519;--frame136-surface:color-mix(in srgb,#0e1519 90%,#c4d4b8);--frame136-glow:#658b77;}
+body[data-frame-universe="curse"][data-frame139-theme="curse"][data-frame136-world="curse"][data-frame-section="search"]{--curse-scene:url("./frame140-curse-discover.webp");--curse-width:1863px;--curse-ratio:1863/1036;--frame139-rich:#bcabff;--frame139-halo:#8154d5;--frame139-night:#100c1a}
+body[data-frame-universe="curse"][data-frame139-theme="curse"][data-frame136-world="curse"][data-frame-section]{
+ --frame136-art:var(--curse-scene)!important;--frame139-section-art:var(--curse-scene)!important;--frame139-cinematic:var(--curse-scene)!important;
+ --universe-haze:var(--frame139-halo)!important;
+ background:var(--frame139-night)!important;
+}
+body[data-frame-universe="curse"][data-frame139-theme="curse"][data-frame136-world="curse"][data-frame-section] #frame-world-backdrop{background:radial-gradient(ellipse at 90% 0%,color-mix(in srgb,var(--frame139-halo) 23%,transparent),transparent 58%),var(--frame139-night)!important}
+body[data-frame-universe="curse"][data-frame139-theme="curse"][data-frame136-world="curse"][data-frame-section] #frame-world-backdrop::after{background:none!important}
+body[data-frame-universe="curse"][data-frame139-theme="curse"][data-frame136-world="curse"][data-frame-section] .app{position:relative!important;isolation:isolate!important;background:transparent!important}
+body[data-frame-universe="curse"][data-frame139-theme="curse"][data-frame136-world="curse"][data-frame-section] .app::before{
+ content:""!important;display:block!important;position:absolute!important;inset:0 0 auto auto!important;
+ width:min(100%,var(--curse-width,1863px))!important;height:auto!important;aspect-ratio:var(--curse-ratio,16/9);
+ max-height:clamp(300px,47vw,530px)!important;z-index:-1!important;pointer-events:none!important;
+ background:var(--curse-scene) right 30%/100% auto no-repeat!important;
+ opacity:1!important;filter:none!important;
+ mask-image:linear-gradient(to right,transparent 0%,#000a 25%,#000 58%),linear-gradient(to bottom,#000 0%,#000 48%,transparent 100%)!important;
+ mask-composite:intersect!important;-webkit-mask-composite:source-in!important;
+}
+body[data-frame-universe="curse"][data-frame139-theme="curse"][data-frame136-world="curse"][data-frame-section] .app>header.top{height:auto!important;min-height:0!important;padding:14px 0 12px!important;margin:0!important;background:transparent!important;border:0!important;box-shadow:none!important}
+body[data-frame-universe="curse"][data-frame139-theme="curse"][data-frame136-world="curse"][data-frame-section] .app>header.top .logo i,body[data-frame-universe="curse"][data-frame139-theme="curse"][data-frame136-world="curse"][data-frame-section] .app>header.top .frame-build{color:var(--frame139-rich)!important}
+body[data-frame-universe="curse"][data-frame139-theme="curse"][data-frame136-world="curse"][data-frame-section="home"] #frame-home>.frame-landing-heading,
+body[data-frame-universe="curse"][data-frame139-theme="curse"][data-frame136-world="curse"][data-frame-section="discover"] .hero,
+body[data-frame-universe="curse"][data-frame139-theme="curse"][data-frame136-world="curse"][data-frame-section="schedule"] #frame108-calendar>header,
+body[data-frame-universe="curse"][data-frame139-theme="curse"][data-frame136-world="curse"][data-frame-section="library"] .frame106-library-title,
+body[data-frame-universe="curse"][data-frame139-theme="curse"][data-frame136-world="curse"][data-frame-section="settings"] #frame135-settings>.frame135-heading{
+ box-sizing:border-box;position:relative!important;isolation:isolate;display:flex!important;flex-direction:column!important;align-items:flex-start!important;justify-content:flex-start!important;
+ width:100%!important;min-height:0!important;height:auto!important;gap:6px!important;margin:0 0 12px!important;padding:14px 8px!important;
+ background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0!important;overflow:visible!important;text-shadow:0 2px 9px #000;
+}
+body[data-frame-universe="curse"][data-frame139-theme="curse"][data-frame136-world="curse"][data-frame-section="home"] #frame-home>.frame-landing-heading::before,
+body[data-frame-universe="curse"][data-frame139-theme="curse"][data-frame136-world="curse"][data-frame-section="discover"] .hero::before,
+body[data-frame-universe="curse"][data-frame139-theme="curse"][data-frame136-world="curse"][data-frame-section="schedule"] #frame108-calendar>header::before,
+body[data-frame-universe="curse"][data-frame139-theme="curse"][data-frame136-world="curse"][data-frame-section="library"] .frame106-library-title::before,
+body[data-frame-universe="curse"][data-frame139-theme="curse"][data-frame136-world="curse"][data-frame-section="settings"] #frame135-settings>.frame135-heading::before,
+body[data-frame-universe="curse"][data-frame139-theme="curse"][data-frame136-world="curse"][data-frame-section="home"] #frame-home>.frame-landing-heading::after,
+body[data-frame-universe="curse"][data-frame139-theme="curse"][data-frame136-world="curse"][data-frame-section="discover"] .hero::after,
+body[data-frame-universe="curse"][data-frame139-theme="curse"][data-frame136-world="curse"][data-frame-section="schedule"] #frame108-calendar>header::after,
+body[data-frame-universe="curse"][data-frame139-theme="curse"][data-frame136-world="curse"][data-frame-section="library"] .frame106-library-title::after,
+body[data-frame-universe="curse"][data-frame139-theme="curse"][data-frame136-world="curse"][data-frame-section="settings"] #frame135-settings>.frame135-heading::after{display:none!important;content:none!important}
+body[data-frame-universe="curse"][data-frame139-theme="curse"][data-frame136-world="curse"][data-frame-section="home"] #frame-home>.frame-landing-heading h1,
+body[data-frame-universe="curse"][data-frame139-theme="curse"][data-frame136-world="curse"][data-frame-section="discover"] .hero h1,
+body[data-frame-universe="curse"][data-frame139-theme="curse"][data-frame136-world="curse"][data-frame-section="schedule"] #frame108-calendar>header h1,
+body[data-frame-universe="curse"][data-frame139-theme="curse"][data-frame136-world="curse"][data-frame-section="library"] .frame106-library-title h1,
+body[data-frame-universe="curse"][data-frame139-theme="curse"][data-frame136-world="curse"][data-frame-section="settings"] #frame135-settings>.frame135-heading h1{font:700 clamp(31px,5vw,49px)/1.08 Georgia,serif!important;letter-spacing:-.6px!important;color:#fff!important;margin:4px 0!important;text-shadow:0 2px 9px #000}
+body[data-frame-universe="curse"][data-frame139-theme="curse"][data-frame136-world="curse"][data-frame-section="home"] #frame-home>.frame-landing-heading p,
+body[data-frame-universe="curse"][data-frame139-theme="curse"][data-frame136-world="curse"][data-frame-section="discover"] .hero p,
+body[data-frame-universe="curse"][data-frame139-theme="curse"][data-frame136-world="curse"][data-frame-section="schedule"] #frame108-calendar>header p,
+body[data-frame-universe="curse"][data-frame139-theme="curse"][data-frame136-world="curse"][data-frame-section="library"] .frame106-library-title p,
+body[data-frame-universe="curse"][data-frame139-theme="curse"][data-frame136-world="curse"][data-frame-section="settings"] #frame135-settings>.frame135-heading p{color:#e9e8f1!important;margin:0!important;font-size:13px!important;line-height:1.5!important}
+body[data-frame-universe="curse"][data-frame139-theme="curse"][data-frame136-world="curse"][data-frame-section="home"] #frame-home>.frame-landing-heading{min-height:clamp(176px,27vw,252px)!important;justify-content:center!important}
+body[data-frame-universe="curse"][data-frame139-theme="curse"][data-frame136-world="curse"][data-frame-section="home"] #frame-home>.frame-landing-heading>div{max-width:60%;min-width:0}
+body[data-frame-universe="curse"][data-frame139-theme="curse"][data-frame136-world="curse"][data-frame-section="home"] #frame-home>.frame-landing-heading .frame-world-toggle{align-self:flex-start!important;margin:8px 0 0!important}
+body[data-frame-universe="curse"][data-frame139-theme="curse"][data-frame136-world="curse"][data-frame-section="home"] #frame-home .frame-feature:not(.frame-feature-empty) .frame-feature-shade{background:linear-gradient(90deg,#080b16f5,#080b16cf 35%,#080b1660 80%),linear-gradient(0deg,#080b16d0,transparent 70%)!important}
+body[data-frame-universe="curse"][data-frame139-theme="curse"][data-frame136-world="curse"][data-frame-section="home"] #frame-home .frame-feature-empty{background:color-mix(in srgb,var(--frame139-night) 94%,var(--frame139-halo))!important}
+body[data-frame-universe="curse"][data-frame139-theme="curse"][data-frame136-world="curse"][data-frame-section] :is(.frame-home-metrics,.frame-home-tile,.frame-trending-stage,.frame-trending-mini,.frame-feature,.frame124-head,.frame124-series,#frame108-calendar .frame108-airing,#frame135-settings .frame135-profile,#frame135-settings .frame135-group>div){border-color:var(--frame136-edge)!important;box-shadow:0 5px 20px #0006!important}
+body[data-frame-universe="curse"][data-frame139-theme="curse"][data-frame136-world="curse"][data-frame-section] :is(.frame-feature-tag,.frame-landing-eyebrow,.hero .eyebrow,.frame-section-kicker,.frame106-library-title small,#frame108-calendar header small,.frame135-heading small){color:var(--frame139-rich)!important}
+body[data-frame-universe="curse"][data-frame139-theme="curse"][data-frame136-world="curse"][data-frame-section] .frame-live-dot{background:var(--frame139-rich)!important;box-shadow:0 0 8px var(--frame139-halo)!important}
+body[data-frame-universe="curse"][data-frame139-theme="curse"][data-frame136-world="curse"][data-frame-section] :is(.frame-feature-progress,#frame124-command .frame128-track){height:7px!important;background:#ffffff1d!important;border-radius:8px!important;overflow:hidden}
+body[data-frame-universe="curse"][data-frame139-theme="curse"][data-frame136-world="curse"][data-frame-section] :is(.frame-feature-progress>span,#frame124-command .frame128-track>span){background:linear-gradient(90deg,var(--frame139-halo),var(--frame139-rich) 85%,#fff)!important;box-shadow:0 0 7px var(--frame139-halo)!important;border-radius:8px!important}
+body[data-frame-universe="curse"][data-frame139-theme="curse"][data-frame136-world="curse"][data-frame-section] :is(.frame-feature-button,.tabs button.on){background:linear-gradient(135deg,var(--frame139-halo),color-mix(in srgb,var(--frame139-night) 70%,var(--frame139-halo)))!important;color:white!important;border:1px solid var(--frame139-rich)!important}
+body[data-frame-universe="curse"][data-frame139-theme="curse"][data-frame136-world="curse"][data-frame-section] .search:focus-within{box-shadow:0 0 0 1px var(--frame139-rich),0 0 14px var(--frame139-halo)!important}
+body[data-frame-universe="curse"][data-frame139-theme="curse"][data-frame136-world="curse"][data-frame-section="settings"] #frame135-settings{padding-top:clamp(20px,4vw,42px)!important;gap:14px!important}
+body[data-frame-universe="curse"][data-frame139-theme="curse"][data-frame136-world="curse"][data-frame-section="settings"] #frame135-settings>.frame135-heading{min-height:100px!important}
+body[data-frame-universe="curse"][data-frame139-theme="curse"][data-frame136-world="curse"][data-frame-section] nav.bottom{background:linear-gradient(150deg,color-mix(in srgb,var(--frame139-night) 82%,var(--frame139-halo)),var(--frame139-night))!important;border-color:var(--frame136-edge)!important}
+body[data-frame-universe="curse"][data-frame139-theme="curse"][data-frame136-world="curse"][data-frame-section] nav.bottom>button[data-nav].on{background:color-mix(in srgb,var(--frame139-night) 66%,var(--frame139-halo))!important;box-shadow:inset 0 0 0 1px var(--frame139-rich),0 0 10px color-mix(in srgb,var(--frame139-halo) 30%,transparent)!important;color:#fff!important}
+body[data-frame-universe="curse"][data-frame139-theme="curse"][data-frame136-world="curse"][data-frame-section] nav.bottom>button[data-nav].on>span{color:var(--frame139-rich)!important}
+body[data-frame-universe="curse"][data-frame139-theme="curse"][data-frame136-world="curse"][data-frame-section] :is(.frame95-header-action,nav.bottom [data-frame100-go="jinwoo"]){display:none!important}
+#frame-universe-picker.frame139-worlds [data-universe="curse"] .frame136-world-art{background-image:linear-gradient(90deg,transparent 50%,#100c1a 100%),url("./frame140-curse-home.webp")!important;background-position:center,center!important;background-size:100% 100%,cover!important}
+@media(max-width:1099px){
+ body[data-frame-universe="curse"][data-frame139-theme="curse"][data-frame136-world="curse"][data-frame-section] nav.bottom{grid-template-columns:repeat(5,minmax(0,1fr))!important}
+ body[data-frame-universe="curse"][data-frame139-theme="curse"][data-frame136-world="curse"][data-frame-section] nav.bottom>button[data-nav][hidden]{display:none!important}
+}
+@media(max-width:650px){
+ body[data-frame-universe="curse"][data-frame139-theme="curse"][data-frame136-world="curse"][data-frame-section] .app::before{background-size:auto 100%!important;background-position:right top!important;height:clamp(260px,78vw,330px)!important;max-height:330px!important;mask-image:linear-gradient(to right,transparent 0%,#000 48%),linear-gradient(to bottom,#000 0%,#000 44%,transparent 100%)!important}
+ body[data-frame-universe="curse"][data-frame139-theme="curse"][data-frame136-world="curse"][data-frame-section="home"] #frame-home>.frame-landing-heading>div{max-width:68%}
+ body[data-frame-universe="curse"][data-frame139-theme="curse"][data-frame136-world="curse"][data-frame-section="home"] #frame-home .frame-feature:not(.frame-feature-empty) .frame-feature-shade{background:linear-gradient(0deg,#080b16f5,#080b16d0 45%,#080b1650 90%)!important}
+}
+@media(min-width:1100px){
+ body[data-frame-universe="curse"][data-frame139-theme="curse"][data-frame136-world="curse"][data-frame-section] nav.bottom{inset:0 auto 0 0!important;width:var(--frame-desktop-rail)!important;max-width:var(--frame-desktop-rail)!important;transform:none!important;overflow-y:auto!important;overflow-x:hidden!important}
+ body[data-frame-universe="curse"][data-frame139-theme="curse"][data-frame136-world="curse"][data-frame-section] nav.bottom :is(.frame100-brand-name>span,.frame100-brand-name>small,.frame100-main-label,.frame100-menu-heading,.frame100-extra-link .frame100-menu-icon){color:var(--frame139-rich)!important}
+ body[data-frame-universe="curse"][data-frame139-theme="curse"][data-frame136-world="curse"][data-frame-section] nav.bottom .frame100-brand-emblem{background:var(--frame136-surface)!important;color:var(--frame139-rich)!important;border-color:var(--frame136-edge)!important}
+ body[data-frame-universe="curse"][data-frame139-theme="curse"][data-frame136-world="curse"][data-frame-section] nav.bottom .frame100-summary-bar span{background:var(--frame139-rich)!important}
+}

@@ -9,3 +9,6 @@ cp ./*.png frame-preview-output/
 target=frame-preview-output/assets/frame-shadow-discover.jpg
 curl --fail --location --retry 2 --max-time 35 --silent --show-error 'https://cdn.wallpapersafari.com/66/76/EDKMoQ.jpg' --output "$target"
 node -e 'const b=require("node:fs").readFileSync(process.argv[1]);if(b.length<100000||b[0]!==255||b[1]!==216||b[b.length-2]!==255||b[b.length-1]!==217)throw Error("Invalid original Shadow JPEG");console.log("Original Shadow Discover JPEG:",b.length,"bytes")' "$target"
+
+# Isolated Cursed Realm visual candidate, not part of the original Shadow recovery.
+bash tools/build-cursed-preview.sh
