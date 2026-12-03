@@ -73,3 +73,8 @@ User-approved generated red-moon Akatsuki composition, generation c160137b-9505-
 - Discover: Desorienter Valley of the End artwork, original 2560x1440, https://images8.alphacoders.com/605/605599.jpg
 - Settings: Team 7 at Ichiraku, original anime frame, 1920x1080, https://images.sr.roku.com/idType/roku/context/trc/id/bba53eedbe11553fba8dfd9a3bdcdf9f/images/gracenote/assets/p3187108_e_h10_aa.jpg
 Provisional preview art; commercial rights not cleared.
+
+### Hidden Village 141.4
+- Discover: approved generated Valley of the End, 1672x941, local assets/frame1414-discover.webp.
+- Settings: approved generated Team 7 (Sasuke, Naruto, Sakura and Kakashi) at Ichiraku, 1672x941, local assets/frame1414-settings.webp.
+Both are hash-verified at build, with no external source dependency for these two scenes. Commercial character rights remain uncleared.
