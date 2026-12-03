@@ -60,3 +60,8 @@ Existing Yuta/Rika Discover source and local generated Hollow Purple source are 
 - library: https://images.wallpapersden.com/image/download/itachi-uchiha-4k-naruto-red-night_bmZsaWWUmZqaraWkpJRobWllrWdpZWU.jpg
 - settings: https://wallpaperbat.com/img/8610801-hidden-leaf-rainy-day-ramen-shop-print.png
 Provisional reference artworks, optimized and color-graded at preview build. Commercial rights are not cleared.
+
+### Hidden Village 141.1
+- Akatsuki lineup by FyXenovia: https://images8.alphacoders.com/920/920073.png
+- Warm Naruto/Kakashi Ichiraku illustration: https://lirp.cdn-website.com/60fb47bb/dms3rep/multi/opt/3-naruto-kakashi-sensei-eating-ichiraku-ramen-anime-1920w.jpg
+Other scenes retain their original sources with less compression. Provisional artwork rights remain unverified.
