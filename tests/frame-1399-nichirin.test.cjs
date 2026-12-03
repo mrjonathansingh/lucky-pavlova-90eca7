@@ -14,3 +14,16 @@ test('139.11 blades are attached to real controls and use existing progress widt
  assert.match(read('assets/frame-105-worlds.js'),/class="frame108-tools".*?data-range/);
  assert.match(read('assets/frame-135-settings.js'),/row\('worlds','world','Anime worlds'/);
 });
+
+test('139.12 Home polish is limited to Crimson Blade Home, preserves real progress and avoids blurry filters',()=>{
+ const css=read('assets/frame-1399-nichirin.css').split('/* FRAME 139.12')[1];
+ assert.ok(css);
+ for(const line of css.split('\n').filter(l=>l.includes('body['))){
+  assert.ok(line.includes('[data-frame-universe="blade"]'));
+  assert.ok(line.includes('[data-frame-section="home"]'));
+ }
+ assert.match(css,/\.frame-live-dot\{background:#ff526a/);
+ assert.match(css,/\.frame-feature-shade/);
+ assert.match(css,/\.frame-feature-progress>span\{filter:brightness\(1\.38\)/);
+ assert.doesNotMatch(css,/blur\(|width:|height:|padding:|margin:/);
+});
