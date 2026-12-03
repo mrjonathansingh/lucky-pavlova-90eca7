@@ -65,3 +65,6 @@ Provisional reference artworks, optimized and color-graded at preview build. Com
 - Akatsuki lineup by FyXenovia: https://images8.alphacoders.com/920/920073.png
 - Warm Naruto/Kakashi Ichiraku illustration: https://lirp.cdn-website.com/60fb47bb/dms3rep/multi/opt/3-naruto-kakashi-sensei-eating-ichiraku-ramen-anime-1920w.jpg
 Other scenes retain their original sources with less compression. Provisional artwork rights remain unverified.
+
+### Hidden Village 141.2
+User-approved generated red-moon Akatsuki composition, generation c160137b-9505-4332-8700-73e82ee96a30. Local optimized WebP 1672×941; SHA-256 7cfc5f6f335f36346814ccd292a07894e03020c2ea892d0317cc0214ed39b42f. Replaces only the My List wallpaper. Commercial character-art rights remain unverified.

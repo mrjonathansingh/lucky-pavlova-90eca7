@@ -165,3 +165,10 @@ body[data-frame-universe="leaf"][data-frame139-theme="leaf"][data-frame136-world
  body[data-frame-universe="leaf"][data-frame139-theme="leaf"][data-frame136-world="leaf"][data-frame-section="library"] .app::before{height:clamp(175px,56vw,245px)!important;background-position:center,center,center center!important}
  body[data-frame-universe="leaf"][data-frame139-theme="leaf"][data-frame136-world="leaf"][data-frame-section="settings"] .app::before{background-position:center,center,center center!important}
 }
+
+/* 141.2: exact user-approved red-moon Akatsuki composition. */
+body[data-frame-universe="leaf"][data-frame139-theme="leaf"][data-frame136-world="leaf"][data-frame-section="library"]{--village-width:1672px;--village-ratio:1672/941}
+body[data-frame-universe="leaf"][data-frame139-theme="leaf"][data-frame136-world="leaf"][data-frame-section="library"] .app::before{background-position:center,center,center 32%!important}
+@media(max-width:650px){
+ body[data-frame-universe="leaf"][data-frame139-theme="leaf"][data-frame136-world="leaf"][data-frame-section="library"] .app::before{background-position:center,center,center top!important}
+}
