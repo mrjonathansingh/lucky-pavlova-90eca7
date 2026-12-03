@@ -1,33 +1,76 @@
-/* FRAME 139.10 — five character-inspired illustrated Nichirin blades; no tracker changes. */
+/* FRAME 139.11 — forge the existing controls, not additional decorative rows.
+   All selectors are Crimson Blade only. No extra DOM, data, listeners or API calls. */
 body[data-frame-universe="blade"][data-frame139-theme="blade"][data-frame136-world="blade"][data-frame-section="home"]{--nichirin-art:url("./frame-nichirin-home.webp");--nichirin-glow:#ff5168}
 body[data-frame-universe="blade"][data-frame139-theme="blade"][data-frame136-world="blade"][data-frame-section="discover"]{--nichirin-art:url("./frame-nichirin-discover.webp");--nichirin-glow:#ff8a38}
 body[data-frame-universe="blade"][data-frame139-theme="blade"][data-frame136-world="blade"][data-frame-section="schedule"]{--nichirin-art:url("./frame-nichirin-schedule.webp");--nichirin-glow:#ffca55}
 body[data-frame-universe="blade"][data-frame139-theme="blade"][data-frame136-world="blade"][data-frame-section="library"]{--nichirin-art:url("./frame-nichirin-library.webp");--nichirin-glow:#bc83ff}
 body[data-frame-universe="blade"][data-frame139-theme="blade"][data-frame136-world="blade"][data-frame-section="settings"]{--nichirin-art:url("./frame-nichirin-settings.webp");--nichirin-glow:#58baff}
+/* Remove the old floating swords; retain the original compact red navigation. */
 body[data-frame-universe="blade"][data-frame139-theme="blade"][data-frame136-world="blade"][data-frame-section] nav.bottom>button[data-nav].on::after{display:none!important;content:none!important}
-body[data-frame-universe="blade"][data-frame139-theme="blade"][data-frame136-world="blade"][data-frame-section] nav.bottom>button[data-nav]{padding-bottom:6px!important}
-body[data-frame-universe="blade"][data-frame139-theme="blade"][data-frame136-world="blade"][data-frame-section] nav.bottom::after{
- content:""!important;display:block!important;position:absolute!important;pointer-events:none!important;
- left:50%!important;right:auto!important;top:auto!important;bottom:3px!important;
- width:min(91%,460px)!important;height:36px!important;transform:translateX(-50%)!important;
- background:var(--nichirin-art) center/contain no-repeat!important;opacity:1!important;
- filter:drop-shadow(0 0 3px var(--nichirin-glow))!important;z-index:2!important;
+/* The existing inline progress width remains the single source of truth.
+   The dim blade is the unfilled track, the colored portion is clipped at that width.
+   Container units keep both images aligned rather than squeezing the sword as progress changes. */
+body[data-frame-universe="blade"][data-frame139-theme="blade"][data-frame136-world="blade"][data-frame-section="home"] #frame-home .frame-feature-progress,
+body[data-frame-universe="blade"][data-frame139-theme="blade"][data-frame136-world="blade"][data-frame-section="library"] #frame124-command .frame128-track{
+ position:relative!important;isolation:isolate;container-type:inline-size;
+ height:clamp(16px,2.4vw,30px)!important;min-width:0;
+ background:transparent!important;border-radius:0!important;overflow:hidden!important;
 }
-@media(max-width:1099px){
- body[data-frame-universe="blade"][data-frame139-theme="blade"][data-frame136-world="blade"][data-frame-section] nav.bottom{height:104px!important;min-height:104px!important;max-height:104px!important;padding:5px 6px 36px!important;align-content:start!important;grid-auto-rows:60px!important}
- body[data-frame-universe="blade"][data-frame139-theme="blade"][data-frame136-world="blade"][data-frame-section] nav.bottom>button[data-nav]{height:60px!important;min-height:60px!important;max-height:60px!important}
- body[data-frame-universe="blade"][data-frame139-theme="blade"][data-frame136-world="blade"][data-frame-section] .app{padding-bottom:calc(104px + var(--frame117-navigation-gap,12px) + 42px)!important}
+body[data-frame-universe="blade"][data-frame139-theme="blade"][data-frame136-world="blade"][data-frame-section="home"] #frame-home .frame-feature-progress{max-width:360px;margin-bottom:18px!important}
+body[data-frame-universe="blade"][data-frame139-theme="blade"][data-frame136-world="blade"][data-frame-section="library"] #frame124-command .frame128-track{height:clamp(15px,2vw,23px)!important}
+body[data-frame-universe="blade"][data-frame139-theme="blade"][data-frame136-world="blade"][data-frame-section="home"] #frame-home .frame-feature-progress::before,
+body[data-frame-universe="blade"][data-frame139-theme="blade"][data-frame136-world="blade"][data-frame-section="library"] #frame124-command .frame128-track::before{
+ content:"";display:block;position:absolute;inset:0;pointer-events:none!important;z-index:-1;
+ background:var(--nichirin-art) left center/100% auto no-repeat;
+ filter:grayscale(1) brightness(.65);opacity:.64;
 }
-@media(min-width:1100px){
- body[data-frame-universe="blade"][data-frame139-theme="blade"][data-frame136-world="blade"][data-frame-section] nav.bottom::after{position:sticky!important;left:auto!important;bottom:0!important;transform:none!important;flex:none!important;margin-top:12px;width:100%!important;height:27px!important}
+body[data-frame-universe="blade"][data-frame139-theme="blade"][data-frame136-world="blade"][data-frame-section="home"] #frame-home .frame-feature-progress>span,
+body[data-frame-universe="blade"][data-frame139-theme="blade"][data-frame136-world="blade"][data-frame-section="library"] #frame124-command .frame128-track>span{
+ display:block!important;position:relative!important;height:100%!important;
+ background-color:transparent!important;background-image:var(--nichirin-art)!important;
+ background-position:left center!important;background-size:100cqw auto!important;
+ background-repeat:no-repeat!important;border-radius:0!important;
+ box-shadow:none!important;filter:drop-shadow(0 0 2px var(--nichirin-glow));
 }
-body[data-frame-universe="blade"][data-frame139-theme="blade"][data-frame136-world="blade"][data-frame-section="home"] #frame-home>.frame-landing-heading>div::after,
-body[data-frame-universe="blade"][data-frame139-theme="blade"][data-frame136-world="blade"][data-frame-section="discover"] .hero::after,
-body[data-frame-universe="blade"][data-frame139-theme="blade"][data-frame136-world="blade"][data-frame-section="schedule"] #frame108-calendar>header::after,
-body[data-frame-universe="blade"][data-frame139-theme="blade"][data-frame136-world="blade"][data-frame-section="library"] .frame106-library-title::after,
-body[data-frame-universe="blade"][data-frame139-theme="blade"][data-frame136-world="blade"][data-frame-section="settings"] #frame135-settings>.frame135-heading::after{
- content:""!important;display:block!important;position:static!important;inset:auto!important;
- flex:none!important;width:clamp(200px,45vw,370px)!important;max-width:100%!important;height:36px!important;
- margin:6px 0 0!important;background:var(--nichirin-art) left center/contain no-repeat!important;
- filter:drop-shadow(0 0 3px var(--nichirin-glow))!important;opacity:1!important;pointer-events:none!important;
+@supports not (width:1cqw){
+ body[data-frame-universe="blade"][data-frame139-theme="blade"][data-frame136-world="blade"][data-frame-section="home"] #frame-home .frame-feature-progress>span,
+ body[data-frame-universe="blade"][data-frame139-theme="blade"][data-frame136-world="blade"][data-frame-section="library"] #frame124-command .frame128-track>span{background-image:linear-gradient(90deg,#a61e38,var(--nichirin-glow))!important;background-size:100% 3px!important}
+}
+/* Flame blade becomes the lower frame of the real search input. */
+body[data-frame-universe="blade"][data-frame139-theme="blade"][data-frame136-world="blade"][data-frame-section="discover"] .app>.search{
+ position:relative!important;isolation:isolate;overflow:visible!important;
+ padding-bottom:8px!important;border-bottom-color:#9e3c3d!important;
+}
+body[data-frame-universe="blade"][data-frame139-theme="blade"][data-frame136-world="blade"][data-frame-section="discover"] .app>.search::after{
+ content:"";display:block!important;position:absolute;right:10px;bottom:-3px;
+ width:min(76%,460px);height:23px;pointer-events:none!important;
+ background:var(--nichirin-art) right center/contain no-repeat;
+ filter:drop-shadow(0 0 3px var(--nichirin-glow));
+}
+body[data-frame-universe="blade"][data-frame139-theme="blade"][data-frame136-world="blade"][data-frame-section="discover"] .app>.search:focus-within{border-color:#ff7a65!important;box-shadow:0 0 12px #fa424633!important}
+/* Thunder blade highlights the existing selected week, not a fictional day picker. */
+body[data-frame-universe="blade"][data-frame139-theme="blade"][data-frame136-world="blade"][data-frame-section="schedule"] #frame108-calendar .frame108-tools [data-range]{
+ display:flex!important;flex-direction:column!important;justify-content:center;align-items:center;
+ position:relative!important;min-width:0;gap:3px;flex:1 1 auto;
+}
+body[data-frame-universe="blade"][data-frame139-theme="blade"][data-frame136-world="blade"][data-frame-section="schedule"] #frame108-calendar .frame108-tools [data-range]::after{
+ content:"";display:block;flex:none;pointer-events:none!important;
+ width:min(100%,200px);height:20px;
+ background:var(--nichirin-art) center/contain no-repeat;
+ filter:drop-shadow(0 0 3px var(--nichirin-glow));
+}
+/* Giyu's blade is part of the actual Anime worlds row, beside its label and before the chevron. */
+body[data-frame-universe="blade"][data-frame139-theme="blade"][data-frame136-world="blade"][data-frame-section="settings"] #frame135-settings [data-setting="worlds"]{position:relative!important;gap:8px!important}
+body[data-frame-universe="blade"][data-frame139-theme="blade"][data-frame136-world="blade"][data-frame-section="settings"] #frame135-settings [data-setting="worlds"] .frame135-row-icon{order:0}
+body[data-frame-universe="blade"][data-frame139-theme="blade"][data-frame136-world="blade"][data-frame-section="settings"] #frame135-settings [data-setting="worlds"] .frame135-row-copy{order:1;min-width:0}
+body[data-frame-universe="blade"][data-frame139-theme="blade"][data-frame136-world="blade"][data-frame-section="settings"] #frame135-settings [data-setting="worlds"]::after{
+ content:"";display:block;order:2;flex:0 0 clamp(76px,22vw,155px);
+ height:24px;pointer-events:none!important;
+ background:var(--nichirin-art) center/contain no-repeat;
+ filter:drop-shadow(0 0 3px var(--nichirin-glow));
+}
+body[data-frame-universe="blade"][data-frame139-theme="blade"][data-frame136-world="blade"][data-frame-section="settings"] #frame135-settings [data-setting="worlds"] .frame135-row-end{order:3}
+@media(max-width:370px){
+ body[data-frame-universe="blade"][data-frame139-theme="blade"][data-frame136-world="blade"][data-frame-section="settings"] #frame135-settings [data-setting="worlds"]::after{flex-basis:66px}
+ body[data-frame-universe="blade"][data-frame139-theme="blade"][data-frame136-world="blade"][data-frame-section="settings"] #frame135-settings [data-setting="worlds"] .frame135-row-icon{width:34px;height:34px}
 }
