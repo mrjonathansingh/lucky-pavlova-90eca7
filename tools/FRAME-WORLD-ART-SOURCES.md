@@ -52,3 +52,11 @@ Generated artwork from the user's approved Gojo Hollow Purple concept (image gen
 
 ### 140.4 dual curse composition
 Existing Yuta/Rika Discover source and local generated Hollow Purple source are blended at preview build time. Both original source artworks remain available; other scenes and locked themes are unchanged. The concept image is visual direction only, not the actual UI.
+
+### FRAME 141 Hidden Village provisional artwork
+- home: https://panelsaga.com/media/wallpapers/Naruto_Sunrise_Over_Konoha_Wallpaper_4K.png
+- discover: https://images.steamusercontent.com/ugc/19810316423015983/692311F0E97290C1D8CB542F2404D361EF8D6CF6/
+- schedule: https://images.hdqwalls.com/download/kurama-vs-susanoo-naruto-j1-3840x2160.jpg
+- library: https://images.wallpapersden.com/image/download/itachi-uchiha-4k-naruto-red-night_bmZsaWWUmZqaraWkpJRobWllrWdpZWU.jpg
+- settings: https://wallpaperbat.com/img/8610801-hidden-leaf-rainy-day-ramen-shop-print.png
+Provisional reference artworks, optimized and color-graded at preview build. Commercial rights are not cleared.

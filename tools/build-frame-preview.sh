@@ -15,3 +15,6 @@ bash tools/build-cursed-preview.sh
 
 # Fail closed if a frozen Cursed Realm image changes in the build output.
 node tools/check-cursed-realm-art.cjs frame-preview-output/assets
+
+# Hidden Village preview only; preserve prior artwork checks above.
+bash tools/build-hidden-village-preview.sh
