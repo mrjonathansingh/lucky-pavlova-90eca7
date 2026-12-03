@@ -1,0 +1,26 @@
+{
+  "version": "140.4",
+  "checkpoint": "checkpoint/cursed-realm-1404",
+  "commit": "eade0a3d471d294f4747e36cbb394dcd1be0b2e8",
+  "preview": "https://frame-beta-mykdniand-mrjonathansingh-1009.vercel.app",
+  "status": "user-approved-visual-freeze",
+  "protectedBlobs": {
+    "assets/frame-140-cursed.css": "fa9255e097fff07965710438786cef27cc063e2c",
+    "assets/frame-140-cursed.js": "ef514df537eac9746c3ce1855d3b095c998a938e",
+    "assets/frame-1403-hollow-purple.css": "ac02c94104f43e2aa7a579d3151734fa033fc66c",
+    "assets/frame140-curse-home.webp": "5c182f5716f497133d101a5c13403e5e74a0777a",
+    "assets/frame140-curse-schedule.webp": "489094ec54cb296f7e3ef92709d75f23fdc6768e",
+    "assets/frame1403-hollow-purple.webp": "601b52e8caf7c3f59d18c31023786af277fe089a",
+    "tools/build-cursed-preview.sh": "4144e912cc160998f2385a19049ca85f83cabde7"
+  },
+  "builtArtworkSHA256": {
+    "frame140-curse-library.webp": "0c5c97ebef44db276686028ab10f213705505fcda9a814a9b27eda11cbbd43ef",
+    "frame1404-curse-dual.webp": "20de862d3b44f28a0b42bb050e07f1c53789c98433fcaa8221aa0fdafef46819",
+    "frame140-curse-settings.webp": "37cf09c604c96fee65bfa4d24c9f7319a6e407452c1b29393c5bfc0a5007f8bf",
+    "frame1403-hollow-purple.webp": "4b6c243216236fd6e383d0e090230054ceedcd9d09f303942da6d9dd7cca80c9",
+    "frame140-curse-discover.webp": "7dd1ba2c784f70c5a880acfc5b959741f046b7ad727b825767a5d778d4ecb6b7",
+    "frame140-curse-schedule.webp": "9c6d708428f42f5973326a68c10c17eb7ad5ea47ab919a1f0622dd58e8e0135f",
+    "frame140-curse-home.webp": "e13f335adbab8979d514cf3a3f815af15a1a5f555e49478623b63aff1b67b2bb"
+  },
+  "knownIssue": "Automated search-input test cleared typed text at 390px and 1440px. Layout checks passed; search functionality and full visual inspection remain outstanding. Build sources for Discover, Library, Settings are external; checksum mismatch or unavailable sources must fail the build rather than silently replace artwork. Commercial artwork rights not cleared."
+}

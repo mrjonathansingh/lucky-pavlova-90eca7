@@ -12,3 +12,6 @@ node -e 'const b=require("node:fs").readFileSync(process.argv[1]);if(b.length<10
 
 # Isolated Cursed Realm visual candidate, not part of the original Shadow recovery.
 bash tools/build-cursed-preview.sh
+
+# Fail closed if a frozen Cursed Realm image changes in the build output.
+node tools/check-cursed-realm-art.cjs frame-preview-output/assets
