@@ -13,3 +13,14 @@ test('Cursed Realm candidate uses five distinct local-at-build scenes and scoped
  assert.ok(read('index.html').includes('frame-140-cursed.css'));
  assert.ok(read('tools/build-frame-preview.sh').includes('bash tools/build-cursed-preview.sh'));
 });
+
+test('140.1 Home order is reversible, and trending is compact with real controls retained',()=>{
+ const css=read('assets/frame-140-cursed.css'),js=read('assets/frame-140-cursed.js');
+ assert.match(js,/body\.dataset\.frameUniverse==='curse'/);
+ assert.match(js,/home\.after\(trend\)/);
+ assert.match(js,/home\.before\(trend\)/);
+ assert.match(js,/frame:world-changed.*restore.*true/);
+ assert.doesNotMatch(js,/localStorage|fetch\(/);
+ assert.match(css,/\.frame-trending-synopsis p\{[^}]*-webkit-line-clamp:2/);
+ assert.match(read('index.html'),/frame-140-cursed\.js/);
+});

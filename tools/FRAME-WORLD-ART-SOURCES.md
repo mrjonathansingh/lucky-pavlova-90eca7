@@ -35,3 +35,9 @@ Provisional third-party scene references for private design evaluation, not a co
 - schedule: https://wallpaperbat.com/img/108780598-sukuna-red-shrine-live-wallpaper.jpg
 - library: https://wallpaper.forfun.com/fetch/dc/dc4100cb85b05afb28e483a479436ef5.jpeg
 - settings: https://static.wikia.nocookie.net/jujutsu-kaisen/images/d/d9/Tokyo_Metropolitan_Jujutsu_Technical_School_%28Anime%29.png/revision/latest/scale-to-width-down/1200?cb=20201010033541
+
+### 140.1 alternate scene references
+- discover: https://images5.alphacoders.com/140/1407542.png
+- schedule: https://assets.jabali.ai/6974e4a0-b6ff-40e7-827f-70c4c402128b
+- library: https://img.qoo-img.com/file/2024/11/6/817fac90247d48dab23e74d439621570.png
+Earlier dynamically displayed Megumi reference has no persistent image ID available; selected Phantom Parade Divine Dogs illustration for review. All provisional art requires commercial rights clearance.
