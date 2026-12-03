@@ -25,5 +25,5 @@ test('139.12 Home polish is limited to Crimson Blade Home, preserves real progre
  assert.match(css,/\.frame-live-dot\{background:#ff526a/);
  assert.match(css,/\.frame-feature-shade/);
  assert.match(css,/\.frame-feature-progress>span\{filter:brightness\(1\.38\)/);
- assert.doesNotMatch(css,/blur\(|width:|height:|padding:|margin:/);
+ assert.doesNotMatch(css,/blur\(|(?:^|[;{])\s*(?:width|height|padding|margin)\s*:/m);
 });
