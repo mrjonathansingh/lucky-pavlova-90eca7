@@ -1,0 +1,33 @@
+/* FRAME 139.9 — opt-in preview, five distinct Nichirin accents; no tracker changes. */
+body[data-frame-universe="blade"][data-frame139-theme="blade"][data-frame136-world="blade"][data-frame-section="home"]{--nichirin-art:url("./frame-nichirin-home.svg");--nichirin-glow:#54c9ff}
+body[data-frame-universe="blade"][data-frame139-theme="blade"][data-frame136-world="blade"][data-frame-section="discover"]{--nichirin-art:url("./frame-nichirin-discover.svg");--nichirin-glow:#ff8a38}
+body[data-frame-universe="blade"][data-frame139-theme="blade"][data-frame136-world="blade"][data-frame-section="schedule"]{--nichirin-art:url("./frame-nichirin-schedule.svg");--nichirin-glow:#ff445e}
+body[data-frame-universe="blade"][data-frame139-theme="blade"][data-frame136-world="blade"][data-frame-section="library"]{--nichirin-art:url("./frame-nichirin-library.svg");--nichirin-glow:#bc83ff}
+body[data-frame-universe="blade"][data-frame139-theme="blade"][data-frame136-world="blade"][data-frame-section="settings"]{--nichirin-art:url("./frame-nichirin-settings.svg");--nichirin-glow:#92e3d5}
+body[data-frame-universe="blade"][data-frame139-theme="blade"][data-frame136-world="blade"][data-frame-section] nav.bottom>button[data-nav].on::after{display:none!important;content:none!important}
+body[data-frame-universe="blade"][data-frame139-theme="blade"][data-frame136-world="blade"][data-frame-section] nav.bottom>button[data-nav]{padding-bottom:6px!important}
+body[data-frame-universe="blade"][data-frame139-theme="blade"][data-frame136-world="blade"][data-frame-section] nav.bottom::after{
+ content:""!important;display:block!important;position:absolute!important;pointer-events:none!important;
+ left:50%!important;right:auto!important;top:auto!important;bottom:3px!important;
+ width:min(83%,420px)!important;height:24px!important;transform:translateX(-50%)!important;
+ background:var(--nichirin-art) center/100% 100% no-repeat!important;opacity:1!important;
+ filter:drop-shadow(0 0 5px var(--nichirin-glow))!important;z-index:2!important;
+}
+@media(max-width:1099px){
+ body[data-frame-universe="blade"][data-frame139-theme="blade"][data-frame136-world="blade"][data-frame-section] nav.bottom{height:94px!important;min-height:94px!important;max-height:94px!important;padding:5px 6px 26px!important;align-content:start!important;grid-auto-rows:60px!important}
+ body[data-frame-universe="blade"][data-frame139-theme="blade"][data-frame136-world="blade"][data-frame-section] nav.bottom>button[data-nav]{height:60px!important;min-height:60px!important;max-height:60px!important}
+ body[data-frame-universe="blade"][data-frame139-theme="blade"][data-frame136-world="blade"][data-frame-section] .app{padding-bottom:calc(94px + var(--frame117-navigation-gap,12px) + 42px)!important}
+}
+@media(min-width:1100px){
+ body[data-frame-universe="blade"][data-frame139-theme="blade"][data-frame136-world="blade"][data-frame-section] nav.bottom::after{position:sticky!important;left:auto!important;bottom:0!important;transform:none!important;flex:none!important;margin-top:12px;width:100%!important;height:24px!important}
+}
+body[data-frame-universe="blade"][data-frame139-theme="blade"][data-frame136-world="blade"][data-frame-section="home"] #frame-home>.frame-landing-heading>div::after,
+body[data-frame-universe="blade"][data-frame139-theme="blade"][data-frame136-world="blade"][data-frame-section="discover"] .hero::after,
+body[data-frame-universe="blade"][data-frame139-theme="blade"][data-frame136-world="blade"][data-frame-section="schedule"] #frame108-calendar>header::after,
+body[data-frame-universe="blade"][data-frame139-theme="blade"][data-frame136-world="blade"][data-frame-section="library"] .frame106-library-title::after,
+body[data-frame-universe="blade"][data-frame139-theme="blade"][data-frame136-world="blade"][data-frame-section="settings"] #frame135-settings>.frame135-heading::after{
+ content:""!important;display:block!important;position:static!important;inset:auto!important;
+ flex:none!important;width:clamp(138px,24vw,230px)!important;height:21px!important;
+ margin:6px 0 0!important;background:var(--nichirin-art) left center/100% auto no-repeat!important;
+ filter:drop-shadow(0 0 3px var(--nichirin-glow))!important;opacity:1!important;pointer-events:none!important;
+}
