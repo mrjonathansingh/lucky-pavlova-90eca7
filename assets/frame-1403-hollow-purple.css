@@ -1,0 +1,28 @@
+/* Hollow Purple: exclusive to the open anime details dialog in Cursed Realm.
+   No changes to any of the five page environments, anime artwork or progress values. */
+body[data-frame-universe="curse"][data-frame139-theme="curse"][data-frame136-world="curse"] #details:not(.hidden){--hollow-purple:#cf8cff;--hollow-energy:#8c3ef0;background:#0d0a17!important}
+body[data-frame-universe="curse"][data-frame139-theme="curse"][data-frame136-world="curse"] #details:not(.hidden) :is(.detail-head,.frame131-title-hero){
+ position:relative!important;isolation:isolate;box-sizing:border-box;
+ border:1px solid #8345b875!important;border-radius:16px!important;
+ background:linear-gradient(90deg,#100b1bf5 0%,#100b1bd9 34%,#100b1b65 66%,#100b1b10 100%),linear-gradient(0deg,#100b1bd9,transparent 60%),url("./frame1403-hollow-purple.webp") right 38%/cover no-repeat!important;
+ overflow:hidden!important;box-shadow:0 6px 24px #0005!important;
+}
+body[data-frame-universe="curse"][data-frame139-theme="curse"][data-frame136-world="curse"] #details:not(.hidden) .detail-head{align-items:center;gap:16px;padding:16px!important;min-height:178px!important}
+body[data-frame-universe="curse"][data-frame139-theme="curse"][data-frame136-world="curse"] #details:not(.hidden) .detail-head>img{position:relative;flex:none;max-width:30%;height:auto;object-fit:cover;opacity:1!important;filter:none!important}
+body[data-frame-universe="curse"][data-frame139-theme="curse"][data-frame136-world="curse"] #details:not(.hidden) .detail-head>div{position:relative;min-width:0;max-width:70%}
+body[data-frame-universe="curse"][data-frame139-theme="curse"][data-frame136-world="curse"] #details:not(.hidden) .frame131-title-hero{display:flex!important;align-items:flex-end!important;min-height:clamp(150px,17vw,215px)!important;margin-bottom:14px!important;padding:0!important}
+body[data-frame-universe="curse"][data-frame139-theme="curse"][data-frame136-world="curse"] #details:not(.hidden) .frame131-title-hero .frame-series-content{padding:20px 22px!important;width:100%!important;max-width:72%;min-width:0}
+body[data-frame-universe="curse"][data-frame139-theme="curse"][data-frame136-world="curse"] #details:not(.hidden) .frame131-title-hero .frame-series-content::before{background:linear-gradient(#f2c9ff,#973eff)!important;box-shadow:0 0 10px #a44cff70;left:9px;top:22px;width:3px;height:calc(100% - 44px);border-radius:3px}
+body[data-frame-universe="curse"][data-frame139-theme="curse"][data-frame136-world="curse"] #details:not(.hidden) :is(.detail-head h2,.frame131-title-hero h2){color:#fff!important;text-shadow:0 2px 10px #080514!important;overflow-wrap:anywhere}
+body[data-frame-universe="curse"][data-frame139-theme="curse"][data-frame136-world="curse"] #details:not(.hidden) :is(.detail-head p,.frame131-title-hero p){color:#f0e5ff!important}
+body[data-frame-universe="curse"][data-frame139-theme="curse"][data-frame136-world="curse"] #details:not(.hidden) :is(.detail-add,.frame131-view-tabs button.active){background:linear-gradient(130deg,#7732c6,#3b205d)!important;border-color:#c083ff!important;color:#fff!important}
+body[data-frame-universe="curse"][data-frame139-theme="curse"][data-frame136-world="curse"] #details:not(.hidden) :is(.frame-progress-bar,.frame-series-hero-meter){height:8px!important;background:#30213d!important;box-shadow:inset 0 0 0 1px #a66ce54d!important;border-radius:8px!important;overflow:hidden}
+body[data-frame-universe="curse"][data-frame139-theme="curse"][data-frame136-world="curse"] #details:not(.hidden) :is(.frame-progress-bar>div,.frame-series-hero-meter>span){background:linear-gradient(90deg,#6424bf,#b66aff 70%,#f5ccff)!important;box-shadow:0 0 9px #b95cff!important;border-radius:8px!important}
+body[data-frame-universe="curse"][data-frame139-theme="curse"][data-frame136-world="curse"] #details:not(.hidden) :is(.frame-progress-head>span,.frame-series-hero-footer>strong){color:var(--hollow-purple)!important}
+@media(max-width:650px){
+ body[data-frame-universe="curse"][data-frame139-theme="curse"][data-frame136-world="curse"] #details:not(.hidden) :is(.detail-head,.frame131-title-hero){background-position:center,center,73% center!important;background-size:100% 100%,100% 100%,auto 100%!important;border-radius:12px!important}
+ body[data-frame-universe="curse"][data-frame139-theme="curse"][data-frame136-world="curse"] #details:not(.hidden) .detail-head{padding:12px!important;gap:11px;min-height:150px!important}
+ body[data-frame-universe="curse"][data-frame139-theme="curse"][data-frame136-world="curse"] #details:not(.hidden) .frame131-title-hero{min-height:150px!important}
+ body[data-frame-universe="curse"][data-frame139-theme="curse"][data-frame136-world="curse"] #details:not(.hidden) .frame131-title-hero .frame-series-content{padding:16px 16px!important;max-width:78%}
+ body[data-frame-universe="curse"][data-frame139-theme="curse"][data-frame136-world="curse"] #details:not(.hidden) .frame131-title-hero .frame-series-content::before{left:6px;top:18px;height:calc(100% - 36px)}
+}

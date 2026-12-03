@@ -46,3 +46,6 @@ Earlier dynamically displayed Megumi reference has no persistent image ID availa
 - Home: wide Infinite Void illustration generated in this conversation, 1920×640 WebP.
 - Schedule: user-selected generated blue/purple versus red domain clash artwork, 1672×941 WebP.
 Both stored as repository assets, no source wallpaper fetch for these two. Anime franchise rights remain subject to clearance for commercial use.
+
+### 140.3 Hollow Purple
+Generated artwork from the user's approved Gojo Hollow Purple concept (image generation 352b78ee-83ef-419b-bf8a-c840c1f72af7), 1728x864 WebP, local asset. Used only in Cursed Realm anime details. Character rights remain subject to clearance for commercial use.
