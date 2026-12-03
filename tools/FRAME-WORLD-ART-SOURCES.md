@@ -41,3 +41,8 @@ Provisional third-party scene references for private design evaluation, not a co
 - schedule: https://assets.jabali.ai/6974e4a0-b6ff-40e7-827f-70c4c402128b
 - library: https://img.qoo-img.com/file/2024/11/6/817fac90247d48dab23e74d439621570.png
 Earlier dynamically displayed Megumi reference has no persistent image ID available; selected Phantom Parade Divine Dogs illustration for review. All provisional art requires commercial rights clearance.
+
+### 140.2 generated artwork
+- Home: wide Infinite Void illustration generated in this conversation, 1920×640 WebP.
+- Schedule: user-selected generated blue/purple versus red domain clash artwork, 1672×941 WebP.
+Both stored as repository assets, no source wallpaper fetch for these two. Anime franchise rights remain subject to clearance for commercial use.

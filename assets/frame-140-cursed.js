@@ -24,6 +24,7 @@
   label('.frame-landing-eyebrow','THE CURSED REALM');
   label('.frame-landing-heading h1','Cursed Realm');
   label('.frame-landing-heading p','Enter the domain.');
+  label('#frame-world-label','Cursed Realm');
  }
  // Restore before existing world listeners run, so switching directly to Crimson Blade
  // allows its own unchanged order and labels to take effect.
