@@ -1,0 +1,23 @@
+{
+  "version": "139.12",
+  "checkpoint": "checkpoint/crimson-blade-13912",
+  "commit": "28ec0a99a6fa2c73ff1247df2fb8de12c593402f",
+  "status": "frozen-for-later-refinement",
+  "protectedBlobs": {
+    "assets/frame-136-worlds.css": "803cdfdf289d3ece5340456401c9f1f870e04c4d",
+    "assets/frame-136-worlds.js": "f581b0713c59578b1b183599589d58cc8f9b680d",
+    "assets/frame-1398-repairs.css": "227f406802ef83aeadb0c54e9e39c4997d709ca2",
+    "assets/frame-1399-nichirin.css": "036f5ed8c7ab9cd019eb81b5b38c3ffdc9cf5e46",
+    "assets/frame139-blade-home.webp": "0ede7ba86ca3375cc90f4d5402c146f0b2b89840",
+    "assets/frame139-blade-discover.webp": "42b16164b7daa75edaa3d32fb5d96f135960a892",
+    "assets/frame139-blade-schedule.webp": "6e4adf07a6c47060604d360772d9f795a80b1fb0",
+    "assets/frame139-blade-library.webp": "d30683eb2f69347ffb70bb215c9b79a094c1afed",
+    "assets/frame139-blade-settings.webp": "51c652136ee37a26c6413290c36290e915e8f891",
+    "assets/frame139-blade-upper-moons.webp": "a78c6d2f14d7bbc50f8a5b4e21df4a55c1d83551",
+    "assets/frame-nichirin-home.webp": "6e4358fe19f02edd6cc09a92d1c24b2c59412b42",
+    "assets/frame-nichirin-discover.webp": "481af32251ea07b98ab954f6dd2239af115f08de",
+    "assets/frame-nichirin-schedule.webp": "8466688f46b3769c87e96b68ab56cfa35eb75ced",
+    "assets/frame-nichirin-library.webp": "68e701235e703da4255826b4c7a06e7f9eb9d2e9",
+    "assets/frame-nichirin-settings.webp": "4c894f43f31e2e074b879bc6b47e7c50e92b0ad2"
+  }
+}

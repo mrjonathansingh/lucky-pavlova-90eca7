@@ -1,7 +1,7 @@
 name: FRAME regression gate
 on:
   push:
-    branches: ['develop/frame-139']
+    branches: ['develop/frame-*']
   pull_request:
     branches: [main]
   workflow_dispatch:
