@@ -172,3 +172,12 @@ body[data-frame-universe="leaf"][data-frame139-theme="leaf"][data-frame136-world
 @media(max-width:650px){
  body[data-frame-universe="leaf"][data-frame139-theme="leaf"][data-frame136-world="leaf"][data-frame-section="library"] .app::before{background-position:center,center,center top!important}
 }
+
+/* 141.3: sharper Valley source and authentic Team 7 ramen frame, only Discover/Search and Settings. */
+body[data-frame-universe="leaf"][data-frame139-theme="leaf"][data-frame136-world="leaf"][data-frame-section="settings"]{--village-width:1920px;--village-ratio:1920/1080}
+body[data-frame-universe="leaf"][data-frame139-theme="leaf"][data-frame136-world="leaf"][data-frame-section="discover"] .app::before,body[data-frame-universe="leaf"][data-frame139-theme="leaf"][data-frame136-world="leaf"][data-frame-section="search"] .app::before{height:clamp(210px,34vw,420px)!important;background-size:100% 100%,100% 100%,100% auto!important;background-position:center,center,center 42%!important;background-image:linear-gradient(90deg,#0c1b18c9 0%,#0c1b1833 29%,transparent 57%),linear-gradient(0deg,#0c1b18 0%,#0c1b1822 40%,transparent 72%),var(--village-scene)!important;filter:none!important;opacity:1!important}
+body[data-frame-universe="leaf"][data-frame139-theme="leaf"][data-frame136-world="leaf"][data-frame-section="settings"] .app::before{height:clamp(215px,33vw,390px)!important;background-position:center,center,center 32%!important;background-size:100% 100%,100% 100%,100% auto!important;background-image:linear-gradient(90deg,#1a1410b8 0%,#1a141022 36%,transparent 62%),linear-gradient(0deg,#1a1410 0%,#1a141030 40%,transparent 75%),var(--village-scene)!important}
+@media(max-width:650px){
+ body[data-frame-universe="leaf"][data-frame139-theme="leaf"][data-frame136-world="leaf"][data-frame-section="discover"] .app::before,body[data-frame-universe="leaf"][data-frame139-theme="leaf"][data-frame136-world="leaf"][data-frame-section="search"] .app::before{height:clamp(192px,57vw,275px)!important;background-size:100% 100%,100% 100%,100% auto!important;background-position:center,center,center top!important}
+ body[data-frame-universe="leaf"][data-frame139-theme="leaf"][data-frame136-world="leaf"][data-frame-section="settings"] .app::before{height:clamp(190px,56vw,260px)!important;background-position:center,center,center top!important}
+}

@@ -68,3 +68,8 @@ Other scenes retain their original sources with less compression. Provisional ar
 
 ### Hidden Village 141.2
 User-approved generated red-moon Akatsuki composition, generation c160137b-9505-4332-8700-73e82ee96a30. Local optimized WebP 1672×941; SHA-256 7cfc5f6f335f36346814ccd292a07894e03020c2ea892d0317cc0214ed39b42f. Replaces only the My List wallpaper. Commercial character-art rights remain unverified.
+
+### Hidden Village 141.3
+- Discover: Desorienter Valley of the End artwork, original 2560x1440, https://images8.alphacoders.com/605/605599.jpg
+- Settings: Team 7 at Ichiraku, original anime frame, 1920x1080, https://images.sr.roku.com/idType/roku/context/trc/id/bba53eedbe11553fba8dfd9a3bdcdf9f/images/gracenote/assets/p3187108_e_h10_aa.jpg
+Provisional preview art; commercial rights not cleared.

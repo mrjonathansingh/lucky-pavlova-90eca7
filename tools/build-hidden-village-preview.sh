@@ -4,9 +4,9 @@ work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
 npm install --prefix "$work" sharp@0.34.5 --no-audit --no-fund --silent
 curl --fail --location --retry 2 --max-time 35 --silent --show-error -A 'Mozilla/5.0' 'https://panelsaga.com/media/wallpapers/Naruto_Sunrise_Over_Konoha_Wallpaper_4K.png' -o "$work/home"
-curl --fail --location --retry 2 --max-time 35 --silent --show-error -A 'Mozilla/5.0' 'https://images.steamusercontent.com/ugc/19810316423015983/692311F0E97290C1D8CB542F2404D361EF8D6CF6/' -o "$work/discover"
+curl --fail --location --retry 2 --max-time 35 --silent --show-error -A 'Mozilla/5.0' 'https://images8.alphacoders.com/605/605599.jpg' -o "$work/discover"
 curl --fail --location --retry 2 --max-time 35 --silent --show-error -A 'Mozilla/5.0' 'https://images.hdqwalls.com/download/kurama-vs-susanoo-naruto-j1-3840x2160.jpg' -o "$work/schedule"
-curl --fail --location --retry 2 --max-time 35 --silent --show-error -A 'Mozilla/5.0' 'https://lirp.cdn-website.com/60fb47bb/dms3rep/multi/opt/3-naruto-kakashi-sensei-eating-ichiraku-ramen-anime-1920w.jpg' -o "$work/settings"
+curl --fail --location --retry 2 --max-time 35 --silent --show-error -A 'Mozilla/5.0' 'https://images.sr.roku.com/idType/roku/context/trc/id/bba53eedbe11553fba8dfd9a3bdcdf9f/images/gracenote/assets/p3187108_e_h10_aa.jpg' -o "$work/settings"
 node - "$work" <<'JS'
 const work=process.argv[2],sharp=require(work+'/node_modules/sharp');
 (async()=>{for(const id of ['home','discover','schedule','settings']){
