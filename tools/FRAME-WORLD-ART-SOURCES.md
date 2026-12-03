@@ -24,3 +24,6 @@ Replaced library and Settings art with newly generated 1774-pixel-wide clean Upp
 
 ## Crimson Blade 139.7
 New standalone Home (1774×887), Upper Moons library (1582×851), and Corps estate Settings (1592×861) WebP illustrations. Discover (832×309) and Schedule (832×310) retain existing clean source art, displayed at native-resolution size with responsive pixel-density caps and edge fade. The change does not claim that these two older illustrations are higher resolution. No screenshot crops, no UI layout changes.
+
+## FRAME 139.8
+Shadow Discover restores the original 138 remote wallpaper at build time as a same-origin JPEG; Vercel preview fails if original source is unavailable or invalid. Existing artwork, Shadow other pages and alternate-world assets are unchanged. Original artwork rights remain separate.

@@ -1,0 +1,4 @@
+{
+  "buildCommand": "bash tools/build-frame-preview.sh",
+  "outputDirectory": "frame-preview-output"
+}
