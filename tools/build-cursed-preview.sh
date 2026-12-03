@@ -13,7 +13,19 @@ const work=process.argv[2],sharp=require(work+'/node_modules/sharp');
  if(m.width<1100||m.height<600)throw Error('Insufficient source resolution: '+id);
  const result=await sharp(input).resize({width:1920,withoutEnlargement:true}).webp({quality:88,method:6}).toFile('frame-preview-output/assets/frame140-curse-'+id+'.webp');
  console.log('Cursed scene',id,m.width+'x'+m.height,'->',result.width+'x'+result.height,result.size+' bytes');
-}})().catch(e=>{console.error(e);process.exit(1)});
+}
+// Join the already-approved Yuta/Rika and Hollow Purple assets at native-scale
+// with a 240px feathered overlap. Never overwrite either original.
+const out='frame-preview-output/assets/';
+const w=1080,h=864,overlap=240;
+const left=await sharp(out+'frame140-curse-discover.webp').resize(w,h,{fit:'cover',position:'centre',withoutEnlargement:true}).removeAlpha().toBuffer();
+const right=await sharp(out+'frame1403-hollow-purple.webp').resize(w,h,{fit:'cover',position:'centre',withoutEnlargement:true}).removeAlpha().toBuffer();
+const rgba=await sharp(right).ensureAlpha().raw().toBuffer();
+for(let y=0;y<h;y++)for(let x=0;x<w;x++){const t=Math.min(1,x/overlap);rgba[(y*w+x)*4+3]=Math.round(255*t*t*(3-2*t));}
+const feather=await sharp(rgba,{raw:{width:w,height:h,channels:4}}).png().toBuffer();
+const result=await sharp({create:{width:1920,height:h,channels:3,background:'#100a1b'}}).composite([{input:left,top:0,left:0},{input:feather,top:0,left:w-overlap}]).webp({quality:88,method:6}).toFile(out+'frame1404-curse-dual.webp');
+console.log('Dual cursed scene',result.width+'x'+result.height,result.size+' bytes');
+})().catch(e=>{console.error(e);process.exit(1)});
 JS
 
 # Local generated originals are copied by build-frame-preview.sh; assert exact approved bytes.

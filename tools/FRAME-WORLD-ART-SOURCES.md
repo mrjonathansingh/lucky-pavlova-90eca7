@@ -49,3 +49,6 @@ Both stored as repository assets, no source wallpaper fetch for these two. Anime
 
 ### 140.3 Hollow Purple
 Generated artwork from the user's approved Gojo Hollow Purple concept (image generation 352b78ee-83ef-419b-bf8a-c840c1f72af7), 1728x864 WebP, local asset. Used only in Cursed Realm anime details. Character rights remain subject to clearance for commercial use.
+
+### 140.4 dual curse composition
+Existing Yuta/Rika Discover source and local generated Hollow Purple source are blended at preview build time. Both original source artworks remain available; other scenes and locked themes are unchanged. The concept image is visual direction only, not the actual UI.
