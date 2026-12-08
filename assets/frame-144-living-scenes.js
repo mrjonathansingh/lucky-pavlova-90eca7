@@ -83,8 +83,8 @@ const regions={
 const art={home:{url:'./assets/frame1421-konoha.webp',w:2172,h:724},valley:{url:'./assets/frame1414-valley.webp',w:1672,h:941}};
 const vertex='attribute vec2 a;varying vec2 v;void main(){v=vec2((a.x+1.0)*.5,(1.0-a.y)*.5);gl_Position=vec4(a,0.,1.);}';
 const fragment=
-'precision mediump float;varying vec2 v;uniform sampler2D pic,mask;uniform vec4 crop;uniform vec2 size;uniform float t,scene,light;'+
-'float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*4375.58);}'+
+'#ifdef GL_FRAGMENT_PRECISION_HIGH\nprecision highp float;\n#else\nprecision mediump float;\n#endif\nvarying vec2 v;uniform sampler2D pic,mask;uniform vec4 crop;uniform vec2 size;uniform float t,scene,light;'+
+'float hash(vec2 p){p=fract(p*vec2(.1031,.11369));p+=dot(p,p.yx+19.19);return fract(p.x*p.y);}'+
 'float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y);}'+
 'float seg(vec2 p,vec2 a,vec2 b){vec2 d=b-a;return length(p-a-d*clamp(dot(p-a,d)/dot(d,d),0.,1.));}'+
 'float bird(vec2 p,float flap){float d=seg(p,vec2(-.14,.02),vec2(.14,.02));vec2 l=vec2(-.47,-.13),r=vec2(.47,-.13);d=min(d,seg(p,vec2(0),l));d=min(d,seg(p,l,vec2(-.93,flap)));d=min(d,seg(p,vec2(0),r));d=min(d,seg(p,r,vec2(.93,flap)));return 1.-smoothstep(.055,.135,d);}'+
@@ -98,7 +98,7 @@ const fragment=
 // Local light changes, preserving the original approved scene and the night palette.
 'vec3 dusk=col*vec3(.95,.72,.62)+vec3(.065,.018,.015);vec3 night=col*vec3(.41,.48,.62)+vec3(.015,.028,.06);col=mix(col,dusk,step(.5,light)*(1.-step(1.5,light)));col=mix(col,night,step(1.5,light));'+
 // Distant birds fly on individual paths, with hinged wing beats.
-'float flock=0.;for(int i=0;i<4;i++){float k=float(i);float q=fract((t+8.-k*1.25)/(23.+k*.37));float x=mix(.35,.68,q);float y=mix(.235,.145,q)+k*.019+sin(q*6.283+k)*.008;float sz=7.5-k*.6;if(scene<.5){x=mix(.43,.78,q);y=.12+k*.025+sin(q*6.283+k)*.009;sz=8.-k*.7;}vec2 bp=(uv-vec2(x,y))*size/sz;float flap=sin(t*(10.4+k*.6)+k*2.)*.56;float fade=smoothstep(0.,.10,q)*(1.-smoothstep(.85,1.,q));flock=max(flock,bird(bp,flap)*fade);}col=mix(col,vec3(.055,.075,.085),flock*.88);gl_FragColor=vec4(clamp(col,0.,1.),1.);}';
+'float flock=0.;for(int i=0;i<4;i++){float k=float(i);float q=fract((t+8.-k*1.25)/(23.+k*.37));float x=mix(.35,.68,q);float y=mix(.235,.145,q)+k*.019+sin(q*6.283+k)*.008;float sz=11.5-k*.8;if(scene<.5){x=mix(.43,.78,q);y=.12+k*.025+sin(q*6.283+k)*.009;sz=11.-k*.8;}vec2 bp=(uv-vec2(x,y))*size/sz;float flap=sin(t*(10.4+k*.6)+k*2.)*.56;float fade=smoothstep(0.,.10,q)*(1.-smoothstep(.85,1.,q));flock=max(flock,bird(bp,flap)*fade);}col=mix(col,vec3(.055,.075,.085),flock*.88);gl_FragColor=vec4(clamp(col,0.,1.),1.);}';
 let canvas=null,gl=null,program=null,loc=null,tex=null,mt=null,geometry=null,raf=0,token=0,key='',loaded=false,last=0,started=0,view=null;
 function world(){
  if(reduce.matches||document.hidden||body.dataset.frameUniverse!=='leaf'||body.dataset.frame139Theme!=='leaf'||body.dataset.frame136World!=='leaf')return '';
