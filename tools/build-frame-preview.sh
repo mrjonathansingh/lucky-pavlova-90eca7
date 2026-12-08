@@ -21,3 +21,6 @@ bash tools/build-hidden-village-preview.sh
 
 # Standalone Hidden Village lighting variants from verified local art.
 node tools/build-village-lighting.cjs frame-preview-output/assets
+
+# Independent Play Edition catalog lab (no changes to beta routes).
+node tools/build-play-catalog.cjs frame-preview-output/play-catalog
