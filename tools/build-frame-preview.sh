@@ -21,3 +21,6 @@ bash tools/build-hidden-village-preview.sh
 
 # Standalone Hidden Village lighting variants from verified local art.
 node tools/build-village-lighting.cjs frame-preview-output/assets
+
+# Apply original artwork exclusively to the generated, isolated FRAME 145 preview.
+node tools/build-original-worlds.cjs frame-preview-output
