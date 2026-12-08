@@ -274,7 +274,20 @@ public class MainActivity extends Activity {
         root.addView(launchCover, new FrameLayout.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
 
+        // Android 15+ enforces edge-to-edge for modern target SDKs. Keep the
+        // existing web layout and its navigation outside system bars/cutouts.
+        if (android.os.Build.VERSION.SDK_INT >= 35) {
+            root.setOnApplyWindowInsetsListener((v, insets) -> {
+                android.graphics.Insets safe = insets.getInsets(
+                    android.view.WindowInsets.Type.systemBars() |
+                    android.view.WindowInsets.Type.displayCutout() |
+                    android.view.WindowInsets.Type.ime());
+                v.setPadding(safe.left, safe.top, safe.right, safe.bottom);
+                return insets;
+            });
+        }
         setContentView(root);
+        if (android.os.Build.VERSION.SDK_INT >= 35) root.requestApplyInsets();
         web.loadUrl(HOME);
         // Continue checking real poster readiness instead of forcing the
         // animation off just because the HTML file finished downloading.
