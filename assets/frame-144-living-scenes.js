@@ -25,7 +25,16 @@ function bird(){if(!audio||audio.ctx.state!=='running'||section()!=='home'||docu
 function updateAudio(){if(!audio||!enabled||!active()||document.hidden)return;const key=section();if(profile===key)return;profile=key;const p=profiles[key]||profiles.home,{ctx,filter,volume,hum,humGain}=audio,t=ctx.currentTime;filter.frequency.setTargetAtTime(p.freq,t,.4);filter.Q.setTargetAtTime(p.q,t,.4);volume.gain.setTargetAtTime(p.level,t,.4);hum.frequency.setTargetAtTime(p.hum||52,t,.4);humGain.gain.setTargetAtTime(p.hum ? .018 : 0,t,.4);clearChirp();if(p.chirp){bird();chirpTimer=setInterval(bird,9000)}}
 async function startAudio(){
  if(!enabled||!active()||document.hidden)return;
- if(audio){try{await audio.ctx.resume();updateAudio();body.dataset.frame144Audio='on'}catch{}return}
+ if(audio){
+  const current=audio,generation=audioGeneration;
+  try{
+   await current.ctx.resume();
+   if(generation!==audioGeneration||audio!==current||!enabled||!active()||document.hidden)return;
+   if(current.ctx.state!=='running')throw Error('Audio unavailable');
+   updateAudio();body.dataset.frame144Audio='on';paintButton();
+  }catch{if(generation===audioGeneration&&audio===current){stopAudio();enabled=false;paintButton('Sound unavailable on this browser')}}
+  return
+ }
  const Audio=window.AudioContext||window.webkitAudioContext;if(!Audio){enabled=false;paintButton('Sound unavailable on this browser');return}
  const generation=++audioGeneration;let ctx;
  try{
@@ -37,15 +46,17 @@ async function startAudio(){
  hum.type='sine';hum.frequency.value=52;humGain.gain.value=0;hum.connect(humGain).connect(master);
  lfo.type='sine';lfo.frequency.value=.17;mod.gain.value=85;lfo.connect(mod).connect(filter.frequency);source.start();hum.start();lfo.start();
  audio={ctx,source,filter,volume,master,hum,humGain,lfo};await ctx.resume();if(generation!==audioGeneration||!enabled||!active()){if(ctx.state!=='closed')await ctx.close();return}
+ if(document.hidden){await ctx.suspend();if(generation===audioGeneration&&enabled&&active()&&!document.hidden)startAudio();return}
  if(ctx.state!=='running')throw Error('Audio unavailable');updateAudio();body.dataset.frame144Audio='on';paintButton();
- }catch{if(generation!==audioGeneration)return;stopAudio();enabled=false;paintButton('Sound unavailable on this browser')}
+ }catch{if(generation!==audioGeneration)return;if(ctx&&!audio&&ctx.state!=='closed')ctx.close().catch(()=>{});stopAudio();enabled=false;paintButton('Sound unavailable on this browser')}
 }
 function audioButton(){
- if(button)return;
+ if(button?.isConnected)return;
+ button=null;
  const row=settings.querySelector('[data-setting="worlds"]');if(!row)return;
- button=document.createElement('button');button.type='button';button.id='frame144-audio-toggle';button.className='frame135-row';button.setAttribute('aria-pressed','false');
+ button=document.createElement('button');button.type='button';button.id='frame144-audio-toggle';button.className='frame135-row';button.setAttribute('aria-pressed',String(enabled));
  button.innerHTML='<span class="frame135-row-icon"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 9v6h4l5 4V5L8 9H4ZM16 9q4 3 0 6m2-9q7 6 0 12"/></svg></span><span class="frame135-row-copy"><strong>Village ambience</strong><small>Off · optional environmental sound</small></span><span class="frame135-row-end" aria-hidden="true">Off</span>';
- row.after(button);button.addEventListener('click',()=>{if(!active())return;enabled=!enabled;if(enabled){paintButton('Starting sound…');startAudio()}else{stopAudio();paintButton()}});
+ row.after(button);paintButton();button.addEventListener('click',()=>{if(!active())return;enabled=!enabled;if(enabled){paintButton('Starting sound…');startAudio()}else{stopAudio();paintButton()}});
 }
 function sync(animate=false){
  if(!active()){
@@ -57,7 +68,7 @@ window.addEventListener('frame:world-changed',()=>sync(true));
 new MutationObserver(()=>sync(true)).observe(body,{attributes:true,attributeFilter:['data-frame-universe','data-frame-section']});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){body.dataset.frame144Paused='on';clearEntry();clearChirp();profile='';if(audio)audio.ctx.suspend().catch(()=>{})}else{delete body.dataset.frame144Paused;if(enabled)startAudio()}});
 const preference=()=>{if(motion.matches)clearEntry()};if(motion.addEventListener)motion.addEventListener('change',preference);else motion.addListener(preference);
-window.addEventListener('pagehide',()=>{enabled=false;stopAudio()});
+window.addEventListener('pagehide',()=>{enabled=false;stopAudio();paintButton()});
 sync(false);
 })();
 
@@ -154,18 +165,23 @@ function drawBird(ctx,x,y,scale,t,idx){
  const flap=Math.sin(t*(7.8+idx*.34)+idx*1.7)*4.7;
  ctx.beginPath();ctx.moveTo(-1,1);ctx.quadraticCurveTo(-5,-2,-12,flap-1);ctx.quadraticCurveTo(-8,flap-2,-3,-1);ctx.lineTo(0,-1.5);ctx.quadraticCurveTo(5,-3,12,flap-1);ctx.quadraticCurveTo(7,flap+1,3,1);ctx.lineTo(1,2.5);ctx.lineTo(-1,2.5);ctx.closePath();ctx.fill();ctx.restore()
 }
-let canvas=null,ctx=null,layers=null,raf=0,token=0,started=0,last=0,active=false;
+let canvas=null,ctx=null,layers=null,raf=0,token=0,started=0,last=0,active=false,pausedAt=null;
 function enabled(){return !reduce.matches&&!document.hidden&&body.dataset.frameUniverse==='leaf'&&body.dataset.frame139Theme==='leaf'&&body.dataset.frame136World==='leaf'&&['discover','search'].includes(body.dataset.frameSection)}
-function stop(){token++;cancelAnimationFrame(raf);raf=0;delete body.dataset.frame147Live;canvas?.remove();canvas=null;ctx=null;layers=null;active=false}
+function stop(){token++;cancelAnimationFrame(raf);raf=0;delete body.dataset.frame147Live;canvas?.remove();canvas=null;ctx=null;layers=null;active=false;pausedAt=null}
 function pos(s){return s==='left'||s==='top'?0:s==='right'||s==='bottom'?1:s==='center'?.5:s&&s.endsWith('%')?parseFloat(s)/100:.5}
+function queueFrame(){if(!raf&&active&&layers&&ctx&&enabled()&&!document.querySelector('dialog[open]')){if(pausedAt!==null){started+=performance.now()-pausedAt;pausedAt=null}raf=requestAnimationFrame(draw)}}
+function pauseFrame(){if(raf){cancelAnimationFrame(raf);raf=0}if(pausedAt===null&&layers)pausedAt=performance.now()}
 function draw(now){
- if(!active||!layers||!ctx)return;raf=requestAnimationFrame(draw);
- if(!enabled()||document.querySelector('dialog[open]')||now-last<39)return;
+ raf=0;
+ if(!active||!layers||!ctx)return;
+ if(!enabled()||document.querySelector('dialog[open]')){pauseFrame();return}
+ queueFrame();if(now-last<39)return;
  last=now;const t=(now-started)/1000;
  try{
   const p=getComputedStyle(app,'::before'),w=parseFloat(p.width)||app.clientWidth,h=parseFloat(p.height)||240;
-  const dpi=Math.min(window.devicePixelRatio||1,3,2560/w,1440/h),cw=Math.round(w*dpi),ch=Math.round(h*dpi);
-  if(canvas.width!==cw||canvas.height!==ch){canvas.width=cw;canvas.height=ch;canvas.style.width=w+'px';canvas.style.height=h+'px'}
+  const dpi=Math.min(window.devicePixelRatio||1,3,2560/w,1440/h),cw=Math.max(1,Math.round(w*dpi)),ch=Math.max(1,Math.round(h*dpi));
+  if(canvas.style.width!==w+'px')canvas.style.width=w+'px';if(canvas.style.height!==h+'px')canvas.style.height=h+'px';
+  if(canvas.width!==cw||canvas.height!==ch){canvas.width=cw;canvas.height=ch}
   const size=p.backgroundSize.split(',').pop().trim(),xy=p.backgroundPosition.split(',').pop().trim().split(/\s+/),fit=size==='cover'?Math.max(cw/W,ch/H):cw/W;
   ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,cw,ch);ctx.setTransform(fit,0,0,fit,(cw-W*fit)*pos(xy[0]),(ch-H*fit)*pos(xy[1]));
   ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.drawImage(layers.base,0,0,W,H);
@@ -185,10 +201,13 @@ function start(){
  stop();if(!enabled())return;active=true;const generation=token;
  canvas=document.createElement('canvas');canvas.className='frame147-valley';canvas.setAttribute('aria-hidden','true');app.prepend(canvas);ctx=canvas.getContext('2d',{alpha:true});
  if(!ctx){stop();return}
- const img=new Image();img.onload=()=>{if(token!==generation||!enabled())return;try{layers=makeLayers(img);started=performance.now();last=0;raf=requestAnimationFrame(draw)}catch{stop()}};img.onerror=()=>{if(token===generation)stop()};img.src='./assets/frame1414-valley.webp';
+ canvas.addEventListener('contextlost',()=>{if(token===generation)stop()},{once:true});
+ const img=new Image();img.onload=()=>{if(token!==generation||!enabled())return;try{layers=makeLayers(img);started=performance.now();last=0;if(document.querySelector('dialog[open]'))pauseFrame();else queueFrame()}catch{stop()}};img.onerror=()=>{if(token===generation)stop()};img.src='./assets/frame1414-valley.webp';
 }
-function syncValley(){if(enabled()){if(!active)start()}else if(active)stop()}
+function syncValley(){if(enabled()){if(!active)start();else if(document.querySelector('dialog[open]'))pauseFrame();else queueFrame()}else if(active)stop()}
 new MutationObserver(syncValley).observe(body,{attributes:true,attributeFilter:['data-frame-universe','data-frame-section','data-frame139-theme','data-frame136-world']});
+// Dialog state is not a body dataset; observe only open attribute changes and added/removed dialogs.
+new MutationObserver(records=>{if(records.some(r=>r.type==='attributes'?r.target.tagName==='DIALOG':[...r.addedNodes,...r.removedNodes].some(n=>n.nodeType===1&&(n.tagName==='DIALOG'||n.querySelector?.('dialog')))))syncValley()}).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['open']});
 document.addEventListener('visibilitychange',syncValley);window.addEventListener('frame:world-changed',syncValley);window.addEventListener('pagehide',stop);window.addEventListener('pageshow',syncValley);
 if(reduce.addEventListener)reduce.addEventListener('change',syncValley);else reduce.addListener(syncValley);syncValley();
 })();
