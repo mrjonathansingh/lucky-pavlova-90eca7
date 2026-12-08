@@ -105,3 +105,6 @@ Restores original FRAME 143 leaf drift. Home and Valley derive motion from exist
 
 ### FRAME 145.1
 User reported visible cloud oscillation and repetitive water texture. The cloud patch now moves in one direction only, 12 source pixels over 29–35 seconds, with low opacity and fade-out before reset. Waterfall image pixels are fixed; two broad soft luminance gradients move within the original water masks. Anchored mist uses low-opacity radial gradients at the painted spray. Trees and river remain still; leaves remain but fewer and slower. No replacement of approved source artwork. This is subtle procedural lighting, not fluid simulation or video.
+
+### FRAME 145.2
+Increased visibility after user reported imperceptible animation. Fixed waterfall artwork, with six independent soft radial highlights inside source-aligned masks and stronger anchored mist. Discover/Search background fade moved nearer the lower edge; mobile artwork uses a slightly taller cover framing to improve visibility. No animated copy of the waterfall image. Cloud drift and leaf treatment preserved. This remains an illustrative lighting effect, not video.
