@@ -93,3 +93,6 @@ Generated Kurama versus Susanoo illustration (2164x727), local asset `assets/fra
 
 ### FRAME 143
 No new or modified images. Hidden Village-only CSS atmosphere and read-only event-based progress feedback. Existing local five scenes and lock hashes retained. Local clock tint changes; no day/night artwork swap. No audio in this phase.
+
+### FRAME 144
+Existing five approved source assets remain byte-identical. Four standalone sunset/night SVG lighting composites are built from Home and Discover artwork; original daytime art stays unchanged. Schedule, Akatsuki and Ichiraku retain their intended lighting. Moving SVG overlays are illustrative effects, not full animated character art. Optional ambience is synthesized original noise and tones, not recordings or anime soundtrack. Audio resets off on world exit/reload.

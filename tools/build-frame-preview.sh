@@ -18,3 +18,6 @@ node tools/check-cursed-realm-art.cjs frame-preview-output/assets
 
 # Hidden Village preview only; preserve prior artwork checks above.
 bash tools/build-hidden-village-preview.sh
+
+# Standalone Hidden Village lighting variants from verified local art.
+node tools/build-village-lighting.cjs frame-preview-output/assets
