@@ -1,0 +1,44 @@
+/* FRAME 142.2 — Hidden Village Schedule only. Restore full-width native art; keep actual calendar controls. */
+body[data-frame-universe="leaf"][data-frame139-theme="leaf"][data-frame136-world="leaf"][data-frame-section="schedule"]{
+ --village-scene:url("./frame1422-kurama-susanoo.webp");--village-width:2164px;--village-ratio:2164/727;
+ --frame139-night:#1a161b;--frame136-bg:#1a161b;--frame139-rich:#f8cd8b;--frame136-accent:#f8cd8b;--frame136-edge:#70526d;
+}
+body[data-frame-universe="leaf"][data-frame139-theme="leaf"][data-frame136-world="leaf"][data-frame-section="schedule"] #frame-world-backdrop{
+ background:radial-gradient(ellipse at 20% 0%,#ad5a292e,transparent 55%),radial-gradient(ellipse at 92% 10%,#8059a431,transparent 52%),linear-gradient(#261b23,#1a161b 68%)!important;
+}
+body[data-frame-universe="leaf"][data-frame139-theme="leaf"][data-frame136-world="leaf"][data-frame-section="schedule"] .app::before{
+ content:""!important;display:block!important;position:absolute!important;inset:0 0 auto 0!important;left:0!important;right:0!important;width:100%!important;
+ height:clamp(270px,32vw,450px)!important;max-height:none!important;aspect-ratio:auto!important;z-index:-1!important;pointer-events:none!important;
+ background-image:linear-gradient(90deg,#18131dd4 0%,#1a14236b 27%,#1b142319 52%,transparent 84%),linear-gradient(0deg,#1a161b 0%,#1a161b90 22%,transparent 70%),var(--village-scene)!important;
+ background-position:center,center,center 35%!important;background-size:100% 100%,100% 100%,cover!important;background-repeat:no-repeat!important;
+ opacity:1!important;filter:none!important;mask-image:none!important;-webkit-mask-image:none!important;
+}
+body[data-frame-universe="leaf"][data-frame139-theme="leaf"][data-frame136-world="leaf"][data-frame-section="schedule"] #frame108-calendar>header{
+ display:flex!important;flex-direction:column!important;align-items:flex-start!important;justify-content:center!important;
+ width:100%!important;min-height:clamp(142px,16vw,206px)!important;height:auto!important;padding:14px 8px!important;margin:0 0 8px!important;
+ background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;overflow:visible!important;
+}
+body[data-frame-universe="leaf"][data-frame139-theme="leaf"][data-frame136-world="leaf"][data-frame-section="schedule"] #frame108-calendar>header::before,body[data-frame-universe="leaf"][data-frame139-theme="leaf"][data-frame136-world="leaf"][data-frame-section="schedule"] #frame108-calendar>header::after{display:none!important;content:none!important}
+body[data-frame-universe="leaf"][data-frame139-theme="leaf"][data-frame136-world="leaf"][data-frame-section="schedule"] #frame108-calendar>header>*{margin-left:0!important;margin-right:0!important}
+body[data-frame-universe="leaf"][data-frame139-theme="leaf"][data-frame136-world="leaf"][data-frame-section="schedule"] #frame108-calendar>header h1{font:700 clamp(28px,4vw,48px)/1.08 Georgia,serif!important;color:#fff4df!important;margin:7px 0!important;text-shadow:0 2px 10px #100b16!important}
+body[data-frame-universe="leaf"][data-frame139-theme="leaf"][data-frame136-world="leaf"][data-frame-section="schedule"] #frame108-calendar>header p{color:#fff0df!important;font-size:13px!important;line-height:1.5!important;text-shadow:0 1px 6px #120c18!important}
+body[data-frame-universe="leaf"][data-frame139-theme="leaf"][data-frame136-world="leaf"][data-frame-section="schedule"] #frame108-calendar>header small{color:#ffd28f!important;letter-spacing:.13em!important}
+body[data-frame-universe="leaf"][data-frame139-theme="leaf"][data-frame136-world="leaf"][data-frame-section="schedule"] #frame108-calendar .frame108-tools{position:relative!important;gap:8px!important;padding:9px 10px!important;margin:0 0 10px!important;min-width:0!important;border-radius:8px!important;border:1px solid #a3898b66!important;background:linear-gradient(100deg,#2b211ee8,#211b2ee8)!important;box-shadow:none!important}
+body[data-frame-universe="leaf"][data-frame139-theme="leaf"][data-frame136-world="leaf"][data-frame-section="schedule"] #frame108-calendar .frame108-tools [data-range]{color:#fff0df!important;font-weight:700!important;text-shadow:0 1px 4px #150f16!important}
+body[data-frame-universe="leaf"][data-frame139-theme="leaf"][data-frame136-world="leaf"][data-frame-section="schedule"] #frame108-calendar button{background:linear-gradient(145deg,#432e28,#30253a)!important;border:1px solid #a9847b80!important;color:#ffe2b4!important;border-radius:6px!important;box-shadow:none!important}
+body[data-frame-universe="leaf"][data-frame139-theme="leaf"][data-frame136-world="leaf"][data-frame-section="schedule"] #frame108-calendar label{color:#ead7c4!important;accent-color:#e7a44d!important}
+body[data-frame-universe="leaf"][data-frame139-theme="leaf"][data-frame136-world="leaf"][data-frame-section="schedule"] #frame108-calendar .frame108-airing{background:linear-gradient(105deg,#2e2321ed,#241e2deb)!important;border-color:#876b785c!important;box-shadow:none!important;border-radius:9px!important}
+body[data-frame-universe="leaf"][data-frame139-theme="leaf"][data-frame136-world="leaf"][data-frame-section="schedule"] #frame108-calendar h2{color:#f7dfc4!important}
+body[data-frame-universe="leaf"][data-frame139-theme="leaf"][data-frame136-world="leaf"][data-frame-section="schedule"] #frame108-calendar h2::before{background:#e5a04c!important;box-shadow:0 0 9px #d68d4166!important}
+body[data-frame-universe="leaf"][data-frame139-theme="leaf"][data-frame136-world="leaf"][data-frame-section="schedule"] #frame108-calendar h2::after{background:linear-gradient(90deg,#d9984a99,#8d69b62b)!important;box-shadow:none!important}
+body[data-frame-universe="leaf"][data-frame139-theme="leaf"][data-frame136-world="leaf"][data-frame-section="schedule"] nav.bottom{background:linear-gradient(180deg,#292126,#1c1921)!important;border-color:#7c68614f!important;box-shadow:none!important}
+body[data-frame-universe="leaf"][data-frame139-theme="leaf"][data-frame136-world="leaf"][data-frame-section="schedule"] nav.bottom>button[data-nav]{background:transparent!important;color:#d3c5bf!important;border-color:transparent!important;box-shadow:none!important}
+body[data-frame-universe="leaf"][data-frame139-theme="leaf"][data-frame136-world="leaf"][data-frame-section="schedule"] nav.bottom>button[data-nav].on{background:linear-gradient(90deg,#6e432e,#483555)!important;color:#fff1d9!important;border:1px solid #b78a6a7d!important;border-radius:7px!important;box-shadow:none!important}
+body[data-frame-universe="leaf"][data-frame139-theme="leaf"][data-frame136-world="leaf"][data-frame-section="schedule"] nav.bottom>button[data-nav].on svg{color:#f4c184!important}
+body[data-frame-universe="leaf"][data-frame139-theme="leaf"][data-frame136-world="leaf"][data-frame-section="schedule"] :is(button,a,input):focus-visible{outline:2px solid #f5cf8d!important;outline-offset:3px!important}
+@media(max-width:650px){
+ body[data-frame-universe="leaf"][data-frame139-theme="leaf"][data-frame136-world="leaf"][data-frame-section="schedule"] .app::before{height:clamp(195px,56vw,255px)!important;background-position:center,center,center top!important;background-size:100% 100%,100% 100%,100% auto!important;background-image:linear-gradient(90deg,#1a161b66,transparent 54%),linear-gradient(0deg,#1a161b 0%,#1a161b 29%,#1a161b77 61%,transparent 92%),var(--village-scene)!important}
+ body[data-frame-universe="leaf"][data-frame139-theme="leaf"][data-frame136-world="leaf"][data-frame-section="schedule"] #frame108-calendar>header{min-height:138px!important;padding:17px 3px 4px!important;justify-content:flex-end!important;gap:5px!important}
+ body[data-frame-universe="leaf"][data-frame139-theme="leaf"][data-frame136-world="leaf"][data-frame-section="schedule"] #frame108-calendar>header h1{font-size:clamp(27px,7.5vw,36px)!important}
+ body[data-frame-universe="leaf"][data-frame139-theme="leaf"][data-frame136-world="leaf"][data-frame-section="schedule"] #frame108-calendar .frame108-tools{padding:7px!important;gap:6px!important}
+}

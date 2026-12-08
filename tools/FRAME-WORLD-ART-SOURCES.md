@@ -87,3 +87,6 @@ Both local native-resolution WebP derivatives, SHA-256 checked at build. No new 
 ### FRAME 142.1 — Konoha panorama
 - New locally stored 2172×724 generated Home illustration, full-width environment (not a small portrait), SHA-256 d0ea78c11eba665fc75fb9a1434f0fffe61d4417480a6e9160ace9c48592466d.
 - No changes to Settings, Discover, Schedule, My List or frozen worlds. Earlier local Schedule fallback remains.
+
+### FRAME 142.2 — Schedule panorama
+Generated Kurama versus Susanoo illustration (2164x727), local asset `assets/frame1422-kurama-susanoo.webp`, SHA-256 c881a611deba72ba08ef670293c9d1833436e9cd64360f938634624a0ebf0305. The original HDQwalls source returned HTTP 403, so the previous low-resolution recovery image is replaced only on Hidden Village Schedule. Rights not cleared for commercial use.
