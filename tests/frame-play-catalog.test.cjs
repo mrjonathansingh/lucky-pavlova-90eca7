@@ -41,3 +41,19 @@ test('preview references match the exact catalog row, exclude untrusted URL host
  assert.notEqual(ref.key,D.coverKey({...row,year:2023}));assert.equal(D.previewCoverURL('https://cdn.myanimelist.net.evil.com/images/anime/10/20.jpg'),null);assert.equal(D.previewCoverURL('https://cdn.myanimelist.net/images/user/10.jpg'),null);
  assert.equal(D.previewCoverURL('https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/example.jpg'),'https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/example.jpg');
 });
+
+test('schedule dates handle month rollover and preserve provider listing day',()=>{
+ assert.equal(D.shiftDate('2026-12-29',7),'2027-01-05');assert.throws(()=>D.shiftDate('2026-02-30',0));
+ const s={id:1,name:'Anime',type:'Animation',language:'Japanese'},e={id:3,season:2,number:1,airstamp:'2026-12-09T01:00:00+09:00',_embedded:{show:s}};
+ const rows=D.scheduleRows([e,{...e,id:4,_embedded:{show:{...s,language:'English'}}},{...e,id:5,number:null}], '2026-12-08');
+ assert.equal(rows.length,1);assert.equal(rows[0].airdate,'2026-12-08');assert.equal(rows[0].season,2);assert.equal(rows[0].airstamp,e.airstamp);
+ assert.equal(D.mergeSchedule([...rows,...rows]).length,1);assert.equal(D.scheduleRows([{...e,airstamp:null}],'2026-12-08')[0].airstamp,null);
+});
+test('Japan TV and worldwide web schedule deduplicate and disclose partial failures',async()=>{
+ const urls=[],show={id:1,name:'Anime',type:'Animation',language:'Japanese'},episode={id:3,season:1,number:2,show};
+ const tv=D.makeTVmaze(async url=>{urls.push(url);return {ok:true,json:async()=>url.includes('/web?')?[{...episode,show:undefined,_embedded:{show}}]:[episode]}});
+ const result=await tv.scheduleDay('2026-12-08');assert.equal(result.rows.length,1);assert.equal(result.failed,0);assert.ok(urls.some(u=>u.includes('/schedule?country=JP&date=')));assert.ok(urls.some(u=>u.includes('/schedule/web?date=')));
+ const partial=D.makeTVmaze(async url=>url.includes('/web?')?{ok:false,status:503}:{ok:true,json:async()=>[episode]});
+ const p=await partial.scheduleDay('2026-12-08');assert.equal(p.rows.length,1);assert.equal(p.failed,1);
+ const cancelled=await tv.scheduleWeek('2026-12-08',{cancelled:()=>true});assert.equal(cancelled,null);
+});
