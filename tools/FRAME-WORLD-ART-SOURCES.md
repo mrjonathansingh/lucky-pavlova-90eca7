@@ -117,3 +117,6 @@ Removes the FRAME 146 WebGL distortion renderer completely. Only Discover/Search
 
 ### FRAME 147.1
 Preserves the accepted 147 motion and framing. Static Valley base and transparent cloud/foliage cutouts are now prepared at the full original source dimensions (1672×941) rather than the half-size simulation grid. The final compositing canvas supports up to 3× device-pixel ratio, capped at 2560×1440 for memory. Fluid simulation remains at 836×470 to avoid quadrupling per-frame computation. No change to source artwork, motion paths, other worlds, or stored data. Character artwork correction remains separate.
+
+### FRAME 147.2
+Removes cloud extraction, reconstructed sky pixels and cloud sprite drawing after user reported obvious sky banding and cutout seams. Original full-resolution sky remains static; bird clipping, independent water simulation, mist, branch motion, leaves and high-DPI rendering are preserved. No change to source art or other worlds. Moving clouds require separate clean assets before reintroduction.
