@@ -90,15 +90,44 @@ function suggestRange(row,show,episodes){
  }
  return matches.length===1?matches[0]:null;
 }
+// Alert eligibility is separate from schedule listing; never infer release
+// from an undated episode, ambiguous mapping, or a future timestamp.
+const ALERT_WINDOW=48*60*60*1000;
+function validWatch(w){return !!w&&typeof w.key==='string'&&w.key.length<1000&&Number.isSafeInteger(w.watched)&&w.watched>=0&&w.watched<=10000&&Number.isSafeInteger(w.since)&&w.since>0}
+function alertCandidates(episodes,mappings,watches,seen,now){
+ const found=new Map(),known=new Set(seen);
+ for(const e of episodes){
+  if(!positive(e?.id)||!positive(e.showId)||!positive(e.season)||!positive(e.number)||typeof e.airstamp!=='string')continue;
+  const time=Date.parse(e.airstamp);if(!Number.isFinite(time)||time>now||time<now-ALERT_WINDOW)continue;
+  const mapped=mapEpisode(e,mappings);if(!mapped)continue;
+  const watch=watches.find(w=>validWatch(w)&&w.key===mapped.key);
+  if(!watch||time<=watch.since||mapped.episode<=watch.watched)continue;
+  const id=JSON.stringify([mapped.key,mapped.episode]);if(known.has(id)||found.has(id))continue;
+  found.set(id,{id,key:mapped.key,title:mapped.title,episode:mapped.episode,time,providerId:e.id});
+ }
+ return [...found.values()].sort((a,b)=>a.time-b.time||a.id.localeCompare(b.id));
+}
+async function checkAlerts(tv,mappings,watches,{cancelled=()=>false,onProgress=()=>{},pause=ms=>new Promise(r=>setTimeout(r,ms))}={}){
+ const active=new Set(watches.filter(validWatch).map(w=>w.key));
+ const ids=[...new Set(mappings.filter(m=>validMapping(m)&&active.has(m.key)).map(m=>m.showId))];
+ const rows=[];let failed=0;
+ for(let i=0;i<ids.length;i++){
+  if(cancelled())return null;
+  try{const episodes=await tv.episodes(ids[i],{fresh:true});if(!Array.isArray(episodes))throw Error('Invalid episode list');rows.push(...episodes.map(e=>({...e,showId:ids[i]})))}catch{failed++}
+  if(cancelled())return null;onProgress(i+1,ids.length);
+  if(i<ids.length-1)await pause(550);
+ }
+ return {rows,failed,total:ids.length};
+}
 function makeTVmaze(fetcher){
  const cache=new Map();async function get(path,{fresh=false}={}){
   const url='https://api.tvmaze.com'+path;const hit=cache.get(url);if(!fresh&&hit&&Date.now()-hit.time<15*60000)return hit.data;
   const c=new AbortController(),timer=setTimeout(()=>c.abort(),9000);
   try{const r=await fetcher(url,{signal:c.signal,credentials:'omit'});if(r.status===429)throw Error('TVmaze rate limit — try again later.');if(!r.ok)throw Error('TVmaze unavailable ('+r.status+')');const data=await r.json();if(cache.size>=32)cache.delete(cache.keys().next().value);cache.set(url,{time:Date.now(),data});return data}finally{clearTimeout(timer)}
  }
- return {async find(title){const q=String(title||'').trim().slice(0,200);if(q.length<2)return [];const data=await get('/search/shows?q='+encodeURIComponent(q));return mapShows(data)},async episodes(id){
+ return {async find(title){const q=String(title||'').trim().slice(0,200);if(q.length<2)return [];const data=await get('/search/shows?q='+encodeURIComponent(q));return mapShows(data)},async episodes(id,{fresh=false}={}){
   if(!Number.isSafeInteger(id)||id<=0)throw Error('Choose a TVmaze show first');
-  const data=await get('/shows/'+id+'/episodes');if(!Array.isArray(data))throw Error('Invalid episode response');
+  const data=await get('/shows/'+id+'/episodes',{fresh});if(!Array.isArray(data))throw Error('Invalid episode response');
   return data.filter(e=>Number.isSafeInteger(e?.id)&&Number.isSafeInteger(e.season)&&Number.isSafeInteger(e.number)).map(e=>({id:e.id,season:e.season,number:e.number,name:String(e.name||''),airdate:e.airdate||null,airstamp:e.airstamp||null,source:'https://www.tvmaze.com/episodes/'+e.id}))
  },async scheduleDay(day,{fresh=false}={}){
   shiftDate(day,0);
@@ -115,5 +144,5 @@ function makeTVmaze(fetcher){
   return {start,end:shiftDate(start,6),days,rows:mergeSchedule(rows),failed};
  }};
 }
-return {normalize,sourceId,oldId,compact,createIndex,makeTVmaze,posterURL,mapShows,matchPoster,previewCoverURL,coverKey,coverReference,dateKey,shiftDate,scheduleRows,mergeSchedule,mappingKey,validMapping,addMapping,mapEpisode,suggestRange};
+return {normalize,sourceId,oldId,compact,createIndex,makeTVmaze,posterURL,mapShows,matchPoster,previewCoverURL,coverKey,coverReference,dateKey,shiftDate,scheduleRows,mergeSchedule,mappingKey,validMapping,addMapping,mapEpisode,suggestRange,validWatch,alertCandidates,checkAlerts};
 });

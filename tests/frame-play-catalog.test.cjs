@@ -77,3 +77,22 @@ test('season suggestions are conservative and require unique complete matching s
  assert.equal(D.suggestRange(row,show,[e[0]]),null);assert.equal(D.suggestRange(row,show,[...e,...e.map(x=>({...x,season:3}))]),null);
  assert.equal(D.suggestRange({...row,year:2023},show,e),null);assert.equal(D.suggestRange({...row,ids:[]},show,e),null);
 });
+
+test('episode alerts require confirmed mapping, opt-in timestamp, known aired time and unwatched episode',()=>{
+ const now=Date.parse('2026-12-08T20:00:00Z'),row={title:'Part Two',ids:['mal:8'],type:'TV',episodes:12},show={id:42,type:'Animation',language:'Japanese'};
+ const links=D.addMapping([],row,show,{season:2,from:13,to:24,localFrom:1}),key=D.mappingKey(row),w=[{key,watched:1,since:now-3600000}];
+ const e={id:101,showId:42,season:2,number:14,airstamp:new Date(now-60000).toISOString()};
+ const found=D.alertCandidates([e,e,{...e,id:102,number:13},{...e,id:103,number:15,airstamp:null},{...e,id:104,number:16,airstamp:new Date(now+1).toISOString()},{...e,id:105,number:17,airstamp:new Date(now-7200000).toISOString()},{...e,id:106,season:1}],links,w,[],now);
+ assert.equal(found.length,1);assert.equal(found[0].episode,2);assert.equal(D.alertCandidates([e],links,w,[found[0].id],now).length,0);
+ assert.equal(D.alertCandidates([e],links,[],[],now).length,0);assert.equal(D.alertCandidates([e],[...links,...links],w,[],now).length,0);
+ assert.equal(D.alertCandidates([e],links,[{...w[0],watched:2}],[],now).length,0);
+});
+test('alert polling requests each subscribed show once and retains partial success',async()=>{
+ const row={title:'Part',ids:['mal:8'],type:'TV',episodes:12},show={id:42,type:'Animation',language:'Japanese'},other={...show,id:43};
+ let links=D.addMapping([],row,show,{season:2,from:13,to:18,localFrom:1});links=D.addMapping(links,row,show,{season:2,from:19,to:24,localFrom:7});
+ const second={...row,ids:['mal:9']};links=D.addMapping(links,second,other,{season:1,from:1,to:12,localFrom:1});
+ const calls=[],tv={episodes:async(id,options)=>{calls.push([id,options.fresh]);if(id===43)throw Error('offline');return [{id:1,season:2,number:13}]}};
+ const watches=[row,second].map(r=>({key:D.mappingKey(r),watched:0,since:1}));
+ const result=await D.checkAlerts(tv,links,watches,{pause:async()=>{}});assert.deepEqual(calls,[[42,true],[43,true]]);assert.equal(result.failed,1);assert.equal(result.rows[0].showId,42);
+ assert.equal(await D.checkAlerts(tv,links,watches,{cancelled:()=>true}),null);
+});

@@ -36,12 +36,12 @@ async function loadEpisodes(show){const g=++generation,target=pendingAnime;clear
 function renderEpisodes(){const root=$('episodes');root.replaceChildren();for(const e of episodes.filter(x=>x.season===Number($('season').value))){const li=el('li');const a=el('a','Episode '+e.number+' — '+(e.name||'Untitled'));a.href=e.source;a.target='_blank';a.rel='noopener';li.append(a,el('small',' · '+(e.airdate||'Date unknown')));root.append(li)}}
 const MAP_STORAGE='frame-play-lab-season-links-v1';let mappings=[];
 try{const saved=JSON.parse(window.localStorage.getItem(MAP_STORAGE)||'[]');if(Array.isArray(saved))mappings=saved.filter(D.validMapping)}catch{}
-function persistMappings(next){try{window.localStorage.setItem(MAP_STORAGE,JSON.stringify(next));mappings=next;return true}catch{$('map-status').textContent='Browser storage is unavailable; link not saved.';return false}}
+function persistMappings(next){try{window.localStorage.setItem(MAP_STORAGE,JSON.stringify(next));mappings=next;alertRevision++;return true}catch{$('map-status').textContent='Browser storage is unavailable; link not saved.';return false}}
 function renderMappings(){
  const root=$('mapping-list');root.replaceChildren();
  if(!mappings.length){root.textContent='No confirmed season links yet.';return}
  for(const m of mappings){const card=el('article');card.append(el('strong',m.title),el('small','TVmaze #'+m.showId+' S'+m.season+' E'+m.from+'–'+m.to+' → catalog E'+m.localFrom+'–'+(m.localFrom+m.to-m.from)));
- const b=el('button','Remove link');b.type='button';b.onclick=()=>{if(persistMappings(mappings.filter(x=>x!==m))){renderMappings();if(lastWeek)renderWeek(lastWeek)}};card.append(el('br'),b);root.append(card)}
+ const b=el('button','Remove link');b.type='button';b.onclick=()=>{if(persistMappings(mappings.filter(x=>x!==m))){renderMappings();renderAlertWatches();if(lastWeek)renderWeek(lastWeek)}};card.append(el('br'),b);root.append(card)}
 }
 function prepareMapping(allowSuggestion){
  const ready=selectedAnime&&selectedShow&&D.mappingKey(selectedAnime)&&['TV','ONA'].includes(selectedAnime.type)&&selectedShow.type==='Animation'&&selectedShow.language==='Japanese'&&!$('season').disabled;
@@ -89,5 +89,53 @@ $('week-prev').onclick=()=>{weekStart=D.shiftDate(weekStart,-7);loadWeek()};
 $('week-next').onclick=()=>{weekStart=D.shiftDate(weekStart,7);loadWeek()};
 $('week-now').onclick=()=>{weekStart=D.dateKey(new Date());loadWeek()};
 $('week-refresh').onclick=()=>loadWeek(true);
+
+// Prototype-only inbox: no Android bridge, push permission, or existing library writes.
+const ALERT_STORAGE='frame-play-lab-alerts-v1';
+let alertState={watches:[],seen:[],inbox:[]},alertRevision=0,alertRunning=false,alertTimer=null;
+try{const saved=JSON.parse(window.localStorage.getItem(ALERT_STORAGE)||'null');
+ if(saved&&Array.isArray(saved.watches)&&Array.isArray(saved.seen)&&Array.isArray(saved.inbox)){
+  alertState={watches:saved.watches.filter(D.validWatch).slice(0,20),seen:saved.seen.filter(x=>typeof x==='string').slice(-4000),
+   inbox:saved.inbox.filter(x=>x&&typeof x.id==='string'&&typeof x.title==='string'&&Number.isSafeInteger(x.episode)&&Number.isFinite(x.time)).slice(-100)};
+ }}catch{}
+function saveAlerts(next){try{window.localStorage.setItem(ALERT_STORAGE,JSON.stringify(next));alertState=next;alertRevision++;return true}catch{$('alert-status').textContent='Browser storage unavailable; alert changes were not saved.';return false}}
+function renderAlertWatches(){
+ const root=$('alert-watches');root.replaceChildren();const keys=new Map(mappings.map(m=>[m.key,m.title]));
+ if(!keys.size)root.textContent='Confirm an episode range first.';
+ for(const [key,title] of keys){const current=alertState.watches.find(w=>w.key===key),card=el('article');
+  card.append(el('strong',title));const lab=el('label','Episodes already watched');const input=el('input');input.type='number';input.min='0';input.max='10000';input.step='1';input.value=String(current?.watched||0);lab.append(input);card.append(lab);
+  const b=el('button',current?'Update watched count':'Enable alerts');b.type='button';b.onclick=()=>{
+   const watched=Number(input.value);if(input.value===''||!Number.isSafeInteger(watched)||watched<0||watched>10000){$('alert-status').textContent='Enter a valid watched episode count.';return}
+   if(!current&&alertState.watches.length>=20){$('alert-status').textContent='Prototype limit: 20 alert subscriptions.';return}
+   const next={...alertState,watches:[...alertState.watches.filter(w=>w.key!==key),{key,watched,since:current?.since||Date.now()}]};
+   if(saveAlerts(next)){$('alert-status').textContent=current?'Watched count updated.':'Alerts enabled for future airings.';renderAlertWatches();scheduleAlertCheck()}
+  };card.append(b);
+  if(current){const off=el('button','Disable alerts');off.type='button';off.onclick=()=>{if(saveAlerts({...alertState,watches:alertState.watches.filter(w=>w.key!==key)})){renderAlertWatches();scheduleAlertCheck();$('alert-status').textContent='Alerts disabled for '+title}};card.append(off)}
+  root.append(card)
+ }
+ // Allow opt-out even if the underlying mapping was removed.
+ for(const w of alertState.watches.filter(w=>!keys.has(w.key))){const card=el('article','Link removed — inactive subscription');const b=el('button','Remove subscription');b.onclick=()=>{if(saveAlerts({...alertState,watches:alertState.watches.filter(x=>x.key!==w.key)})){renderAlertWatches();scheduleAlertCheck()}};card.append(b);root.append(card)}
+}
+function renderInbox(){const root=$('alert-inbox');root.replaceChildren();if(!alertState.inbox.length){root.textContent='No new episode alerts.';return}for(const a of [...alertState.inbox].reverse()){const card=el('article');card.append(el('strong',a.title+' · Episode '+a.episode),el('small','Aired according to TVmaze · '+new Date(a.time).toLocaleString()));if(Number.isSafeInteger(a.providerId)&&a.providerId>0){const link=el('a','Source episode');link.href='https://www.tvmaze.com/episodes/'+a.providerId;link.target='_blank';link.rel='noopener';card.append(el('br'),link)}root.append(card)}}
+function scheduleAlertCheck(){clearTimeout(alertTimer);alertTimer=null;if(document.hidden||!alertState.watches.some(w=>mappings.some(m=>m.key===w.key)))return;alertTimer=setTimeout(()=>pollAlerts(),15*60000)}
+async function pollAlerts(){
+ if(alertRunning)return;
+ const revision=alertRevision,active=alertState.watches.filter(w=>mappings.some(m=>m.key===w.key));
+ if(!active.length){$('alert-status').textContent='Enable alerts for a confirmed season link first.';return}
+ alertRunning=true;$('alert-check').disabled=true;$('alert-status').textContent='Checking TVmaze…';
+ try{
+  const result=await D.checkAlerts(tv,mappings,active,{cancelled:()=>revision!==alertRevision||document.hidden,onProgress:(i,n)=>{$('alert-status').textContent='Checking '+i+' / '+n+' linked series…'}});
+  if(!result||revision!==alertRevision)return;
+  const found=D.alertCandidates(result.rows,mappings,alertState.watches,alertState.seen,Date.now());
+  if(found.length&&!saveAlerts({...alertState,seen:[...alertState.seen,...found.map(a=>a.id)].slice(-4000),inbox:[...alertState.inbox,...found].slice(-100)}))return;
+  renderInbox();$('alert-status').textContent=found.length+' new episode alerts · '+(result.failed?result.failed+' of '+result.total+' series checks failed; results incomplete':result.total+' series checked')+'.';
+ }catch{$('alert-status').textContent='Alert check failed; retry when connected.'}
+ finally{alertRunning=false;$('alert-check').disabled=false;scheduleAlertCheck()}
+}
+$('alert-check').onclick=pollAlerts;
+$('alert-clear').onclick=()=>{if(saveAlerts({...alertState,inbox:[]})){renderInbox();$('alert-status').textContent='Inbox cleared; previously delivered alerts remain deduplicated.'}};
+if(typeof document.addEventListener==='function')document.addEventListener('visibilitychange',()=>{if(document.hidden){alertRevision++;clearTimeout(alertTimer)}else scheduleAlertCheck()});
+renderAlertWatches();renderInbox();scheduleAlertCheck();
+
 
 })();
