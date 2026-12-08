@@ -102,3 +102,6 @@ Removed procedural scene overlays (floating waterfall strokes, cloud shapes, ene
 
 ### FRAME 145
 Restores original FRAME 143 leaf drift. Home and Valley derive motion from existing approved image pixels, using feathered masks in source-image coordinates for clouds and foliage, plus waterfall and river texture in the Valley. Day, dusk and night variants are standalone SVG image composites generated at build time. Static fallback for reduced motion, hidden tabs and open dialogs. Original art remains byte-identical. Other scenes retain their static art and atmosphere; not full video or character animation.
+
+### FRAME 145.1
+User reported visible cloud oscillation and repetitive water texture. The cloud patch now moves in one direction only, 12 source pixels over 29–35 seconds, with low opacity and fade-out before reset. Waterfall image pixels are fixed; two broad soft luminance gradients move within the original water masks. Anchored mist uses low-opacity radial gradients at the painted spray. Trees and river remain still; leaves remain but fewer and slower. No replacement of approved source artwork. This is subtle procedural lighting, not fluid simulation or video.
