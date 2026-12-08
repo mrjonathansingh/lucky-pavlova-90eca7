@@ -31,9 +31,16 @@ jobs:
           rm -f android/app/src/main/assets/frame_site/play-catalog/preview-covers.json
           test -s android/app/src/main/assets/frame_site/play-catalog/catalog.json
           test -s android/app/src/main/assets/frame_site/play-catalog/index.html
-      - name: Compile native wrapper (no distribution artifacts)
+      - name: Compile and assemble isolated development APK
         working-directory: android
-        run: gradle --no-daemon :app:compileDebugJavaWithJavac
+        run: gradle --no-daemon :app:assembleDebug
+      - name: Retain debug APK for device testing only
+        uses: actions/upload-artifact@v4
+        with:
+          name: FRAME-Play-Lab-debug
+          path: android/app/build/outputs/apk/debug/*.apk
+          retention-days: 7
+          if-no-files-found: error
       - name: Verify release bundle guard
         working-directory: android
         run: |

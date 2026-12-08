@@ -28,6 +28,13 @@ android {
             }
         }
     }
+    buildTypes {
+        debug {
+            applicationIdSuffix '.playlab'
+            versionNameSuffix '-debug'
+            manifestPlaceholders = [frameAppName: 'FRAME Play Lab']
+        }
+    }
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_17
         targetCompatibility JavaVersion.VERSION_17

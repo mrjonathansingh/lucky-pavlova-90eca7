@@ -115,3 +115,10 @@ test('native Play lab is separate from beta alert job and release packaging rema
  assert.match(read('android/app/build.gradle'),/Play Edition release blocked/);
  assert.match(read('.github/workflows/frame-play-native-check.yml'),/android-actions\/setup-android@v3/);
 });
+
+test('migration export reimports exact progress and preserved original metadata',()=>{
+ const i=D.createIndex(rows),raw={app:'FRAME',version:3,library:[{id:'20',title:'Naruto',watched:3}],hunter:{seasonRatings:{'20':{value:9}}}};
+ const state=D.updateProgress(D.importBackup(raw,i),'20',7,'Watching');
+ const restored=D.importBackup(D.exportMigration(state),i);
+ assert.equal(restored.entries[0].watched,7);assert.deepEqual(restored.originals[0].hunter,raw.hunter);
+});

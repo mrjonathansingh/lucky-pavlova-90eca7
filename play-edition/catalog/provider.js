@@ -122,6 +122,8 @@ async function checkAlerts(tv,mappings,watches,{cancelled=()=>false,onProgress=(
 // Migrate by original ID only; never guess from a title. Keep unmatched
 // and duplicate aliases as separate legacy entries until user review.
 function importBackup(payload,index,previous=null){
+ const migrated=payload?.app==='FRAME Play Edition'&&payload.version===1&&Array.isArray(payload.entries)&&Array.isArray(payload.originalBackups);
+ if(migrated){const originalBackups=payload.originalBackups.filter(x=>x?.app==='FRAME'&&Array.isArray(x.library)).slice(-3);const state=importBackup({app:'FRAME',version:3,library:payload.entries},index,previous);return {...state,originals:[...(previous?.originals||[]),...originalBackups].slice(-3)}}
  if(!payload||payload.app!=='FRAME'||!Array.isArray(payload.library))throw Error('Not a FRAME backup');
  if(payload.library.length>10000)throw Error('Backup contains too many entries');
  const entries=new Map(),progress=v=>Number.isFinite(Number(v))?Math.max(0,Math.min(999999,Math.floor(Number(v)))):0;

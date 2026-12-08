@@ -156,7 +156,7 @@ function syncLibraryWatches(){
  if(watches.some((w,i)=>w.watched!==alertState.watches[i].watched)&&saveAlerts({...alertState,watches}))syncNative(false);
 }
 $('library-import').addEventListener('change',async()=>{const f=$('library-import').files?.[0];if(!f)return;if(!index){$('library-status').textContent='Load catalog before importing.';return}
- try{if(f.size>5e6)throw Error('Backup exceeds 5 MB');const data=JSON.parse(await f.text());const next=D.importBackup(data,index,migration);if(saveMigration(next)){syncLibraryWatches();renderMigration();renderAlertWatches()}}catch(e){$('library-status').textContent=e.message}
+ try{if(f.size>20e6)throw Error('Backup exceeds 20 MB');const data=JSON.parse(await f.text());const next=D.importBackup(data,index,migration);if(saveMigration(next)){syncLibraryWatches();renderMigration();renderAlertWatches()}}catch(e){$('library-status').textContent=e.message}
 });
 $('library-export').onclick=()=>{const data=JSON.stringify(D.exportMigration(migration),null,2);const bridge=window.FRAMEAndroidBackup;if(bridge?.saveBackup){bridge.saveBackup(data);return}
  const url=URL.createObjectURL(new Blob([data],{type:'application/json'})),a=el('a');a.href=url;a.download='FRAME-Play-migration.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000)

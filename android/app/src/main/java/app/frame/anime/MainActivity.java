@@ -363,7 +363,7 @@ public class MainActivity extends Activity {
     }
 
     private void saveFrameBackup(String json) {
-        if (web == null || json == null || json.length() > 5_000_000) {
+        if (web == null || json == null || json.length() > 20_000_000) {
             Toast.makeText(this, "Backup too large or unavailable", Toast.LENGTH_LONG).show();
             return;
         }
@@ -376,14 +376,14 @@ public class MainActivity extends Activity {
         }
         try {
             JSONObject parsed = new JSONObject(json);
-            if (!"FRAME".equals(parsed.optString("app")) ||
-                parsed.optJSONArray("library") == null)
-                throw new IllegalArgumentException("Invalid FRAME backup");
+            boolean labBackup = isLab(here) && "FRAME Play Edition".equals(parsed.optString("app")) && parsed.optJSONArray("entries") != null && parsed.optJSONArray("originalBackups") != null;
+            boolean oldBackup = "FRAME".equals(parsed.optString("app")) && parsed.optJSONArray("library") != null;
+            if (!labBackup && !oldBackup) throw new IllegalArgumentException("Invalid FRAME backup");
             pendingBackupJson = json;
             Intent save = new Intent(Intent.ACTION_CREATE_DOCUMENT);
             save.addCategory(Intent.CATEGORY_OPENABLE);
             save.setType("application/json");
-            save.putExtra(Intent.EXTRA_TITLE, "FRAME-anime-backup.json");
+            save.putExtra(Intent.EXTRA_TITLE, labBackup ? "FRAME-Play-migration.json" : "FRAME-anime-backup.json");
             startActivityForResult(save, BACKUP_CREATE_REQUEST);
         } catch (Exception problem) {
             pendingBackupJson = null;
