@@ -48,17 +48,42 @@ function matchPoster(row,shows){
  const unique=[...new Map(candidates.map(s=>[s.id,s])).values()];
  return unique.length===1?unique[0]:null;
 }
+// Calendar days are provider listing dates, not local-midnight UTC conversions.
+function dateKey(date){return [date.getFullYear(),String(date.getMonth()+1).padStart(2,'0'),String(date.getDate()).padStart(2,'0')].join('-')}
+function shiftDate(key,days){if(!/^\d{4}-\d{2}-\d{2}$/.test(key))throw Error('Invalid calendar date');const d=new Date(key+'T12:00:00Z');if(!Number.isFinite(+d)||d.toISOString().slice(0,10)!==key)throw Error('Invalid calendar date');d.setUTCDate(d.getUTCDate()+days);return d.toISOString().slice(0,10)}
+function scheduleRows(data,listingDate){
+ if(!Array.isArray(data))throw Error('Invalid schedule response');
+ return data.flatMap(e=>{
+  const s=e?.show||e?._embedded?.show;
+  if(!s||s.type!=='Animation'||s.language!=='Japanese'||!Number.isSafeInteger(s.id)||!Number.isSafeInteger(e.id)||!Number.isSafeInteger(e.season)||!Number.isSafeInteger(e.number)||typeof s.name!=='string')return [];
+  return [{id:e.id,showId:s.id,title:s.name,season:e.season,number:e.number,name:String(e.name||''),airdate:listingDate,airstamp:typeof e.airstamp==='string'&&Number.isFinite(Date.parse(e.airstamp))?e.airstamp:null,poster:posterURL(s.image?.medium||s.image?.original),network:s.network?.name||s.webChannel?.name||'',source:'https://www.tvmaze.com/episodes/'+e.id}];
+ });
+}
+function mergeSchedule(rows){const byId=new Map();for(const row of rows){const prev=byId.get(row.id);if(!prev||(!prev.airstamp&&row.airstamp))byId.set(row.id,row)}return [...byId.values()].sort((a,b)=>a.airdate.localeCompare(b.airdate)||(a.airstamp||'~').localeCompare(b.airstamp||'~')||a.title.localeCompare(b.title)||a.number-b.number)}
 function makeTVmaze(fetcher){
- const cache=new Map();async function get(path){
-  const url='https://api.tvmaze.com'+path;if(cache.has(url))return cache.get(url);
+ const cache=new Map();async function get(path,{fresh=false}={}){
+  const url='https://api.tvmaze.com'+path;const hit=cache.get(url);if(!fresh&&hit&&Date.now()-hit.time<15*60000)return hit.data;
   const c=new AbortController(),timer=setTimeout(()=>c.abort(),9000);
-  try{const r=await fetcher(url,{signal:c.signal,credentials:'omit'});if(r.status===429)throw Error('TVmaze rate limit — try again later.');if(!r.ok)throw Error('TVmaze unavailable ('+r.status+')');const data=await r.json();if(cache.size>=32)cache.delete(cache.keys().next().value);cache.set(url,data);return data}finally{clearTimeout(timer)}
+  try{const r=await fetcher(url,{signal:c.signal,credentials:'omit'});if(r.status===429)throw Error('TVmaze rate limit — try again later.');if(!r.ok)throw Error('TVmaze unavailable ('+r.status+')');const data=await r.json();if(cache.size>=32)cache.delete(cache.keys().next().value);cache.set(url,{time:Date.now(),data});return data}finally{clearTimeout(timer)}
  }
  return {async find(title){const q=String(title||'').trim().slice(0,200);if(q.length<2)return [];const data=await get('/search/shows?q='+encodeURIComponent(q));return mapShows(data)},async episodes(id){
   if(!Number.isSafeInteger(id)||id<=0)throw Error('Choose a TVmaze show first');
   const data=await get('/shows/'+id+'/episodes');if(!Array.isArray(data))throw Error('Invalid episode response');
   return data.filter(e=>Number.isSafeInteger(e?.id)&&Number.isSafeInteger(e.season)&&Number.isSafeInteger(e.number)).map(e=>({id:e.id,season:e.season,number:e.number,name:String(e.name||''),airdate:e.airdate||null,airstamp:e.airstamp||null,source:'https://www.tvmaze.com/episodes/'+e.id}))
+ },async scheduleDay(day,{fresh=false}={}){
+  shiftDate(day,0);
+  const paths=['/schedule?country=JP&date='+day,'/schedule/web?date='+day];
+  const results=await Promise.allSettled(paths.map(p=>get(p,{fresh}).then(data=>scheduleRows(data,day))));
+  return {rows:mergeSchedule(results.flatMap(r=>r.status==='fulfilled'?r.value:[])),failed:results.filter(r=>r.status==='rejected').length};
+ },async scheduleWeek(start,{fresh=false,onDay=()=>{},cancelled=()=>false}={}){
+  const days=[],rows=[];let failed=0;
+  for(let i=0;i<7;i++){if(cancelled())return null;const day=shiftDate(start,i);
+   const result=await this.scheduleDay(day,{fresh});if(cancelled())return null;
+   days.push({day,failed:result.failed,count:result.rows.length});rows.push(...result.rows);failed+=result.failed;onDay(i+1,7);
+   if(i<6)await new Promise(r=>setTimeout(r,550));
+  }
+  return {start,end:shiftDate(start,6),days,rows:mergeSchedule(rows),failed};
  }};
 }
-return {normalize,sourceId,oldId,compact,createIndex,makeTVmaze,posterURL,mapShows,matchPoster,previewCoverURL,coverKey,coverReference};
+return {normalize,sourceId,oldId,compact,createIndex,makeTVmaze,posterURL,mapShows,matchPoster,previewCoverURL,coverKey,coverReference,dateKey,shiftDate,scheduleRows,mergeSchedule};
 });
