@@ -78,3 +78,8 @@ Provisional preview art; commercial rights not cleared.
 - Discover: approved custom Valley of the End, generation c85807c7-ebcc-4afe-8189-214dc467b30c.
 - Settings: approved full Team 7 at Ichiraku, generation eab4a149-a484-4dcd-b57a-ff4d53b9494e.
 Both local native-resolution WebP derivatives, SHA-256 checked at build. No new remote dependency. Commercial character rights remain unverified.
+
+### FRAME 142 — Hidden Village immersion prototype
+- All five Leaf output images are verified local assets. Exact approved generated Valley, Team 7 and Akatsuki are preserved.
+- Home and Schedule temporarily use earlier local 139 Leaf artwork because the 141.4 built images could not be recovered securely and their remote sources are inaccessible. No change to the original 141.4 deployment.
+- Home and Settings only get mission board, wood/scroll surface treatment. Other frozen themes and app logic unchanged. Shadow and Cursed build sources remain external pending verified recovery.

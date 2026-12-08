@@ -1,0 +1,97 @@
+/* FRAME 142: first Hidden Village immersion prototype. Scoped to Home and Settings,
+ * plus native-sized earlier local Schedule artwork used as a temporary recovery.
+ * No new controls, stored data, tab names or shared/frozen world source changes. */
+body[data-frame-universe="leaf"][data-frame139-theme="leaf"][data-frame136-world="leaf"][data-frame-section="home"],body[data-frame-universe="leaf"][data-frame139-theme="leaf"][data-frame136-world="leaf"][data-frame-section="settings"]{
+ --village-ink:#f9e8c7;--village-muted:#c6b694;--village-wood:#35251a;--village-edge:#a47c47;
+ --village-grain:repeating-linear-gradient(2deg,transparent 0 4px,#d3a86f0a 5px 6px,transparent 7px 13px);
+ --village-scroll:linear-gradient(100deg,#604728,#d4b578 9%,#e8d6a3 50%,#d6b87e 91%,#604728);
+ --village-panel:var(--village-grain),linear-gradient(112deg,#35271b,#221d16 50%,#2e251a);
+ --village-chakra:#a8d477;
+ --village-night:#171c15;
+}
+body[data-frame-universe="leaf"][data-frame139-theme="leaf"][data-frame136-world="leaf"][data-frame-section="home"]{--frame139-night:#171c15;--frame136-bg:#171c15;--frame139-rich:#e7bd76;--frame136-accent:#e7bd76}
+body[data-frame-universe="leaf"][data-frame139-theme="leaf"][data-frame136-world="leaf"][data-frame-section="home"] #frame-world-backdrop,body[data-frame-universe="leaf"][data-frame139-theme="leaf"][data-frame136-world="leaf"][data-frame-section="settings"] #frame-world-backdrop{
+ background:radial-gradient(ellipse at 80% 8%,#b8793d32,transparent 45%),repeating-linear-gradient(90deg,#170f0b18 0 1px,transparent 1px 72px),linear-gradient(180deg,#303421,#151b13 60%,#101710)!important;
+}
+body[data-frame-universe="leaf"][data-frame139-theme="leaf"][data-frame136-world="leaf"][data-frame-section="settings"] #frame-world-backdrop{background:radial-gradient(ellipse at 80% 3%,#be6b3233,transparent 52%),repeating-linear-gradient(90deg,#0002 0 2px,transparent 2px 96px),linear-gradient(#32231a,#1a1510 60%,#130f0c)!important}
+body[data-frame-universe="leaf"][data-frame139-theme="leaf"][data-frame136-world="leaf"][data-frame-section="home"] .app::before,body[data-frame-universe="leaf"][data-frame139-theme="leaf"][data-frame136-world="leaf"][data-frame-section="settings"] .app::before{display:none!important;content:none!important}
+body[data-frame-universe="leaf"][data-frame139-theme="leaf"][data-frame136-world="leaf"][data-frame-section="home"] #frame-home{position:relative!important}
+body[data-frame-universe="leaf"][data-frame139-theme="leaf"][data-frame136-world="leaf"][data-frame-section="home"] #frame-home>.frame-landing-heading{
+ display:grid!important;grid-template-columns:minmax(0,1fr) minmax(105px,36%);grid-template-rows:auto auto;
+ align-items:end!important;gap:12px!important;min-height:0!important;height:auto!important;padding:18px 14px 16px!important;
+ overflow:hidden!important;isolation:isolate!important;
+ background:linear-gradient(90deg,#1b2718 0%,#1b2718f5 44%,#1b271833 76%,#1b271811),url("./frame139-leaf-home.webp") right 45%/auto 100% no-repeat,#1b2718!important;
+ border:2px solid #9c7847!important;border-radius:4px!important;
+ box-shadow:inset 0 0 0 3px #171a13,0 5px 0 #110f0c,0 10px 24px #0005!important;
+}
+body[data-frame-universe="leaf"][data-frame139-theme="leaf"][data-frame136-world="leaf"][data-frame-section="home"] #frame-home>.frame-landing-heading::before{
+ content:""!important;display:block!important;position:absolute!important;inset:0!important;grid-column:auto!important;grid-row:auto!important;width:auto!important;aspect-ratio:auto!important;max-height:none!important;min-height:0!important;z-index:-1!important;border-radius:0!important;
+ background:linear-gradient(0deg,#171c15a6,transparent 65%)!important;pointer-events:none!important;
+}
+body[data-frame-universe="leaf"][data-frame139-theme="leaf"][data-frame136-world="leaf"][data-frame-section="home"] #frame-home>.frame-landing-heading>div{grid-column:1/-1!important;grid-row:1!important;max-width:68%!important;padding:0!important}
+body[data-frame-universe="leaf"][data-frame139-theme="leaf"][data-frame136-world="leaf"][data-frame-section="home"] #frame-home>.frame-landing-heading h1{font-family:Georgia,serif!important;font-weight:700!important;font-size:clamp(28px,5.5vw,45px)!important;letter-spacing:-.025em!important;color:#fff3d2!important;text-shadow:0 2px 6px #14150c}
+body[data-frame-universe="leaf"][data-frame139-theme="leaf"][data-frame136-world="leaf"][data-frame-section="home"] #frame-home .frame-landing-eyebrow{color:#eac781!important;letter-spacing:.16em!important;font-size:10px!important}
+body[data-frame-universe="leaf"][data-frame139-theme="leaf"][data-frame136-world="leaf"][data-frame-section="home"] #frame-home>.frame-landing-heading p{font-size:13px!important;color:#f2e6c9!important;line-height:1.5!important}
+body[data-frame-universe="leaf"][data-frame139-theme="leaf"][data-frame136-world="leaf"][data-frame-section="home"] #frame-home>.frame-landing-heading>.frame-world-toggle{grid-column:1/-1!important;grid-row:2!important;justify-self:start!important;margin:0!important;align-self:start!important;width:auto!important;max-width:100%!important}
+body[data-frame-universe="leaf"][data-frame139-theme="leaf"][data-frame136-world="leaf"][data-frame-section="home"] #frame-home .frame-world-toggle{border-radius:3px!important;background:var(--village-scroll)!important;border:1px solid #eed6a1!important;color:#322518!important;font-weight:750!important;box-shadow:0 2px 0 #4d311c!important;text-shadow:none!important;padding:9px 13px!important}
+body[data-frame-universe="leaf"][data-frame139-theme="leaf"][data-frame136-world="leaf"][data-frame-section="home"] #frame-home>.frame-feature{
+ border-radius:3px!important;border:1px solid var(--village-edge)!important;box-shadow:inset 0 0 0 3px #1f1b13,0 5px 0 #14110b!important;background-color:#241e16!important;overflow:hidden!important;
+}
+body[data-frame-universe="leaf"][data-frame139-theme="leaf"][data-frame136-world="leaf"][data-frame-section="home"] #frame-home>.frame-feature.frame-feature-empty{background:var(--village-panel)!important;border:1px solid #8e724a!important}
+body[data-frame-universe="leaf"][data-frame139-theme="leaf"][data-frame136-world="leaf"][data-frame-section="home"] #frame-home .frame-feature-content{color:var(--village-ink)!important}
+body[data-frame-universe="leaf"][data-frame139-theme="leaf"][data-frame136-world="leaf"][data-frame-section="home"] #frame-home .frame-feature-tag{letter-spacing:.12em!important;color:#e9c582!important;font-weight:700!important}
+body[data-frame-universe="leaf"][data-frame139-theme="leaf"][data-frame136-world="leaf"][data-frame-section="home"] #frame-home .frame-feature-button{background:var(--village-scroll)!important;color:#3b2a18!important;border:1px solid #e4c68b!important;border-radius:3px!important;box-shadow:0 3px 0 #5c4026!important;font-weight:750!important}
+body[data-frame-universe="leaf"][data-frame139-theme="leaf"][data-frame136-world="leaf"][data-frame-section="home"] #frame-home .frame-feature-progress{background:#121c0f!important;border:1px solid #867749!important;border-radius:2px!important}
+body[data-frame-universe="leaf"][data-frame139-theme="leaf"][data-frame136-world="leaf"][data-frame-section="home"] #frame-home .frame-feature-progress>span{background:linear-gradient(90deg,#537640,#a4d777 78%,#e0f5aa)!important;box-shadow:0 0 8px #a8d4778a!important;border-radius:0!important}
+body[data-frame-universe="leaf"][data-frame139-theme="leaf"][data-frame136-world="leaf"][data-frame-section="home"] #frame-home .frame-home-metrics{gap:0!important;background:var(--village-panel)!important;border:1px solid #9b7648!important;border-radius:3px!important;box-shadow:0 3px 0 #14110b!important;overflow:hidden!important}
+body[data-frame-universe="leaf"][data-frame139-theme="leaf"][data-frame136-world="leaf"][data-frame-section="home"] #frame-home .frame-home-metrics>div{border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;padding:13px 5px!important}
+body[data-frame-universe="leaf"][data-frame139-theme="leaf"][data-frame136-world="leaf"][data-frame-section="home"] #frame-home .frame-home-metrics>div+div{border-left:1px solid #a9824c60!important}
+body[data-frame-universe="leaf"][data-frame139-theme="leaf"][data-frame136-world="leaf"][data-frame-section="home"] #frame-home .frame-home-metrics strong{font-family:Georgia,serif!important;color:#f3d296!important}
+body[data-frame-universe="leaf"][data-frame139-theme="leaf"][data-frame136-world="leaf"][data-frame-section="home"] #frame-home .frame-home-metrics span{color:#d7c6a7!important;font-size:9px!important;letter-spacing:.035em!important}
+body[data-frame-universe="leaf"][data-frame139-theme="leaf"][data-frame136-world="leaf"][data-frame-section="home"] #frame-home .frame-home-head{border-bottom:1px solid #aa8b556e!important;padding-bottom:8px!important}
+body[data-frame-universe="leaf"][data-frame139-theme="leaf"][data-frame136-world="leaf"][data-frame-section="home"] #frame-home .frame-home-head h2{font-family:Georgia,serif!important;color:#f6e6c8!important}
+body[data-frame-universe="leaf"][data-frame139-theme="leaf"][data-frame136-world="leaf"][data-frame-section="home"] #frame-home .frame-section-kicker{color:#e6c384!important}
+body[data-frame-universe="leaf"][data-frame139-theme="leaf"][data-frame136-world="leaf"][data-frame-section="home"] #frame-home .frame-home-tile{border-radius:3px!important;border:1px solid #977647!important;background:var(--village-panel)!important;box-shadow:none!important}
+body[data-frame-universe="leaf"][data-frame139-theme="leaf"][data-frame136-world="leaf"][data-frame-section="home"] #frame-home .frame-home-tile strong{color:#f6e7ce!important}
+body[data-frame-universe="leaf"][data-frame139-theme="leaf"][data-frame136-world="leaf"][data-frame-section="home"] #frame-home .frame-home-tile small{color:#cab793!important}
+body[data-frame-universe="leaf"][data-frame139-theme="leaf"][data-frame136-world="leaf"][data-frame-section="settings"] #frame135-settings{gap:16px!important;padding-top:12px!important;color:var(--village-ink)!important}
+body[data-frame-universe="leaf"][data-frame139-theme="leaf"][data-frame136-world="leaf"][data-frame-section="settings"] #frame135-settings>.frame135-heading{
+ display:flex!important;flex-direction:column!important;justify-content:flex-end!important;
+ min-height:clamp(160px,27vw,250px)!important;height:auto!important;padding:16px 14px!important;margin:0!important;overflow:hidden!important;
+ background:linear-gradient(0deg,#20170cf5 0%,#20170c65 38%,transparent 70%),url("./frame1414-team7.webp") center 47%/100% auto no-repeat,#21170e!important;
+ border:2px solid #a37843!important;border-radius:3px!important;box-shadow:inset 0 0 0 3px #21170e,0 4px 0 #110e0a!important;
+}
+body[data-frame-universe="leaf"][data-frame139-theme="leaf"][data-frame136-world="leaf"][data-frame-section="settings"] #frame135-settings>.frame135-heading::before,body[data-frame-universe="leaf"][data-frame139-theme="leaf"][data-frame136-world="leaf"][data-frame-section="settings"] #frame135-settings>.frame135-heading::after{display:none!important;content:none!important}
+body[data-frame-universe="leaf"][data-frame139-theme="leaf"][data-frame136-world="leaf"][data-frame-section="settings"] #frame135-settings>.frame135-heading>*{margin-left:0!important;margin-right:0!important}
+body[data-frame-universe="leaf"][data-frame139-theme="leaf"][data-frame136-world="leaf"][data-frame-section="settings"] #frame135-settings>.frame135-heading small{color:#ffdb94!important;letter-spacing:.14em!important}
+body[data-frame-universe="leaf"][data-frame139-theme="leaf"][data-frame136-world="leaf"][data-frame-section="settings"] #frame135-settings>.frame135-heading h1{font-size:clamp(30px,6vw,42px)!important;margin:0!important;line-height:1.06!important;text-shadow:0 2px 7px #000!important}
+body[data-frame-universe="leaf"][data-frame139-theme="leaf"][data-frame136-world="leaf"][data-frame-section="settings"] #frame135-settings>.frame135-heading p{color:#f1dbb5!important;font-size:13px!important;text-shadow:0 1px 4px #000!important}
+body[data-frame-universe="leaf"][data-frame139-theme="leaf"][data-frame136-world="leaf"][data-frame-section="settings"] #frame135-settings :is(.frame135-profile,.frame135-profile-editor,.frame135-group>div){background:var(--village-panel)!important;border:1px solid #967448!important;border-radius:3px!important;box-shadow:0 3px 0 #130f0a!important}
+body[data-frame-universe="leaf"][data-frame139-theme="leaf"][data-frame136-world="leaf"][data-frame-section="settings"] #frame135-settings .frame135-profile{padding:14px!important}
+body[data-frame-universe="leaf"][data-frame139-theme="leaf"][data-frame136-world="leaf"][data-frame-section="settings"] #frame135-settings .frame135-profile strong,body[data-frame-universe="leaf"][data-frame139-theme="leaf"][data-frame136-world="leaf"][data-frame-section="settings"] #frame135-settings .frame135-row strong{color:#f9e6c4!important}
+body[data-frame-universe="leaf"][data-frame139-theme="leaf"][data-frame136-world="leaf"][data-frame-section="settings"] #frame135-settings .frame135-row small,body[data-frame-universe="leaf"][data-frame139-theme="leaf"][data-frame136-world="leaf"][data-frame-section="settings"] #frame135-settings .frame135-profile small,body[data-frame-universe="leaf"][data-frame139-theme="leaf"][data-frame136-world="leaf"][data-frame-section="settings"] #frame135-settings .frame135-group p{color:#ceb896!important}
+body[data-frame-universe="leaf"][data-frame139-theme="leaf"][data-frame136-world="leaf"][data-frame-section="settings"] #frame135-settings .frame135-group h2{font-family:Georgia,serif!important;font-size:16px!important;color:#f4d09a!important;letter-spacing:.03em!important;padding:0 0 7px!important;margin:0 0 6px!important;border-bottom:1px solid #946d405f!important}
+body[data-frame-universe="leaf"][data-frame139-theme="leaf"][data-frame136-world="leaf"][data-frame-section="settings"] #frame135-settings .frame135-row{background:transparent!important;border-radius:0!important;min-height:62px!important;border-color:#95704455!important}
+body[data-frame-universe="leaf"][data-frame139-theme="leaf"][data-frame136-world="leaf"][data-frame-section="settings"] #frame135-settings :is(.frame135-avatar,.frame135-row-icon){border-radius:3px!important;background:var(--village-scroll)!important;color:#60401f!important;border:1px solid #d1b47b!important;box-shadow:inset 0 0 0 1px #a77f45!important}
+body[data-frame-universe="leaf"][data-frame139-theme="leaf"][data-frame136-world="leaf"][data-frame-section="settings"] #frame135-settings .frame135-row-end{color:#d5b374!important}
+body[data-frame-universe="leaf"][data-frame139-theme="leaf"][data-frame136-world="leaf"][data-frame-section="settings"] #frame135-settings :is(.frame135-profile button,.frame135-profile-editor button){border-radius:3px!important;background:var(--village-scroll)!important;color:#392515!important;border:1px solid #d5b57d!important;font-weight:700!important}
+body[data-frame-universe="leaf"][data-frame139-theme="leaf"][data-frame136-world="leaf"][data-frame-section="settings"] #frame135-settings .frame135-profile-editor input{background:#18140f!important;border:1px solid #b18c57!important;color:#fff1d8!important}
+body[data-frame-universe="leaf"][data-frame139-theme="leaf"][data-frame136-world="leaf"][data-frame-section="home"] nav.bottom,body[data-frame-universe="leaf"][data-frame139-theme="leaf"][data-frame136-world="leaf"][data-frame-section="settings"] nav.bottom{background:var(--village-panel)!important;border:1px solid #987344!important;border-radius:4px 4px 0 0!important;box-shadow:0 -4px 18px #0005!important}
+body[data-frame-universe="leaf"][data-frame139-theme="leaf"][data-frame136-world="leaf"][data-frame-section="home"] nav.bottom>button[data-nav].on,body[data-frame-universe="leaf"][data-frame139-theme="leaf"][data-frame136-world="leaf"][data-frame-section="settings"] nav.bottom>button[data-nav].on{background:var(--village-scroll)!important;color:#392816!important;border-radius:3px!important;box-shadow:inset 0 -2px 0 #705028!important}
+body[data-frame-universe="leaf"][data-frame139-theme="leaf"][data-frame136-world="leaf"][data-frame-section="home"] nav.bottom>button[data-nav].on svg,body[data-frame-universe="leaf"][data-frame139-theme="leaf"][data-frame136-world="leaf"][data-frame-section="settings"] nav.bottom>button[data-nav].on svg{color:#392816!important}
+body[data-frame-universe="leaf"][data-frame139-theme="leaf"][data-frame136-world="leaf"][data-frame-section="home"] :is(button,a):focus-visible,body[data-frame-universe="leaf"][data-frame139-theme="leaf"][data-frame136-world="leaf"][data-frame-section="settings"] :is(button,a,input):focus-visible{outline:2px solid #c8f497!important;outline-offset:3px!important}
+body[data-frame-universe="leaf"][data-frame139-theme="leaf"][data-frame136-world="leaf"][data-frame-section="schedule"]{--village-width:553px;--village-ratio:553/186}
+body[data-frame-universe="leaf"][data-frame139-theme="leaf"][data-frame136-world="leaf"][data-frame-section="schedule"] .app::before{width:min(100%,553px)!important;right:0!important;left:auto!important;background-size:100% 100%,100% 100%,100% auto!important}
+@media(min-width:700px){
+ body[data-frame-universe="leaf"][data-frame139-theme="leaf"][data-frame136-world="leaf"][data-frame-section="home"] #frame-home>.frame-landing-heading{min-height:190px!important;background-size:auto,auto 100%!important;padding:24px!important}
+ body[data-frame-universe="leaf"][data-frame139-theme="leaf"][data-frame136-world="leaf"][data-frame-section="settings"] #frame135-settings>.frame135-heading{min-height:250px!important}
+}
+@media(max-width:420px){
+ body[data-frame-universe="leaf"][data-frame139-theme="leaf"][data-frame136-world="leaf"][data-frame-section="home"] #frame-home>.frame-landing-heading{background-size:auto,auto 100%!important}
+ body[data-frame-universe="leaf"][data-frame139-theme="leaf"][data-frame136-world="leaf"][data-frame-section="home"] #frame-home>.frame-landing-heading>div{max-width:75%!important}
+ body[data-frame-universe="leaf"][data-frame139-theme="leaf"][data-frame136-world="leaf"][data-frame-section="settings"] #frame135-settings>.frame135-heading{min-height:176px!important}
+}
+@media(prefers-reduced-motion:no-preference){
+ body[data-frame-universe="leaf"][data-frame139-theme="leaf"][data-frame136-world="leaf"][data-frame-section="home"] #frame-home .frame-feature-button,body[data-frame-universe="leaf"][data-frame139-theme="leaf"][data-frame136-world="leaf"][data-frame-section="settings"] #frame135-settings .frame135-row{transition:box-shadow .16s ease,filter .16s ease}
+ body[data-frame-universe="leaf"][data-frame139-theme="leaf"][data-frame136-world="leaf"][data-frame-section="home"] #frame-home .frame-feature-button:active,body[data-frame-universe="leaf"][data-frame139-theme="leaf"][data-frame136-world="leaf"][data-frame-section="settings"] #frame135-settings .frame135-row:active{filter:brightness(1.12)!important}
+}
