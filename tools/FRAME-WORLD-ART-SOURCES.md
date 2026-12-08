@@ -73,3 +73,8 @@ User-approved generated red-moon Akatsuki composition, generation c160137b-9505-
 - Discover: Desorienter Valley of the End artwork, original 2560x1440, https://images8.alphacoders.com/605/605599.jpg
 - Settings: Team 7 at Ichiraku, original anime frame, 1920x1080, https://images.sr.roku.com/idType/roku/context/trc/id/bba53eedbe11553fba8dfd9a3bdcdf9f/images/gracenote/assets/p3187108_e_h10_aa.jpg
 Provisional preview art; commercial rights not cleared.
+
+### Hidden Village 141.4
+- Discover: approved custom Valley of the End, generation c85807c7-ebcc-4afe-8189-214dc467b30c.
+- Settings: approved full Team 7 at Ichiraku, generation eab4a149-a484-4dcd-b57a-ff4d53b9494e.
+Both local native-resolution WebP derivatives, SHA-256 checked at build. No new remote dependency. Commercial character rights remain unverified.
