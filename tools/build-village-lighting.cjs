@@ -50,21 +50,32 @@ function motionArtwork(v,raw,mode,staticSVG){
   const layer=(motion,opacity,dur,begin='0s')=>'<g><use xlink:href="#f145-source"><animateTransform attributeName="transform" type="translate" values="'+motion+'" dur="'+dur+'" begin="'+begin+'" repeatCount="indefinite"/><animate attributeName="opacity" values="'+opacity+'" dur="'+dur+'" begin="'+begin+'" repeatCount="indefinite"/></use></g>';
   let content='';
   if(r.kind==='flow'){
-   // Two phase-offset copies of the existing painted water travel downward;
-   // each fades before resetting. The rock and the base image never move.
-   const shift='0 0;0 '+(35/h).toFixed(6);
-   content=layer(shift,'0;.90;0','1.8s')+layer(shift,'0;.85;0','1.8s','-0.9s');
+   // The water's painted pixels never translate. A broad, soft light variation
+   // travels inside the existing waterfall polygons, with no hard strokes.
+   const shimmer=(id,dur,begin,alpha)=>{
+    defs.push('<linearGradient id="'+id+'" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2=".22"><stop stop-color="#e6f7ff" stop-opacity="0"/><stop offset=".48" stop-color="#e6f7ff" stop-opacity="'+alpha+'"/><stop offset="1" stop-color="#e6f7ff" stop-opacity="0"/><animateTransform attributeName="gradientTransform" type="translate" values="0 .22;0 .91" dur="'+dur+'" begin="'+begin+'" repeatCount="indefinite"/></linearGradient>');
+    return '<rect x="0" y="0" width="1" height="1" fill="url(#'+id+')"><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.18;.78;1" dur="'+dur+'" begin="'+begin+'" repeatCount="indefinite"/></rect>';
+   };
+   content=shimmer('f145-water-glint-a','5.3s','0s','.10')+shimmer('f145-water-glint-b','7.1s','-3.4s','.075');
   }else if(r.kind==='drift'){
-   const dx=(22/w).toFixed(6);
-   content=layer('-'+dx+' 0;'+dx+' 0;-'+dx+' 0','.9;.9;.9','16s');
+   // One direction only; the tiny translated patch fades out before resetting.
+   const dx=(12/w).toFixed(6);
+   content=layer('0 0;'+dx+' 0','0;.28;.28;0',v.name==='home'?'35s':'29s');
   }else if(r.kind==='sway'){
-   const dx=(5/w).toFixed(6),dy=(3/h).toFixed(6);
-   content=layer('0 0;'+dx+' '+dy+';0 0;-'+dx+' 0;0 0','.85;.85;.85;.85;.85','4.8s');
+   // Keep foliage fixed rather than introduce a visible wobble.
+   content='';
   }else{
-   const dx=(14/w).toFixed(6);
-   content=layer('-'+dx+' 0;'+dx+' 0;-'+dx+' 0','.75;.75;.75','3.8s');
+   // The painted river stays fixed. No repeated sliding image.
+   content='';
   }
-  layers.push('<g mask="url(#'+mask+')">'+content+'</g>');
+  if(content)layers.push('<g mask="url(#'+mask+')">'+content+'</g>');
+ }
+ if(v.name==='valley'){
+  // Mist is anchored at the existing painted spray near the base, not over the sky.
+  defs.push('<radialGradient id="f145-base-mist"><stop stop-color="#d9edfa" stop-opacity=".32"/><stop offset=".58" stop-color="#d9edfa" stop-opacity=".14"/><stop offset="1" stop-color="#d9edfa" stop-opacity="0"/></radialGradient>');
+  for(const [x,y,rx,ry,dur,begin] of [[733,835,95,26,'6.1s','0s'],[914,842,102,30,'7.4s','-3s']]){
+   layers.push('<ellipse class="f145-base-mist" cx="'+(x/w).toFixed(6)+'" cy="'+(y/h).toFixed(6)+'" rx="'+(rx/w).toFixed(6)+'" ry="'+(ry/h).toFixed(6)+'" fill="url(#f145-base-mist)"><animate attributeName="opacity" values=".23;.55;.23" dur="'+dur+'" begin="'+begin+'" repeatCount="indefinite"/><animateTransform attributeName="transform" type="translate" values="0 0;0 '+(-4/h).toFixed(6)+';0 0" dur="'+dur+'" begin="'+begin+'" repeatCount="indefinite"/></ellipse>');
+  }
  }
  const source='<image id="f145-source" x="0" y="0" width="1" height="1" preserveAspectRatio="none" xlink:href="data:image/webp;base64,'+raw+'"/>';
  const masks='<defs>'+source+'<filter id="f145-feather" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="'+(5/w).toFixed(6)+' '+(5/h).toFixed(6)+'"/></filter>'+defs.join('')+'</defs>';
@@ -80,7 +91,7 @@ for(const v of variants){
  for(const mode of ['day','dusk','night']){
   const staticSVG=mode==='day'?'':fs.readFileSync(path.join(out,'frame144-'+v.name+'-'+mode+'.svg'),'utf8');
   const svg=motionArtwork(v,raw,mode,staticSVG);
-  fs.writeFileSync(path.join(out,'frame145-'+v.name+'-'+mode+'.svg'),svg);
-  console.log('FRAME 145 art motion',v.name,mode,svg.length,'bytes');
+  fs.writeFileSync(path.join(out,'frame1451-'+v.name+'-'+mode+'.svg'),svg);
+  console.log('FRAME 145.1 subtle art motion',v.name,mode,svg.length,'bytes');
  }
 }
