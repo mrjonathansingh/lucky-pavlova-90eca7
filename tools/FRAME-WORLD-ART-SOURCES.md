@@ -120,3 +120,6 @@ Preserves the accepted 147 motion and framing. Static Valley base and transparen
 
 ### FRAME 147.2
 Removes cloud extraction, reconstructed sky pixels and cloud sprite drawing after user reported obvious sky banding and cutout seams. Original full-resolution sky remains static; bird clipping, independent water simulation, mist, branch motion, leaves and high-DPI rendering are preserved. No change to source art or other worlds. Moving clouds require separate clean assets before reintroduction.
+
+### FRAME 147.3
+Stability-only pass. Guard asynchronous ambience resume against stale generations, reset audio toggle on pagehide, recover a detached Settings toggle, close partially initialized audio contexts, suspend scene scheduling while dialogs are open and resume a single loop with paused animation time, correct CSS dimensions even if rounded backing dimensions do not change, and restore static art on canvas context loss. Add executable mocked-DOM lifecycle and audio race regressions. No artwork, lighting or animation style changes. Device-specific visual and performance validation remain outstanding.
