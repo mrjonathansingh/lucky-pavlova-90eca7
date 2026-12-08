@@ -35,4 +35,29 @@ $('find').onclick=async()=>{const g=++generation;$('shows').replaceChildren();cl
 async function loadEpisodes(show){const g=++generation;clearEpisodes();$('tvstatus').textContent='Loading '+show.name+'…';try{const data=await tv.episodes(show.id);if(g!==generation)return;episodes=data;const seasons=[...new Set(episodes.map(x=>x.season))].sort((a,b)=>a-b);for(const s of seasons){const opt=el('option','Season '+s);opt.value=s;$('season').append(opt)}$('season').disabled=!seasons.length;$('tvstatus').textContent=show.name+' · '+episodes.length+' episodes reported by TVmaze';renderEpisodes()}catch(e){if(g===generation)$('tvstatus').textContent=e.message}}
 function renderEpisodes(){const root=$('episodes');root.replaceChildren();for(const e of episodes.filter(x=>x.season===Number($('season').value))){const li=el('li');const a=el('a','Episode '+e.number+' — '+(e.name||'Untitled'));a.href=e.source;a.target='_blank';a.rel='noopener';li.append(a,el('small',' · '+(e.airdate||'Date unknown')));root.append(li)}}
 $('season').onchange=renderEpisodes;
+// No saved library writes: provider season/episode numbers are shown as reported.
+let weekStart=D.dateKey(new Date()),weekGeneration=0;
+const weekRange=()=>{$('week-range').textContent=weekStart+' — '+D.shiftDate(weekStart,6)};
+weekRange();
+function renderWeek(result){
+ const root=$('week-results');root.replaceChildren();
+ if(!result.rows.length){root.textContent=result.failed?'No listings returned by available sources. Some requests failed.':'No Japanese animation episodes reported for this range.';return}
+ let current='';
+ for(const e of result.rows){if(e.airdate!==current){current=e.airdate;const h=el('h3',current);h.className='calendar-day';root.append(h)}
+  const card=el('article');card.className='poster-card';const copy=el('div');copy.className='poster-copy';
+  copy.append(el('strong',e.title),el('small','TVmaze season '+e.season+' · Episode '+e.number+(e.name?' · '+e.name:'')));
+  const time=e.airstamp?new Date(e.airstamp).toLocaleString(undefined,{weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}):'Time not announced';
+  const timeNode=el('small',time+(e.airstamp?' (local time)':''));timeNode.className='calendar-time';copy.append(timeNode,credit(e));card.append(poster(e.title,e),copy);root.append(card)
+ }
+}
+async function loadWeek(fresh=false){const g=++weekGeneration,start=weekStart;weekRange();$('week-results').replaceChildren();$('week-status').textContent='Loading 0 / 7 days…';
+ try{const result=await tv.scheduleWeek(start,{fresh,cancelled:()=>g!==weekGeneration,onDay:(done,total)=>{if(g===weekGeneration)$('week-status').textContent='Loading '+done+' / '+total+' days…'}});if(g!==weekGeneration||!result)return;
+ $('week-status').textContent=result.rows.length+' episode listings · '+(result.failed?result.failed+' of 14 source requests failed — incomplete results':'14 source requests completed')+'. Coverage depends on TVmaze.';
+ renderWeek(result)
+ }catch(e){if(g===weekGeneration)$('week-status').textContent='Schedule unavailable. Use Load / refresh to retry.'}}
+$('week-prev').onclick=()=>{weekStart=D.shiftDate(weekStart,-7);loadWeek()};
+$('week-next').onclick=()=>{weekStart=D.shiftDate(weekStart,7);loadWeek()};
+$('week-now').onclick=()=>{weekStart=D.dateKey(new Date());loadWeek()};
+$('week-refresh').onclick=()=>loadWeek(true);
+
 })();
