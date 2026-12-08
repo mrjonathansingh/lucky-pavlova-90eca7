@@ -25,16 +25,23 @@ for(const candidate of candidates){try{
   let raw=fs.readFileSync(temp);const digest=crypto.createHash('sha256').update(raw).digest('hex');
   if(name.endsWith('.zst'))raw=execFileSync('zstd',['-d','-c',temp],{maxBuffer:120*1024*1024});
   if(raw.length>120*1024*1024)throw Error('Source exceeds size limit');
-  const rows=(name.includes('.jsonl')?raw.toString('utf8').split(/\r?\n/).filter(Boolean).map(line=>JSON.parse(line)):JSON.parse(raw).data).map(D.compact).filter(Boolean);
+  const records=name.includes('.jsonl')?raw.toString('utf8').split(/\r?\n/).filter(Boolean).map(line=>JSON.parse(line)):JSON.parse(raw).data;
+  const rows=[],covers=new Map(),ambiguous=new Set();
+  for(const entry of records){const row=D.compact(entry);if(!row)continue;rows.push(row);const cover=D.coverReference(entry,row);if(!cover)continue;
+   if(covers.has(cover.key)&&covers.get(cover.key).poster!==cover.poster)ambiguous.add(cover.key);else covers.set(cover.key,cover)}
+  for(const key of ambiguous)covers.delete(key);
   if(rows.length<10000)throw Error('Incomplete catalog snapshot');
   const record={source,sourceSHA256:digest,snapshot:candidate.tag,license:'ODbL-1.0 + DbCL-1.0',attribution:[candidate.repo,'manami-project/anime-offline-database'],modifications:'Selected text metadata, provider references and aliases only; no image URLs or images.',rows};
   fs.writeFileSync(path.join(out,'catalog.json'),JSON.stringify(record));
+  // Separate private-preview reference list: no image bytes, not a licensed release pack.
+  fs.writeFileSync(path.join(out,'preview-covers.json'),JSON.stringify({source,sourceSHA256:digest,covers:[...covers.values()]}));
+  console.log('Exact preview cover references:',covers.size,'/',rows.length,'catalog records');
   console.log('Play catalog:',rows.length,'entries from',candidate.repo,candidate.tag,'source SHA256',digest);
   success=true;break;
  }catch(e){console.warn('Catalog candidate unavailable:',candidate.repo,name,e.message)}} 
  if(success)break;
 }catch(e){console.warn('Catalog release unavailable:',candidate.repo,e.message)}finally{fs.rmSync(temp,{force:true})}}
-if(!success){console.warn('Play catalog unavailable; manual import remains usable');fs.rmSync(path.join(out,'catalog.json'),{force:true})}
+if(!success){console.warn('Play catalog unavailable; manual import remains usable');fs.rmSync(path.join(out,'catalog.json'),{force:true});fs.rmSync(path.join(out,'preview-covers.json'),{force:true})}
 
 // Pre-fetch a tiny set of popular show results for instant posters on first search.
 // These are TVmaze metadata records only; images remain hosted on their original CDN.
