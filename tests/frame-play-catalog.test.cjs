@@ -18,3 +18,8 @@ test('catalog input stays editable and queued query renders after asynchronous l
  deliver({ok:true,json:async()=>({snapshot:'test',rows})});await new Promise(r=>setImmediate(r));
  assert.equal(get('search').value,'Naruto');assert.ok(get('results').children.length>0);assert.match(get('status').textContent,/entries loaded/);
 });
+
+test('TVmaze poster URL permits only direct HTTPS CDN paths and retains source credit',async()=>{
+ const tv=D.makeTVmaze(async()=>({ok:true,json:async()=>[{show:{id:42,name:'Example',image:{medium:'https://static.tvmaze.com/uploads/images/medium_portrait/1/2.jpg'},network:{name:'Example network'}}},{show:{id:43,name:'Other',image:{medium:'https://evil.example/image.jpg'}}}]}));
+ const s=await tv.find('Example');assert.equal(s[0].poster,'https://static.tvmaze.com/uploads/images/medium_portrait/1/2.jpg');assert.equal(s[0].network,'Example network');assert.equal(s[1].poster,null);assert.equal(D.posterURL('http://static.tvmaze.com/uploads/images/a.jpg'),null);
+});
