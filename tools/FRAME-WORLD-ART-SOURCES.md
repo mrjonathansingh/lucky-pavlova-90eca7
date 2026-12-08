@@ -90,3 +90,6 @@ Both local native-resolution WebP derivatives, SHA-256 checked at build. No new 
 
 ### FRAME 142.2 — Schedule panorama
 Generated Kurama versus Susanoo illustration (2164x727), local asset `assets/frame1422-kurama-susanoo.webp`, SHA-256 c881a611deba72ba08ef670293c9d1833436e9cd64360f938634624a0ebf0305. The original HDQwalls source returned HTTP 403, so the previous low-resolution recovery image is replaced only on Hidden Village Schedule. Rights not cleared for commercial use.
+
+### FRAME 143
+No new or modified images. Hidden Village-only CSS atmosphere and read-only event-based progress feedback. Existing local five scenes and lock hashes retained. Local clock tint changes; no day/night artwork swap. No audio in this phase.

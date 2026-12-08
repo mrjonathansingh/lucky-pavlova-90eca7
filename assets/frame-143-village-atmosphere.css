@@ -1,0 +1,48 @@
+/* FRAME 143: lightweight atmospheric layer. No new controls, no art replacement, no blur. */
+body[data-frame-universe="leaf"][data-frame139-theme="leaf"][data-frame136-world="leaf"][data-frame-section] {--frame143-light:rgba(255,213,140,.055);--frame143-leaf:#c9db8b;--frame143-particle:#e6bb6e;--frame143-glow:#b7ec86}
+body[data-frame-universe="leaf"][data-frame139-theme="leaf"][data-frame136-world="leaf"][data-frame-section][data-frame143-light="dawn"]{--frame143-light:rgba(255,183,118,.11)}
+body[data-frame-universe="leaf"][data-frame139-theme="leaf"][data-frame136-world="leaf"][data-frame-section][data-frame143-light="day"]{--frame143-light:rgba(255,233,171,.055)}
+body[data-frame-universe="leaf"][data-frame139-theme="leaf"][data-frame136-world="leaf"][data-frame-section][data-frame143-light="dusk"]{--frame143-light:rgba(247,139,81,.12)}
+body[data-frame-universe="leaf"][data-frame139-theme="leaf"][data-frame136-world="leaf"][data-frame-section][data-frame143-light="night"]{--frame143-light:rgba(95,139,212,.115);--frame143-leaf:#b5c7c7}
+body[data-frame-universe="leaf"][data-frame139-theme="leaf"][data-frame136-world="leaf"][data-frame-section="schedule"]{--frame143-light:rgba(255,165,70,.055);--frame143-leaf:#f3ba66;--frame143-particle:#cdb0ff;--frame143-glow:#ffd081}
+body[data-frame-universe="leaf"][data-frame139-theme="leaf"][data-frame136-world="leaf"][data-frame-section="library"]{--frame143-light:rgba(233,62,76,.05);--frame143-leaf:#e56d72;--frame143-particle:#ff9d91;--frame143-glow:#f5a1a7}
+body[data-frame-universe="leaf"][data-frame139-theme="leaf"][data-frame136-world="leaf"][data-frame-section="settings"]{--frame143-light:rgba(255,172,82,.075);--frame143-leaf:#efc58a;--frame143-particle:#f9d7a4}
+body[data-frame-universe="leaf"][data-frame139-theme="leaf"][data-frame136-world="leaf"][data-frame-section] .app>.frame143-air{
+ position:absolute!important;inset:0 0 auto 0!important;width:100%!important;height:clamp(180px,30vw,380px)!important;
+ display:block!important;z-index:1!important;pointer-events:none!important;user-select:none!important;overflow:hidden!important;
+ contain:layout paint style!important;isolation:isolate!important;border:0!important;padding:0!important;margin:0!important;
+ background:radial-gradient(ellipse at 77% 9%,var(--frame143-light),transparent 70%)!important;
+}
+body[data-frame-universe="leaf"][data-frame139-theme="leaf"][data-frame136-world="leaf"][data-frame-section] .frame143-air>i{
+ position:absolute;top:0;left:var(--x);width:9px;height:5px;border-radius:90% 0 90% 0;
+ background:var(--frame143-leaf);opacity:0;transform:translate3d(0,-15px,0) rotate(28deg);
+ animation:frame143-drift var(--duration) linear infinite;animation-delay:var(--delay);pointer-events:none;
+}
+body[data-frame-universe="leaf"][data-frame139-theme="leaf"][data-frame136-world="leaf"][data-frame-section] .frame143-air>i:nth-child(1){--x:9%;--duration:12s;--delay:-2s}
+body[data-frame-universe="leaf"][data-frame139-theme="leaf"][data-frame136-world="leaf"][data-frame-section] .frame143-air>i:nth-child(2){--x:28%;--duration:16s;--delay:-11s;width:6px;height:4px}
+body[data-frame-universe="leaf"][data-frame139-theme="leaf"][data-frame136-world="leaf"][data-frame-section] .frame143-air>i:nth-child(3){--x:48%;--duration:14s;--delay:-5s;background:var(--frame143-particle)}
+body[data-frame-universe="leaf"][data-frame139-theme="leaf"][data-frame136-world="leaf"][data-frame-section] .frame143-air>i:nth-child(4){--x:63%;--duration:18s;--delay:-13s;width:7px}
+body[data-frame-universe="leaf"][data-frame139-theme="leaf"][data-frame136-world="leaf"][data-frame-section] .frame143-air>i:nth-child(5){--x:79%;--duration:13s;--delay:-8s;background:var(--frame143-particle)}
+body[data-frame-universe="leaf"][data-frame139-theme="leaf"][data-frame136-world="leaf"][data-frame-section] .frame143-air>i:nth-child(6){--x:93%;--duration:17s;--delay:-4s;width:6px;height:4px}
+body[data-frame-universe="leaf"][data-frame139-theme="leaf"][data-frame136-world="leaf"][data-frame-section="schedule"] .frame143-air>i,body[data-frame-universe="leaf"][data-frame139-theme="leaf"][data-frame136-world="leaf"][data-frame-section="settings"] .frame143-air>i{
+ border-radius:50%;width:4px;height:4px;box-shadow:0 0 7px var(--frame143-particle);animation-name:frame143-ember;
+}
+@keyframes frame143-drift{0%{opacity:0;transform:translate3d(0,-14px,0) rotate(10deg)}12%{opacity:.56}48%{transform:translate3d(18px,108px,0) rotate(135deg)}85%{opacity:.36}100%{opacity:0;transform:translate3d(-14px,330px,0) rotate(285deg)}}
+@keyframes frame143-ember{0%{opacity:0;transform:translate3d(0,300px,0)}15%{opacity:.55}70%{opacity:.34}100%{opacity:0;transform:translate3d(22px,-12px,0)}}
+body[data-frame-universe="leaf"][data-frame139-theme="leaf"][data-frame136-world="leaf"][data-frame-section][data-frame143-entry="on"] .frame143-air::after{
+ content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 25%,#d8edb332 48%,#fff0b51a 54%,transparent 78%);
+ animation:frame143-enter .72s ease-out both;pointer-events:none;
+}
+@keyframes frame143-enter{from{opacity:0;transform:translate3d(-80%,0,0)}28%{opacity:.9}to{opacity:0;transform:translate3d(80%,0,0)}}
+body[data-frame-universe="leaf"][data-frame139-theme="leaf"][data-frame136-world="leaf"][data-frame-section][data-frame143-pulse="on"] :is(.frame-feature-progress>span,.frame128-track>span,.frame-episode.watched .frame-episode-check,.progress [data-action="plus"]){
+ animation:frame143-chakra .75s ease-out both!important;
+}
+body[data-frame-universe="leaf"][data-frame139-theme="leaf"][data-frame136-world="leaf"][data-frame-section][data-frame143-pulse="on"] .frame143-air::before{
+ content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 92%,#bbf28f24,transparent 70%);
+ animation:frame143-pulse .75s ease-out both;
+}
+@keyframes frame143-chakra{0%{box-shadow:0 0 0 0 transparent}30%{box-shadow:0 0 10px 3px var(--frame143-glow)}100%{box-shadow:0 0 0 0 transparent}}
+@keyframes frame143-pulse{0%,100%{opacity:0}30%{opacity:1}}
+body[data-frame-universe="leaf"][data-frame139-theme="leaf"][data-frame136-world="leaf"][data-frame-section]:has(dialog[open]) .frame143-air>i{animation-play-state:paused}
+@media(max-width:650px){body[data-frame-universe="leaf"][data-frame139-theme="leaf"][data-frame136-world="leaf"][data-frame-section] .app>.frame143-air{height:240px!important}body[data-frame-universe="leaf"][data-frame139-theme="leaf"][data-frame136-world="leaf"][data-frame-section] .frame143-air>i:nth-child(n+5){display:none}}
+@media(prefers-reduced-motion:reduce){body[data-frame-universe="leaf"][data-frame139-theme="leaf"][data-frame136-world="leaf"][data-frame-section] .frame143-air>i,body[data-frame-universe="leaf"][data-frame139-theme="leaf"][data-frame136-world="leaf"][data-frame-section] .frame143-air::after,body[data-frame-universe="leaf"][data-frame139-theme="leaf"][data-frame136-world="leaf"][data-frame-section] .frame143-air::before{display:none!important;animation:none!important}body[data-frame-universe="leaf"][data-frame139-theme="leaf"][data-frame136-world="leaf"][data-frame-section][data-frame143-pulse="on"] :is(.frame-feature-progress>span,.frame128-track>span,.frame-episode.watched .frame-episode-check,.progress [data-action="plus"]){animation:none!important}}
