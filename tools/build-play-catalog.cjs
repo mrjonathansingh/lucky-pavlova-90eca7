@@ -3,7 +3,7 @@ const fs=require('node:fs'),path=require('node:path'),{execFileSync}=require('no
 const D=require('../play-edition/catalog/provider.js');
 const out=process.argv[2];if(!out)throw Error('Output directory required');
 fs.mkdirSync(out,{recursive:true});
-for(const file of ['index.html','provider.js','ui.js','shop.js'])fs.copyFileSync(path.join(__dirname,'..','play-edition','catalog',file),path.join(out,file));
+for(const file of ['index.html','provider.js','ui.js','shop.js','worlds.html'])fs.copyFileSync(path.join(__dirname,'..','play-edition','catalog',file),path.join(out,file));
 const candidates=[
  {repo:'cedya77/anime-offline-database',tag:'2026-49',hashes:{'anime-offline-database-minified.json':'c75b940212092f96fce05d0b4b4b130ead0780fa307005d10959e7d3f4f221bd','anime-offline-database-minified.json.zst':'57b3e2e265e701b7857359b957fb1b7129410b14265449aa4a471847c9074f0e','anime-offline-database.jsonl':'6d2905ad6133b47011aa7d779b99190981b872a027cd82235931c18f867ab2f1'}},
  {repo:'manami-project/anime-offline-database',tag:'2026-27'}
