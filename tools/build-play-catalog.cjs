@@ -4,15 +4,34 @@ const D=require('../play-edition/catalog/provider.js');
 const out=process.argv[2];if(!out)throw Error('Output directory required');
 fs.mkdirSync(out,{recursive:true});
 for(const file of ['index.html','provider.js','ui.js'])fs.copyFileSync(path.join(__dirname,'..','play-edition','catalog',file),path.join(out,file));
-const source='https://github.com/cedya77/anime-offline-database/releases/download/2026-36/anime-offline-database.jsonl';
+const candidates=[
+ {repo:'cedya77/anime-offline-database',tag:'2026-36'},
+ {repo:'manami-project/anime-offline-database',tag:'2026-27'}
+];
 const temp=path.join(out,'.source-catalog.tmp');
-try{
- execFileSync('curl',['--fail','--location','--retry','1','--max-time','90','--silent','--show-error',source,'--output',temp],{stdio:'inherit'});
- const raw=fs.readFileSync(temp);if(raw.length>120*1024*1024)throw Error('Source exceeds size limit');
- const records=raw.toString('utf8').split(/\r?\n/).filter(Boolean).map(line=>JSON.parse(line));
- const rows=records.map(D.compact).filter(Boolean);
- if(rows.length<10000)throw Error('Incomplete compact catalog');
- const record={source,sourceSHA256:crypto.createHash('sha256').update(raw).digest('hex'),snapshot:'2026-36',license:'ODbL-1.0 + DbCL-1.0',attribution:['cedya77/anime-offline-database','manami-project/anime-offline-database'],modifications:'Selected text metadata, provider references and aliases only; no image URLs or images.',rows};
- fs.writeFileSync(path.join(out,'catalog.json'),JSON.stringify(record));
- console.log('Play catalog:',rows.length,'entries, source SHA256',record.sourceSHA256);
-}catch(e){console.warn('Play catalog unavailable; manual import remains usable:',e.message);fs.rmSync(path.join(out,'catalog.json'),{force:true})}finally{fs.rmSync(temp,{force:true})}
+const download=(url,dest)=>execFileSync('curl',['--fail','--location','--max-time','45','--silent','--show-error',url,'--output',dest],{stdio:'inherit'});
+let success=false;
+for(const candidate of candidates){try{
+ const base='https://github.com/'+candidate.repo+'/releases/download/'+candidate.tag+'/';
+ let choices=['anime-offline-database-minified.json','anime-offline-database.jsonl'];
+ try{const api='https://api.github.com/repos/'+candidate.repo+'/releases/tags/'+candidate.tag;
+  const meta=JSON.parse(execFileSync('curl',['--fail','--location','--max-time','15','--silent','--show-error',api],{encoding:'utf8'}));
+  const files=(meta.assets||[]).map(a=>a.name).filter(n=>/^anime-offline-database(?:-minified)?\.(jsonl?|jsonl?\.zst)$/.test(n));
+  if(files.length)choices=files.sort((a,b)=>Number(a.endsWith('.zst'))-Number(b.endsWith('.zst')));
+  console.log('Play catalog release files:',candidate.repo,choices.join(', '));
+ }catch{}
+ for(const name of choices){try{
+  const source=base+name;download(source,temp);
+  let raw=fs.readFileSync(temp);const digest=crypto.createHash('sha256').update(raw).digest('hex');
+  if(name.endsWith('.zst'))raw=execFileSync('zstd',['-d','-c',temp],{maxBuffer:120*1024*1024});
+  if(raw.length>120*1024*1024)throw Error('Source exceeds size limit');
+  const rows=(name.includes('.jsonl')?raw.toString('utf8').split(/\r?\n/).filter(Boolean).map(line=>JSON.parse(line)):JSON.parse(raw).data).map(D.compact).filter(Boolean);
+  if(rows.length<10000)throw Error('Incomplete catalog snapshot');
+  const record={source,sourceSHA256:digest,snapshot:candidate.tag,license:'ODbL-1.0 + DbCL-1.0',attribution:[candidate.repo,'manami-project/anime-offline-database'],modifications:'Selected text metadata, provider references and aliases only; no image URLs or images.',rows};
+  fs.writeFileSync(path.join(out,'catalog.json'),JSON.stringify(record));
+  console.log('Play catalog:',rows.length,'entries from',candidate.repo,candidate.tag,'source SHA256',digest);
+  success=true;break;
+ }catch(e){console.warn('Catalog candidate unavailable:',candidate.repo,name,e.message)}} 
+ if(success)break;
+}catch(e){console.warn('Catalog release unavailable:',candidate.repo,e.message)}finally{fs.rmSync(temp,{force:true})}}
+if(!success){console.warn('Play catalog unavailable; manual import remains usable');fs.rmSync(path.join(out,'catalog.json'),{force:true})}
