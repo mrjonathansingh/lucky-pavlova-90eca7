@@ -41,7 +41,7 @@ function renderMappings(){
  const root=$('mapping-list');root.replaceChildren();
  if(!mappings.length){root.textContent='No confirmed season links yet.';return}
  for(const m of mappings){const card=el('article');card.append(el('strong',m.title),el('small','TVmaze #'+m.showId+' S'+m.season+' E'+m.from+'–'+m.to+' → catalog E'+m.localFrom+'–'+(m.localFrom+m.to-m.from)));
- const b=el('button','Remove link');b.type='button';b.onclick=()=>{if(persistMappings(mappings.filter(x=>x!==m))){renderMappings();renderAlertWatches();if(lastWeek)renderWeek(lastWeek)}};card.append(el('br'),b);root.append(card)}
+ const b=el('button','Remove link');b.type='button';b.onclick=()=>{if(persistMappings(mappings.filter(x=>x!==m))){renderMappings();renderAlertWatches();syncNative(false);if(lastWeek)renderWeek(lastWeek)}};card.append(el('br'),b);root.append(card)}
 }
 function prepareMapping(allowSuggestion){
  const ready=selectedAnime&&selectedShow&&D.mappingKey(selectedAnime)&&['TV','ONA'].includes(selectedAnime.type)&&selectedShow.type==='Animation'&&selectedShow.language==='Japanese'&&!$('season').disabled;
@@ -103,12 +103,12 @@ function renderAlertWatches(){
  const root=$('alert-watches');root.replaceChildren();const keys=new Map(mappings.map(m=>[m.key,m.title]));
  if(!keys.size)root.textContent='Confirm an episode range first.';
  for(const [key,title] of keys){const current=alertState.watches.find(w=>w.key===key),card=el('article');
-  card.append(el('strong',title));const lab=el('label','Episodes already watched');const input=el('input');input.type='number';input.min='0';input.max='10000';input.step='1';input.value=String(current?.watched||0);lab.append(input);card.append(lab);
+  card.append(el('strong',title));const lab=el('label','Episodes already watched');const input=el('input');input.type='number';input.min='0';input.max='10000';input.step='1';input.value=String(current?.watched??D.libraryWatched(migration,key)??0);lab.append(input);card.append(lab);
   const b=el('button',current?'Update watched count':'Enable alerts');b.type='button';b.onclick=()=>{
    const watched=Number(input.value);if(input.value===''||!Number.isSafeInteger(watched)||watched<0||watched>10000){$('alert-status').textContent='Enter a valid watched episode count.';return}
    if(!current&&alertState.watches.length>=20){$('alert-status').textContent='Prototype limit: 20 alert subscriptions.';return}
    const next={...alertState,watches:[...alertState.watches.filter(w=>w.key!==key),{key,watched,since:current?.since||Date.now()}]};
-   if(saveAlerts(next)){$('alert-status').textContent=current?'Watched count updated.':'Alerts enabled for future airings.';renderAlertWatches();scheduleAlertCheck()}
+   if(saveAlerts(next)){$('alert-status').textContent=current?'Watched count updated.':'Alerts enabled for future airings.';renderAlertWatches();syncNative(false);scheduleAlertCheck()}
   };card.append(b);
   if(current){const off=el('button','Disable alerts');off.type='button';off.onclick=()=>{if(saveAlerts({...alertState,watches:alertState.watches.filter(w=>w.key!==key)})){renderAlertWatches();scheduleAlertCheck();$('alert-status').textContent='Alerts disabled for '+title}};card.append(off)}
   root.append(card)
@@ -135,7 +135,40 @@ async function pollAlerts(){
 $('alert-check').onclick=pollAlerts;
 $('alert-clear').onclick=()=>{if(saveAlerts({...alertState,inbox:[]})){renderInbox();$('alert-status').textContent='Inbox cleared; previously delivered alerts remain deduplicated.'}};
 if(typeof document.addEventListener==='function')document.addEventListener('visibilitychange',()=>{if(document.hidden){alertRevision++;clearTimeout(alertTimer)}else scheduleAlertCheck()});
-renderAlertWatches();renderInbox();scheduleAlertCheck();
+
+// Isolated migration data; never touch frame_fresh_library_v1 or Hunter keys.
+const MIGRATION_STORAGE='frame-play-lab-migration-v1';
+let migration={version:1,entries:[],originals:[]},nativeEnabled=false;
+try{const s=JSON.parse(window.localStorage.getItem(MIGRATION_STORAGE)||'null');if(s?.version===1&&Array.isArray(s.entries)&&Array.isArray(s.originals))migration=s;nativeEnabled=window.localStorage.getItem('frame-play-lab-native-alerts')==='1'}catch{}
+function saveMigration(next){try{window.localStorage.setItem(MIGRATION_STORAGE,JSON.stringify(next));migration=next;return true}catch{$('library-status').textContent='Storage unavailable or full. Original backup unchanged; keep your file.';return false}}
+function renderMigration(){
+ const root=$('migration-list');root.replaceChildren();const counts={matched:0,missing:0,ambiguous:0,'duplicate-alias':0};
+ for(const row of migration.entries)counts[row.match]=(counts[row.match]||0)+1;
+ $('library-status').textContent=migration.entries.length+' entries · '+counts.matched+' exact matches · '+(migration.entries.length-counts.matched)+' need review';
+ for(const row of migration.entries.slice(0,200)){const card=el('article');card.append(el('strong',row.title),el('small',row.match+' · '+row.id+(row.catalogTitle?' → '+row.catalogTitle:'')+' · '+(row.total??'Unknown')+' episodes'));
+  const lab=el('label','Watched episodes');const input=el('input');input.type='number';input.min='0';input.max='999999';input.value=String(row.watched);lab.append(input);card.append(lab);
+  const status=el('select');for(const name of [...new Set([row.status,'Plan to Watch','Watching','Completed','On Hold','Dropped'])]){const option=el('option',name);option.value=name;status.append(option)}status.value=row.status;card.append(status);
+  const b=el('button','Save progress');b.type='button';b.onclick=()=>{try{if(input.value==='')throw Error('Enter watched count');const next=D.updateProgress(migration,row.id,Number(input.value),status.value);if(saveMigration(next)){syncLibraryWatches();renderMigration();renderAlertWatches()}}catch(e){$('library-status').textContent=e.message}};card.append(b);root.append(card)
+ }if(migration.entries.length>200)root.append(el('p','Showing first 200 entries; export includes all entries.'))
+}
+function syncLibraryWatches(){
+ const watches=alertState.watches.map(w=>{const n=D.libraryWatched(migration,w.key);return n===null?w:{...w,watched:n}});
+ if(watches.some((w,i)=>w.watched!==alertState.watches[i].watched)&&saveAlerts({...alertState,watches}))syncNative(false);
+}
+$('library-import').addEventListener('change',async()=>{const f=$('library-import').files?.[0];if(!f)return;if(!index){$('library-status').textContent='Load catalog before importing.';return}
+ try{if(f.size>5e6)throw Error('Backup exceeds 5 MB');const data=JSON.parse(await f.text());const next=D.importBackup(data,index,migration);if(saveMigration(next)){syncLibraryWatches();renderMigration();renderAlertWatches()}}catch(e){$('library-status').textContent=e.message}
+});
+$('library-export').onclick=()=>{const data=JSON.stringify(D.exportMigration(migration),null,2);const bridge=window.FRAMEAndroidBackup;if(bridge?.saveBackup){bridge.saveBackup(data);return}
+ const url=URL.createObjectURL(new Blob([data],{type:'application/json'})),a=el('a');a.href=url;a.download='FRAME-Play-migration.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000)
+};
+function syncNative(prompt){
+ const bridge=window.FRAMEPlayAlerts;if(!bridge?.configure)return;
+ try{const accepted=bridge.configure(JSON.stringify({enabled:nativeEnabled,mappings,watches:alertState.watches}),!!prompt);$('native-alert-status').textContent=accepted?'Native settings submitted; Android controls delivery timing.':'Native configuration rejected.'}catch{$('native-alert-status').textContent='Native alert bridge unavailable.'}
+}
+$('native-alert-controls').hidden=!window.FRAMEPlayAlerts;
+$('native-alert-enabled').checked=nativeEnabled;
+$('native-alert-sync').onclick=()=>{nativeEnabled=$('native-alert-enabled').checked;try{window.localStorage.setItem('frame-play-lab-native-alerts',nativeEnabled?'1':'0')}catch{}syncNative(nativeEnabled)};
+renderMigration();renderAlertWatches();renderInbox();syncNative(false);scheduleAlertCheck();
 
 
 })();

@@ -22,8 +22,15 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.11.1'
+      - uses: android-actions/setup-android@v3
       - name: Install Android SDK 36
         run: sdkmanager "platforms;android-36" "build-tools;35.0.0"
+      - name: Package local Play lab shell (no preview cover references)
+        run: |
+          node tools/build-play-catalog.cjs android/app/src/main/assets/frame_site/play-catalog
+          rm -f android/app/src/main/assets/frame_site/play-catalog/preview-covers.json
+          test -s android/app/src/main/assets/frame_site/play-catalog/catalog.json
+          test -s android/app/src/main/assets/frame_site/play-catalog/index.html
       - name: Compile native wrapper (no distribution artifacts)
         working-directory: android
         run: gradle --no-daemon :app:compileDebugJavaWithJavac

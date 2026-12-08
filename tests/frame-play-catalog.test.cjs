@@ -96,3 +96,22 @@ test('alert polling requests each subscribed show once and retains partial succe
  const result=await D.checkAlerts(tv,links,watches,{pause:async()=>{}});assert.deepEqual(calls,[[42,true],[43,true]]);assert.equal(result.failed,1);assert.equal(result.rows[0].showId,42);
  assert.equal(await D.checkAlerts(tv,links,watches,{cancelled:()=>true}),null);
 });
+
+test('backup migration preserves original fields, exact matches, unmatched entries and forward progress',()=>{
+ const i=D.createIndex(rows),payload={app:'FRAME',version:3,library:[{id:'20',title:'Naruto',watched:10,total:220,status:'Watching'},{id:'999',title:'Unmatched',watched:4}],hunter:{seriesNotes:{x:'private'},shelves:[{name:'Favorites'}]},metadata:{x:1}};
+ const state=D.importBackup(payload,i);assert.equal(state.entries.length,2);assert.equal(state.entries[0].match,'matched');assert.equal(state.entries[1].match,'missing');
+ assert.deepEqual(state.originals[0].hunter,payload.hunter);assert.deepEqual(D.exportMigration(state).originalBackups[0].metadata,payload.metadata);
+ const changed=D.updateProgress(state,'20',12,'Watching');const older=D.importBackup(payload,i,changed);assert.equal(older.entries[0].watched,12);assert.equal(state.entries[0].watched,10);
+ assert.equal(D.libraryWatched(changed,D.mappingKey(rows[0])),12);
+ const dupe=D.importBackup({...payload,library:[...payload.library,{id:'ani-20',title:'Naruto',watched:20}]},i);assert.equal(dupe.entries[0].match,'duplicate-alias');assert.equal(D.libraryWatched(dupe,D.mappingKey(rows[0])),null);
+ assert.throws(()=>D.importBackup({app:'other',library:[]},i));assert.throws(()=>D.updateProgress(state,'20',-1,'Watching'));
+});
+
+test('native Play lab is separate from beta alert job and release packaging remains guarded',()=>{
+ const fs=require('node:fs'),path=require('node:path'),read=p=>fs.readFileSync(path.join(__dirname,'..',p),'utf8');
+ const native=read('android/app/src/main/java/app/frame/anime/FramePlayAlertJob.java'),main=read('android/app/src/main/java/app/frame/anime/MainActivity.java');
+ assert.match(native,/https:\/\/api\.tvmaze\.com\/shows\//);assert.doesNotMatch(native,/graphql\.anilist/);
+ assert.match(native,/matched!=1/);assert.match(native,/aired<=watch\.getLong/);assert.match(native,/seen\.contains/);assert.match(main,/FRAMEPlayAlerts/);assert.match(main,/jobs\.cancel\(13401\)/);
+ assert.match(read('android/app/build.gradle'),/Play Edition release blocked/);
+ assert.match(read('.github/workflows/frame-play-native-check.yml'),/android-actions\/setup-android@v3/);
+});

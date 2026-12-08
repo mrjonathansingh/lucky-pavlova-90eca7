@@ -119,6 +119,35 @@ async function checkAlerts(tv,mappings,watches,{cancelled=()=>false,onProgress=(
  }
  return {rows,failed,total:ids.length};
 }
+// Migrate by original ID only; never guess from a title. Keep unmatched
+// and duplicate aliases as separate legacy entries until user review.
+function importBackup(payload,index,previous=null){
+ if(!payload||payload.app!=='FRAME'||!Array.isArray(payload.library))throw Error('Not a FRAME backup');
+ if(payload.library.length>10000)throw Error('Backup contains too many entries');
+ const entries=new Map(),progress=v=>Number.isFinite(Number(v))?Math.max(0,Math.min(999999,Math.floor(Number(v)))):0;
+ const add=(item)=>{if(!item||typeof item.title!=='string'||!item.title.trim()||item.id==null)return;
+  const id=String(item.id);if(!/^(?:ani-)?[1-9]\d{0,9}$/.test(id))return;
+  const watched=progress(item.watched),old=entries.get(id);
+  if(old){if(watched>old.watched){old.watched=watched;old.status=String(item.status||old.status)}return}
+  const result=index?.lookupLegacy(id)||{status:'missing',row:null},row=result.row;
+  entries.set(id,{id,title:item.title.slice(0,300),watched,total:Number.isSafeInteger(item.total)&&item.total>0?item.total:null,status:String(item.status||'Plan to Watch').slice(0,40),match:result.status,key:row?mappingKey(row):null,catalogTitle:row?.title||null});
+ };
+ for(const item of previous?.entries||[])add(item);for(const item of payload.library)add(item);
+ const rows=[...entries.values()],counts=new Map();
+ for(const e of rows)if(e.key)counts.set(e.key,(counts.get(e.key)||0)+1);
+ for(const e of rows)if(e.key&&counts.get(e.key)>1)e.match='duplicate-alias';
+ // Preserve original backups verbatim, including Hunter data/unknown fields.
+ // Bound history; the user can export the complete current working package.
+ const originals=[...(previous?.originals||[]),payload].slice(-3);
+ return {version:1,entries:rows,originals};
+}
+function updateProgress(state,id,watched,status){
+ if(!Number.isSafeInteger(watched)||watched<0||watched>999999)throw Error('Invalid watched count');
+ if(!state.entries.some(e=>e.id===id))throw Error('Entry missing');
+ return {...state,entries:state.entries.map(e=>e.id===id?{...e,watched,status:String(status||e.status)}:e)};
+}
+function libraryWatched(state,key){const entries=(state?.entries||[]).filter(e=>e.key===key&&e.match==='matched');return entries.length===1?entries[0].watched:null}
+function exportMigration(state){return {app:'FRAME Play Edition',version:1,exportedAt:new Date().toISOString(),entries:state.entries,originalBackups:state.originals}}
 function makeTVmaze(fetcher){
  const cache=new Map();async function get(path,{fresh=false}={}){
   const url='https://api.tvmaze.com'+path;const hit=cache.get(url);if(!fresh&&hit&&Date.now()-hit.time<15*60000)return hit.data;
@@ -144,5 +173,5 @@ function makeTVmaze(fetcher){
   return {start,end:shiftDate(start,6),days,rows:mergeSchedule(rows),failed};
  }};
 }
-return {normalize,sourceId,oldId,compact,createIndex,makeTVmaze,posterURL,mapShows,matchPoster,previewCoverURL,coverKey,coverReference,dateKey,shiftDate,scheduleRows,mergeSchedule,mappingKey,validMapping,addMapping,mapEpisode,suggestRange,validWatch,alertCandidates,checkAlerts};
+return {normalize,sourceId,oldId,compact,createIndex,makeTVmaze,posterURL,mapShows,matchPoster,previewCoverURL,coverKey,coverReference,dateKey,shiftDate,scheduleRows,mergeSchedule,mappingKey,validMapping,addMapping,mapEpisode,suggestRange,validWatch,alertCandidates,checkAlerts,importBackup,updateProgress,libraryWatched,exportMigration};
 });

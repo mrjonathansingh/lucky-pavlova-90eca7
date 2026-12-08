@@ -39,7 +39,8 @@ import java.util.Map;
 public class MainActivity extends Activity {
     private static final String SITE_HOST = "mrjonathansingh.github.io";
     private static final String SITE_PATH = "/lucky-pavlova-90eca7/";
-    private static final String HOME = "https://" + SITE_HOST + SITE_PATH + "?v=138";
+    private static final String LAB_PATH = SITE_PATH + "play-catalog/";
+    private static final String HOME = "https://" + SITE_HOST + LAB_PATH + "index.html?v=9";
     private WebView web;
     private FramePosterCache posterCache;
     private LinearLayout connectionError;
@@ -55,6 +56,10 @@ public class MainActivity extends Activity {
     private String pendingBackupJson;
     private ValueCallback<Uri[]> pendingFileSelection;
 
+    private static boolean isLab(Uri uri) {
+        return uri!=null && "https".equalsIgnoreCase(uri.getScheme()) && SITE_HOST.equalsIgnoreCase(uri.getHost())
+            && (LAB_PATH.equals(uri.getPath()) || (LAB_PATH+"index.html").equals(uri.getPath()));
+    }
     private int dp(int size) {
         return (int) (size * getResources().getDisplayMetrics().density + 0.5f);
     }
@@ -95,11 +100,29 @@ public class MainActivity extends Activity {
             }
         }, "FRAMEAndroidBackup");
         web.addJavascriptInterface(new Object() {
+            @JavascriptInterface public boolean configure(String json, boolean prompt) {
+                if (web == null || json == null) return false;
+                // Bridge calls originate on a WebView binder thread. Validate the
+                // top-level local lab location on the main thread before applying.
+                runOnUiThread(() -> {
+                    if (web == null) return;
+                    Uri here=Uri.parse(web.getUrl()==null?"":web.getUrl());
+                    if (!isLab(here)) return;
+                    if (!FramePlayAlertJob.configure(MainActivity.this,json)) return;
+                    if(prompt && android.os.Build.VERSION.SDK_INT>=33 &&
+                       checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS)!=android.content.pm.PackageManager.PERMISSION_GRANTED)
+                        requestPermissions(new String[]{android.Manifest.permission.POST_NOTIFICATIONS},1490);
+                });
+                return true;
+            }
+        }, "FRAMEPlayAlerts");
+        web.addJavascriptInterface(new Object() {
             @JavascriptInterface public void configure(String json, boolean prompt) {
                 runOnUiThread(() -> {
                     if (web == null) return;
                     Uri here=Uri.parse(web.getUrl()==null?"":web.getUrl());
                     if (!"https".equalsIgnoreCase(here.getScheme()) || !SITE_HOST.equalsIgnoreCase(here.getHost()) || here.getPath()==null || !here.getPath().startsWith(SITE_PATH)) return;
+                    if (isLab(here)) return; // Do not start beta AniList alerts from the Play lab.
                     if (!FrameEpisodeAlertJob.configure(MainActivity.this,json)) return;
                     if (prompt && android.os.Build.VERSION.SDK_INT>=33 &&
                         checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS)!=android.content.pm.PackageManager.PERMISSION_GRANTED)
@@ -145,6 +168,7 @@ public class MainActivity extends Activity {
                 // HTTPS origin so existing localStorage data is preserved.
                 if (isFrame(uri) && "GET".equalsIgnoreCase(request.getMethod())) {
                     String path = uri.getPath().substring(SITE_PATH.length());
+                    // The lab must not fall back to the old public beta shell.
                     if (path.isEmpty()) path = "index.html";
                     if (!path.contains("..") && path.matches("[A-Za-z0-9_./-]+")) {
                         try {
@@ -164,7 +188,8 @@ public class MainActivity extends Activity {
                             headers.put("Access-Control-Allow-Origin", "*");
                             return new WebResourceResponse(type, "UTF-8", 200, "OK", headers, stream);
                         } catch (IOException missing) {
-                            // Unknown dynamic paths still use normal browser requests.
+                            // Never fetch missing local lab assets from the beta host.
+                            if (path.startsWith("play-catalog/")) return new WebResourceResponse("text/plain", "UTF-8", 404, "Not Found", new HashMap<>(), new java.io.ByteArrayInputStream("Local asset unavailable".getBytes(StandardCharsets.UTF_8)));
                         }
                     }
                 }
@@ -176,7 +201,7 @@ public class MainActivity extends Activity {
             }
 
             @Override public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
-                if (isFrame(request.getUrl())) return false;
+                if (isLab(request.getUrl())) return false;
                 try {
                     startActivity(new Intent(Intent.ACTION_VIEW, request.getUrl()));
                 } catch (Exception ex) {
@@ -196,6 +221,7 @@ public class MainActivity extends Activity {
                 super.onPageFinished(view, url);
                 if (!showingLaunch || startupFailed) return;
                 launchPageLoaded = true;
+                if (isLab(Uri.parse(url))) { finishStartup(); return; }
                 // Prime content and poster images while the native splash remains visible.
                 view.evaluateJavascript("if(window.frameWarmStartup){window.frameWarmStartup();}", null);
                 checkStartupReady();
@@ -226,7 +252,7 @@ public class MainActivity extends Activity {
         connectionError.setBackgroundColor(Color.rgb(7, 9, 18));
 
         TextView headline = new TextView(this);
-        headline.setText("FRAME. 138");
+        headline.setText("FRAME PLAY LAB");
         headline.setTextColor(Color.rgb(207, 169, 255));
         headline.setTextSize(28f);
         headline.setGravity(Gravity.CENTER);
@@ -288,6 +314,8 @@ public class MainActivity extends Activity {
         }
         setContentView(root);
         if (android.os.Build.VERSION.SDK_INT >= 35) root.requestApplyInsets();
+        android.app.job.JobScheduler jobs=getSystemService(android.app.job.JobScheduler.class);
+        if(jobs!=null)jobs.cancel(13401); // Retire the old AniList job in this development wrapper.
         web.loadUrl(HOME);
         // Continue checking real poster readiness instead of forcing the
         // animation off just because the HTML file finished downloading.
