@@ -23,3 +23,14 @@ test('TVmaze poster URL permits only direct HTTPS CDN paths and retains source c
  const tv=D.makeTVmaze(async()=>({ok:true,json:async()=>[{show:{id:42,name:'Example',image:{medium:'https://static.tvmaze.com/uploads/images/medium_portrait/1/2.jpg'},network:{name:'Example network'}}},{show:{id:43,name:'Other',image:{medium:'https://evil.example/image.jpg'}}}]}));
  const s=await tv.find('Example');assert.equal(s[0].poster,'https://static.tvmaze.com/uploads/images/medium_portrait/1/2.jpg');assert.equal(s[0].network,'Example network');assert.equal(s[1].poster,null);assert.equal(D.posterURL('http://static.tvmaze.com/uploads/images/a.jpg'),null);
 });
+
+test('automatic posters require exact alias, Japanese animation and matching release year',()=>{
+ const row={title:'Kimetsu no Yaiba',aliases:['Demon Slayer'],type:'TV',year:2019};
+ const show={id:1,name:'Demon Slayer',year:'2019',type:'Animation',language:'Japanese',poster:'https://static.tvmaze.com/uploads/images/medium_portrait/1/2.jpg'};
+ assert.equal(D.matchPoster(row,[show]),show);
+ assert.equal(D.matchPoster({...row,year:2023},[show]),null);
+ assert.equal(D.matchPoster({...row,type:'MOVIE'},[show]),null);
+ assert.equal(D.matchPoster(row,[{...show,language:'English'}]),null);
+ assert.equal(D.matchPoster(row,[show,{...show,id:2}]),null);
+ assert.equal(D.matchPoster(row,[show,show]),show);
+});
