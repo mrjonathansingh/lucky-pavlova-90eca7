@@ -108,3 +108,6 @@ User reported visible cloud oscillation and repetitive water texture. The cloud 
 
 ### FRAME 145.2
 Increased visibility after user reported imperceptible animation. Fixed waterfall artwork, with six independent soft radial highlights inside source-aligned masks and stronger anchored mist. Discover/Search background fade moved nearer the lower edge; mobile artwork uses a slightly taller cover framing to improve visibility. No animated copy of the waterfall image. Cloud drift and leaf treatment preserved. This remains an illustrative lighting effect, not video.
+
+### FRAME 146
+Replaces the visible SVG shimmer approach on Home and Valley with a WebGL continuous localized pixel deformation pass (water texture advection, masked wind-driven foliage, one-direction cloud crossfade and individually flying wing-flapping bird silhouettes). Static art remains the fallback until the first rendered frame, on unsupported devices, reduced motion, hidden pages, dialogs and outside the Leaf world. No source art bytes changed. Character likeness concern is separate and the source art remains pending visual review. This is procedural animation of an illustration, not a generated or recorded video.
