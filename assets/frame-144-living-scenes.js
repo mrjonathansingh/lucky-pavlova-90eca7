@@ -63,7 +63,7 @@ sync(false);
 
 
 /* FRAME 147 — Valley composition. The landscape is stationary. Independent RGBA
- * cloud and foliage sprites, a newly rendered fluid layer, mist and birds move.
+ * foliage sprites, a newly rendered fluid layer, mist and birds move. Original sky stays intact.
  * No WebGL, no displacement filter, no translating a copy of the photograph. */
 (()=>{
 'use strict';
@@ -73,13 +73,8 @@ const W=836,H=470,clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
 const smooth=(a,b,x)=>{const q=clamp((x-a)/(b-a));return q*q*(3-2*q)};
 const surface=(w=W,h=H)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
 const path=(ctx,points)=>{ctx.beginPath();points.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.closePath()};
-const sky=[ [290,12],[580,12],[579,81],[558,107],[548,151],[532,174],[529,186],[495,179],[465,174],[431,183],[392,190],[350,179],[322,160],[306,131] ];
-// Silhouette of the free sky between the stationary statues; no cloud may cross a face.
+// Birds stay behind the stationary statue silhouettes.
 const skyOcclusion=[[292,0],[588,0],[571,76],[569,100],[542,103],[538,154],[520,173],[507,175],[470,181],[435,170],[402,190],[366,184],[333,170],[300,151],[288,95]];
-const cloudAreas=[
- [[437,65],[471,68],[497,73],[518,86],[539,110],[539,139],[521,156],[497,168],[465,173],[433,164],[407,151],[420,125]],
- [[323,118],[358,119],[393,123],[430,130],[433,158],[418,176],[386,181],[348,173],[322,158]]
-];
 // Each branch has its own hinge at the edge, not a moving rectangular background patch.
 const branchAreas=[
  {poly:[[695,271],[722,249],[765,233],[835,217],[835,293],[790,304],[745,299],[710,300]],pivot:[836,271],phase:0},
@@ -98,22 +93,8 @@ function makeArtworkLayers(img){
  const W=img.naturalWidth,H=img.naturalHeight,sx=W/836,sy=H/470;
  const base=surface(W,H),g=base.getContext('2d',{willReadFrequently:true});g.drawImage(img,0,0,W,H);
  const original=g.getImageData(0,0,W,H),clean=g.createImageData(W,H);clean.data.set(original.data);const pixels=original.data;
- const cloudSprites=[],branches=[];
- // Estimate the underlying sky independently for every row from saturated
- // blue sky samples. Extract the painted cloud as an actual transparent sprite.
- const skyRows=[];for(let y=0;y<H;y++){let best=-Infinity,chosen=[24,115,180];for(let x=Math.floor(305*sx);x<Math.ceil(575*sx);x++){const i=(y*W+x)*4,r=pixels[i],gg=pixels[i+1],b=pixels[i+2];const score=b-r+(.25*(b-gg));if(b>100&&score>best){best=score;chosen=[r,gg,b]}}skyRows.push(chosen)}
- for(const points of cloudAreas){
-  const m=polygonMask(points,W,H),sprite=surface(W,H),sg=sprite.getContext('2d'),out=sg.createImageData(W,H);
-  for(let y=Math.floor(40*sy);y<Math.ceil(190*sy);y++)for(let x=Math.floor(300*sx);x<Math.ceil(570*sx);x++){
-   const i=(y*W+x)*4;if(!m[i+3])continue;const r=pixels[i],gg=pixels[i+1],b=pixels[i+2],s=skyRows[y];
-   const a=clamp(Math.max((r-s[0])/Math.max(90,245-s[0]),(gg-s[1])/Math.max(80,245-s[1])))*m[i+3]/255;
-   if(a<.055||b<125||r<70)continue;
-   const k=smooth(.055,.23,a);
-   for(let j=0;j<3;j++){out.data[i+j]=clamp((pixels[i+j]-(1-a)*s[j])/Math.max(a,.05),0,255);clean.data[i+j]=Math.round(pixels[i+j]*(1-k)+s[j]*k)}
-   out.data[i+3]=Math.round(a*255);
-  }
-  sg.putImageData(out,0,0);cloudSprites.push(sprite);
- }
+ // FRAME 147.2: never alter the original sky pixels.
+ const branches=[];
  // Remove red foreground leaves from the background using local nearest
  // non-leaf pixels. Then move the extracted leaves/twigs as independent sprites.
  const holes=new Uint8Array(W*H);
@@ -132,7 +113,7 @@ function makeArtworkLayers(img){
  for(let y=Math.floor(210*sy);y<Math.ceil(400*sy);y++)for(let x=Math.floor(690*sx);x<W;x++){const k=y*W+x;if(holes[k])continue;if((x>0&&holes[k-1])||(x<W-1&&holes[k+1])||(y>0&&holes[k-W])||(y<H-1&&holes[k+W])){seen[k]=1;queue[last++]=k}}
  while(first<last){const k=queue[first++],x=k%W;for(const p of [x>0?k-1:-1,x<W-1?k+1:-1,k-W,k+W]){if(p<0||p>=holes.length||!holes[p]||seen[p])continue;seen[p]=1;const i=p*4,j=k*4;for(let n=0;n<3;n++)clean.data[i+n]=clean.data[j+n];queue[last++]=p}}
  g.putImageData(clean,0,0);
- return {base,cloudSprites,branches};
+ return {base,branches};
 }
 function makeLayers(img){
  const artwork=makeArtworkLayers(img);
@@ -188,9 +169,8 @@ function draw(now){
   const size=p.backgroundSize.split(',').pop().trim(),xy=p.backgroundPosition.split(',').pop().trim().split(/\s+/),fit=size==='cover'?Math.max(cw/W,ch/H):cw/W;
   ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,cw,ch);ctx.setTransform(fit,0,0,fit,(cw-W*fit)*pos(xy[0]),(ch-H*fit)*pos(xy[1]));
   ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.drawImage(layers.base,0,0,W,H);
-  // Clouds are their own transparent paintings. One-way travel, occluded by the cliffs.
+  // Keep the original sky. Clip only the birds to the open sky.
   ctx.save();path(ctx,skyOcclusion);ctx.clip();
-  layers.cloudSprites.forEach((s,i)=>{const q=((t/(37+i*9)+.23+i*.19)%1);ctx.globalAlpha=smooth(0,.13,q)*(1-smooth(.83,1,q));ctx.drawImage(s,-24+q*(82+i*12),0,W,H)});ctx.globalAlpha=1;
   // Small flock crosses the open sky, with individual wing strokes and flight paths.
   for(let i=0;i<4;i++){const q=((t+9-i*1.3)/(19+i*.35))%1;if(q<0)continue;ctx.globalAlpha=smooth(0,.08,q)*(1-smooth(.91,1,q));drawBird(ctx,310+q*238,103-q*23+i*10+Math.sin(q*6.28+i)*4,.63-i*.055,t,i)}
   ctx.restore();ctx.globalAlpha=1;
