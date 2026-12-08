@@ -22,3 +22,65 @@ for(const v of variants){
  console.log('FRAME 144 lighting',v.name,mode,image.length,'bytes');
  }
 }
+
+// FRAME 145: animate the approved image pixels in image-coordinate masks.
+// No drawn strokes, independent clouds, or screen-coordinate overlays.
+const regions={
+ valley:[
+  {id:'water-main',kind:'flow',polys:[[[715,488],[746,487],[753,548],[751,620],[762,700],[762,797],[743,827],[719,816],[707,746],[713,669],[711,597]],[[778,497],[800,495],[796,575],[793,672],[805,748],[801,814],[778,823],[770,779],[774,697]],[[897,491],[972,485],[974,542],[959,611],[955,693],[958,793],[935,837],[883,824],[873,783],[879,707],[886,633]],[[625,616],[646,619],[645,680],[651,775],[641,813],[625,800],[620,750]],[[1053,648],[1064,641],[1059,715],[1057,765],[1045,782],[1041,748]]]},
+  {id:'clouds',kind:'drift',polys:[[[653,297],[713,274],[764,283],[797,265],[841,268],[863,240],[895,221],[904,172],[957,155],[1011,163],[1057,195],[1068,246],[1048,288],[1006,326],[936,341],[863,337],[780,352],[708,343],[654,327]]]},
+  {id:'trees',kind:'sway',polys:[[[94,2],[239,2],[266,24],[217,48],[163,44],[123,65],[100,36]],[[1420,548],[1500,518],[1600,492],[1655,470],[1655,551],[1605,574],[1510,571],[1440,588]],[[1433,712],[1520,684],[1626,663],[1655,690],[1642,742],[1554,737],[1462,746]]]},
+  {id:'river',kind:'ripple',polys:[[[440,888],[595,872],[768,877],[1000,873],[1220,880],[1275,925],[443,925]]]}
+ ],
+ home:[
+  {id:'clouds',kind:'drift',polys:[[[1033,91],[1051,53],[1106,30],[1164,31],[1192,65],[1191,105],[1217,125],[1185,142],[1131,136],[1083,130],[1043,122]],[[1368,182],[1402,157],[1430,150],[1466,167],[1478,192],[1527,188],[1536,209],[1494,219],[1444,213],[1397,209]]]},
+  {id:'trees',kind:'sway',polys:[[[1298,4],[1395,4],[1457,12],[1508,4],[1609,4],[1668,12],[1651,51],[1601,67],[1553,87],[1519,123],[1479,139],[1442,99],[1398,70],[1341,53],[1300,40]],[[1363,526],[1400,494],[1447,487],[1483,517],[1520,522],[1536,551],[1504,568],[1442,568],[1394,554]]]}
+ ]
+};
+const svgNS='http://www.w3.org/2000/svg';
+const xlinkNS='http://www.w3.org/1999/xlink';
+function motionArtwork(v,raw,mode,staticSVG){
+ const w=v.w,h=v.h;
+ const defs=[],layers=[];
+ for(const r of regions[v.name]){
+  const mask='f145-'+r.id;
+  const polys=r.polys.map(poly=>'<polygon fill="white" points="'+poly.map(([x,y])=>[x/w,y/h].map(n=>n.toFixed(6)).join(',')).join(' ')+'"/>').join('');
+  // Feather the edges in original-image coordinates, leaving surrounding rock/sky intact.
+  defs.push('<mask id="'+mask+'" maskUnits="userSpaceOnUse" maskContentUnits="userSpaceOnUse" x="0" y="0" width="1" height="1"><g filter="url(#f145-feather)">'+polys+'</g></mask>');
+  const layer=(motion,opacity,dur,begin='0s')=>'<g><use xlink:href="#f145-source"><animateTransform attributeName="transform" type="translate" values="'+motion+'" dur="'+dur+'" begin="'+begin+'" repeatCount="indefinite"/><animate attributeName="opacity" values="'+opacity+'" dur="'+dur+'" begin="'+begin+'" repeatCount="indefinite"/></use></g>';
+  let content='';
+  if(r.kind==='flow'){
+   // Two phase-offset copies of the existing painted water travel downward;
+   // each fades before resetting. The rock and the base image never move.
+   const shift='0 0;0 '+(35/h).toFixed(6);
+   content=layer(shift,'0;.90;0','1.8s')+layer(shift,'0;.85;0','1.8s','-0.9s');
+  }else if(r.kind==='drift'){
+   const dx=(22/w).toFixed(6);
+   content=layer('-'+dx+' 0;'+dx+' 0;-'+dx+' 0','.9;.9;.9','16s');
+  }else if(r.kind==='sway'){
+   const dx=(5/w).toFixed(6),dy=(3/h).toFixed(6);
+   content=layer('0 0;'+dx+' '+dy+';0 0;-'+dx+' 0;0 0','.85;.85;.85;.85;.85','4.8s');
+  }else{
+   const dx=(14/w).toFixed(6);
+   content=layer('-'+dx+' 0;'+dx+' 0;-'+dx+' 0','.75;.75;.75','3.8s');
+  }
+  layers.push('<g mask="url(#'+mask+')">'+content+'</g>');
+ }
+ const source='<image id="f145-source" x="0" y="0" width="1" height="1" preserveAspectRatio="none" xlink:href="data:image/webp;base64,'+raw+'"/>';
+ const masks='<defs>'+source+'<filter id="f145-feather" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="'+(5/w).toFixed(6)+' '+(5/h).toFixed(6)+'"/></filter>'+defs.join('')+'</defs>';
+ const scene=masks+'<g'+(mode==='day'?'':' filter="url(#grade)"')+'><use xlink:href="#f145-source"/>'+layers.join('')+'</g>';
+ if(mode==='day')return '<svg xmlns="'+svgNS+'" xmlns:xlink="'+xlinkNS+'" width="'+w+'" height="'+h+'" viewBox="0 0 1 1" preserveAspectRatio="none">'+scene+'</svg>';
+ // Reuse exactly the static variant's grade, sky and lamp treatment.
+ const originalImage=/<image x="0" y="0" width="1" height="1"[^>]*\/>/;
+ if(!originalImage.test(staticSVG))throw Error('Static grade source image missing');
+ return staticSVG.replace(originalImage,()=>scene);
+}
+for(const v of variants){
+ const raw=fs.readFileSync(path.join('assets',v.source)).toString('base64');
+ for(const mode of ['day','dusk','night']){
+  const staticSVG=mode==='day'?'':fs.readFileSync(path.join(out,'frame144-'+v.name+'-'+mode+'.svg'),'utf8');
+  const svg=motionArtwork(v,raw,mode,staticSVG);
+  fs.writeFileSync(path.join(out,'frame145-'+v.name+'-'+mode+'.svg'),svg);
+  console.log('FRAME 145 art motion',v.name,mode,svg.length,'bytes');
+ }
+}
