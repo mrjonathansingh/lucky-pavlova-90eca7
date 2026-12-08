@@ -2,13 +2,13 @@ plugins { id 'com.android.application' }
 
 android {
     namespace 'app.frame.anime'
-    compileSdk 35
+    compileSdk 36
     defaultConfig {
         applicationId 'app.frame.anime'
         minSdk 24
-        targetSdk 35
-        versionCode 138
-        versionName '138.0'
+        targetSdk 36
+        versionCode 149
+        versionName '149.0-play-dev'
     }
     // Only sign production/release APKs when the owner supplies a persistent
     // keystore through encrypted GitHub Actions secrets. Never commit keys.
@@ -31,5 +31,14 @@ android {
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_17
         targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+// Play Edition only: prevent release packaging until documented rights,
+// data-provider authorization, privacy and device verification are complete.
+// Do not remove this guard without reviewing the release checklist.
+gradle.taskGraph.whenReady { graph ->
+    if (graph.allTasks.any { it.project == project && it.name in ['bundleRelease', 'assembleRelease', 'packageRelease', 'signReleaseBundle', 'packageReleaseBundle'] }) {
+        throw new GradleException('Play Edition release blocked: see play-edition/RELEASE-CHECKLIST.md. Development builds only.')
     }
 }
