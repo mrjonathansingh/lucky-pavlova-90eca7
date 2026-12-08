@@ -35,3 +35,17 @@ for(const candidate of candidates){try{
  if(success)break;
 }catch(e){console.warn('Catalog release unavailable:',candidate.repo,e.message)}finally{fs.rmSync(temp,{force:true})}}
 if(!success){console.warn('Play catalog unavailable; manual import remains usable');fs.rmSync(path.join(out,'catalog.json'),{force:true})}
+
+// Pre-fetch a tiny set of popular show results for instant posters on first search.
+// These are TVmaze metadata records only; images remain hosted on their original CDN.
+const seed=[];
+for(const title of ['Naruto','Naruto Shippuden','Solo Leveling','Demon Slayer','Kimetsu no Yaiba','Jujutsu Kaisen']){
+ try{const url='https://api.tvmaze.com/search/shows?q='+encodeURIComponent(title);
+  const data=JSON.parse(execFileSync('curl',['--fail','--location','--max-time','10','--silent','--show-error',url],{encoding:'utf8'}));
+  const shows=D.mapShows(data).filter(s=>s.poster);
+  console.log('TVmaze poster seed:',title,shows.map(s=>s.name+' ('+s.year+', '+s.type+', '+s.language+')').join('; '));
+  seed.push(...shows);
+ }catch(e){console.warn('TVmaze seed unavailable:',title,e.message)}
+}
+fs.writeFileSync(path.join(out,'poster-seed.json'),JSON.stringify([...new Map(seed.map(s=>[s.id,s])).values()]));
+console.log('TVmaze seed count:',new Set(seed.map(s=>s.id)).size);
