@@ -35,14 +35,14 @@
   const output=calendar.querySelector('[data-airings]'), filter=calendar.querySelector('input');
   const dayFormat=new Intl.DateTimeFormat(undefined,{weekday:'long',month:'short',day:'numeric'});
   const timeFormat=new Intl.DateTimeFormat(undefined,{hour:'numeric',minute:'2-digit'});
-  const readLibrary=()=>{try{return JSON.parse(localStorage.getItem('frame_fresh_library_v1')||'[]')}catch{return []}};
+  const readLibrary=()=>{try{const v=JSON.parse(localStorage.getItem('frame_fresh_library_v1')||'[]');return Array.isArray(v)?v.filter(a=>a&&typeof a==='object'):[]}catch{return []}};
   function renderCalendar(){
     output.replaceChildren();
     const saved=readLibrary(),ids=new Set(saved.map(a=>String(a.id))),names=new Set(saved.map(a=>String(a.title||'').toLowerCase()));
     let last='',count=0;
     for(const e of entries){
-      const m=e.media;if(!m||!m.title)continue;
-      const title=m.title.english||m.title.romaji;
+      const m=e?.media;if(!m||!m.title||!Number.isFinite(Number(e.airingAt))||Number(e.airingAt)<=0)continue;
+      const title=String(m.title.english||m.title.romaji||'Untitled anime');
       const mine=ids.has('ani-'+m.id)||ids.has(String(m.idMal))||names.has(title.toLowerCase());
       if(filter.checked&&!mine)continue;
       const date=new Date(e.airingAt*1000),day=dayFormat.format(date);
@@ -84,10 +84,11 @@
     startupSchedulePromise=(async()=>{
       const start=new Date();start.setHours(0,0,0,0);
       const end=new Date(start);end.setDate(end.getDate()+7);
-      const key=start.toDateString();
+      const key=start.toDateString(),warmGeneration=requestId;
+      const ownsView=()=>requestId===warmGeneration&&!active;
       const last=new Date(end);last.setDate(last.getDate()-1);
-      calendar.querySelector('[data-range]').textContent=dayFormat.format(start)+' – '+dayFormat.format(last);
-      if(storedSchedule){
+      if(ownsView())calendar.querySelector('[data-range]').textContent=dayFormat.format(start)+' – '+dayFormat.format(last);
+      if(storedSchedule&&ownsView()){ 
         entries=storedSchedule.entries;
         weekCache.set(key,{entries,time:Date.now(),complete:storedSchedule.complete});
         renderCalendar();
@@ -113,7 +114,8 @@
           if(!r.ok)throw Error('Schedule warmup unavailable');
           const json=await r.json();
           if(json.errors||!json.data?.Page)throw Error('Schedule warmup unavailable');
-          all.push(...json.data.Page.airingSchedules.filter(e=>e.media&&!e.media.isAdult));
+          if(!ownsView())return false;
+          all.push(...json.data.Page.airingSchedules.filter(e=>e?.media&&!e.media.isAdult));
           const complete=!json.data.Page.pageInfo.hasNextPage;
           if(page===1){
             entries=all.slice();
@@ -151,13 +153,15 @@
     const id=++requestId;airingController?.abort();airingController=new AbortController();
     const signal=airingController.signal;
     filter.disabled=true;
-    if(!output.querySelector('.frame108-airing'))output.textContent='Loading airing schedule…';
+    
     const start=new Date();start.setHours(0,0,0,0);start.setDate(start.getDate()+offset);
     const end=new Date(start);end.setDate(end.getDate()+7);
     const last=new Date(end);last.setDate(last.getDate()-1);
     calendar.querySelector('[data-range]').textContent=dayFormat.format(start)+' – '+dayFormat.format(last);
     const query='query($page:Int,$start:Int,$end:Int){Page(page:$page,perPage:50){pageInfo{hasNextPage} airingSchedules(airingAt_greater:$start,airingAt_lesser:$end,sort:TIME){airingAt episode media{id idMal isAdult title{english romaji} coverImage{large}}}}}';
     const key=start.toDateString();const cached=weekCache.get(key);
+    // Never leave the previous week's rows under a new date range.
+    if(output.dataset.frame121Prepared!==key){entries=[];delete output.dataset.frame121Prepared;output.textContent='Loading airing schedule…'}
     if(cached&&Date.now()-cached.time<45*60000){
       entries=cached.entries;filter.disabled=false;
       if(output.dataset.frame121Prepared!==key){renderCalendar();output.dataset.frame121Prepared=key;}
@@ -167,21 +171,22 @@
       // when Schedule is actually opened.
     }
     try{
-      let all=[];
+      let all=[],complete=false;
       for(let page=1;page<=20;page++){
-        const response=await fetch('https://graphql.anilist.co',{method:'POST',signal,headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({query,variables:{page,start:Math.floor(start/1000)-1,end:Math.floor(end/1000)}})});
-        if(!response.ok)throw Error('Schedule unavailable');
-        const json=await response.json();if(json.errors||!json.data?.Page)throw Error('Schedule unavailable');
+        const timeout=setTimeout(()=>{if(id===requestId)airingController.abort()},8500);
+        let json;try{const response=await fetch('https://graphql.anilist.co',{method:'POST',signal,headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({query,variables:{page,start:Math.floor(start/1000)-1,end:Math.floor(end/1000)}})});
+        if(!response.ok)throw Error('Schedule unavailable');json=await response.json()}finally{clearTimeout(timeout)}if(json.errors||!json.data?.Page)throw Error('Schedule unavailable');
         if(id!==requestId)return;
-        all.push(...json.data.Page.airingSchedules.filter(e=>e.media&&!e.media.isAdult));
-        if(!json.data.Page.pageInfo.hasNextPage)break;
+        all.push(...json.data.Page.airingSchedules.filter(e=>e?.media&&!e.media.isAdult));
+        if(!json.data.Page.pageInfo.hasNextPage){complete=true;break}
       }
-      if(id!==requestId)return;entries=all;weekCache.set(key,{time:Date.now(),entries:all,complete:true});filter.disabled=false;renderCalendar();output.dataset.frame121Prepared=key;saveSchedule(key,all,true);
+      if(id!==requestId)return;entries=all;weekCache.set(key,{time:Date.now(),entries:all,complete});while(weekCache.size>12)weekCache.delete(weekCache.keys().next().value);filter.disabled=false;renderCalendar();output.dataset.frame121Prepared=key;if(offset===0)saveSchedule(key,all,complete);
     }catch{if(id!==requestId)return;filter.disabled=false;if(!output.querySelector('.frame108-airing')){output.textContent='Could not load airing data. ';const retry=document.createElement('button');retry.textContent='Retry';retry.onclick=loadCalendar;output.append(retry)}}
   }
   calendar.addEventListener('click',e=>{const b=e.target.closest('[data-offset]');if(b){offset+=Number(b.dataset.offset);loadCalendar()}});
   filter.addEventListener('change',renderCalendar);
-  setInterval(()=>{if(active)updateCountdowns()},30000);
+  setInterval(()=>{if(active&&!document.hidden)updateCountdowns()},30000);
+  window.addEventListener('frame:library-updated',()=>{if(active&&!filter.disabled&&output.dataset.frame121Prepared)renderCalendar()});
   document.addEventListener('click',e=>{
     const b=e.target.closest('nav.bottom [data-nav]');if(!b)return;
     if(b.dataset.nav==='settings'){
