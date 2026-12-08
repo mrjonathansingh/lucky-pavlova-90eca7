@@ -113,7 +113,7 @@ test('native Play lab is separate from beta alert job and release packaging rema
  assert.match(native,/https:\/\/api\.tvmaze\.com\/shows\//);assert.doesNotMatch(native,/graphql\.anilist/);
  assert.match(native,/matched!=1/);assert.match(native,/aired<=watch\.getLong/);assert.match(native,/seen\.contains/);assert.match(main,/FRAMEPlayAlerts/);assert.match(main,/jobs\.cancel\(13401\)/);
  assert.match(read('android/app/build.gradle'),/Play Edition release blocked/);
- assert.match(read('.github/workflows/frame-play-native-check.yml'),/android-actions\/setup-android@v3/);
+ assert.match(read('.github/workflows/frame-play-native-check.yml'),/cmdline-tools\/latest\/bin\/sdkmanager/);
 });
 
 test('migration export reimports exact progress and preserved original metadata',()=>{
