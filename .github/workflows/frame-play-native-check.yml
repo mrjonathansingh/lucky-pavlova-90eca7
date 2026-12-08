@@ -1,0 +1,38 @@
+name: FRAME Play Edition native check
+on:
+  push:
+    branches: ['develop/frame-play-edition']
+    paths:
+      - 'android/**'
+      - '.github/workflows/frame-play-native-check.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  compile-native:
+    if: github.ref == 'refs/heads/develop/frame-play-edition'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.11.1'
+      - name: Install Android SDK 36
+        run: sdkmanager "platforms;android-36" "build-tools;35.0.0"
+      - name: Compile native wrapper (no distribution artifacts)
+        working-directory: android
+        run: gradle --no-daemon :app:compileDebugJavaWithJavac
+      - name: Verify release bundle guard
+        working-directory: android
+        run: |
+          if gradle --no-daemon :app:bundleRelease --dry-run > guard.log 2>&1; then
+            cat guard.log
+            exit 1
+          fi
+          cat guard.log
+          grep -F 'Play Edition release blocked' guard.log
