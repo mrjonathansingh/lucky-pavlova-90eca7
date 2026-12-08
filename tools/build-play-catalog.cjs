@@ -56,3 +56,10 @@ for(const title of ['Naruto','Naruto Shippuden','Solo Leveling','Demon Slayer','
 }
 fs.writeFileSync(path.join(out,'poster-seed.json'),JSON.stringify([...new Map(seed.map(s=>[s.id,s])).values()]));
 console.log('TVmaze seed count:',new Set(seed.map(s=>s.id)).size);
+
+// Verify the actual schedule endpoints without bundling a stale weekly schedule.
+(async()=>{const day=D.dateKey(new Date());try{
+ const tv=D.makeTVmaze(async url=>{try{const body=execFileSync('curl',['--fail','--location','--max-time','12','--silent','--show-error',url],{encoding:'utf8',maxBuffer:20*1024*1024});return {ok:true,json:async()=>JSON.parse(body)}}catch{return {ok:false,status:503}}});
+ const result=await tv.scheduleDay(day);console.log('Play schedule smoke:',day,result.rows.length,'Japanese animation listings,',result.failed,'failed sources');
+ console.log('Play schedule sample:',result.rows.slice(0,6).map(e=>e.title+' S'+e.season+' E'+e.number).join('; '));
+}catch(e){console.warn('Schedule smoke unavailable:',e.message)}})();
