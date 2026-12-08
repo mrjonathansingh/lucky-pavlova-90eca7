@@ -54,7 +54,7 @@ function motionArtwork(v,raw,mode,staticSVG){
    // highlights at different speeds, restricted to the painted water.
    // A short bright cycle starts above the lip and fades below the base.
    const shimmer=(id,dur,begin,alpha,x,y,width,height)=>{
-    defs.push('<radialGradient id="'+id+'" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="1"><stop stop-color="#e7f8ff" stop-opacity="'+alpha+'"/><stop offset=".42" stop-color="#c5eaff" stop-opacity="'+(alpha*.65).toFixed(3)+'"/><stop offset="1" stop-color="#c5eaff" stop-opacity="0"/></radialGradient>');
+    defs.push('<radialGradient id="'+id+'" cx=".5" cy=".5" r=".5"><stop stop-color="#e7f8ff" stop-opacity="'+alpha+'"/><stop offset=".42" stop-color="#c5eaff" stop-opacity="'+(alpha*.65).toFixed(3)+'"/><stop offset="1" stop-color="#c5eaff" stop-opacity="0"/></radialGradient>');
     return '<g transform="translate('+(x/w).toFixed(6)+' '+(y/h).toFixed(6)+')"><g><animateTransform attributeName="transform" type="translate" values="0 0;0 '+(345/h).toFixed(6)+'" dur="'+dur+'" begin="'+begin+'" repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.13;.82;1" dur="'+dur+'" begin="'+begin+'" repeatCount="indefinite"/><ellipse rx="'+(width/w).toFixed(6)+'" ry="'+(height/h).toFixed(6)+'" fill="url(#'+id+')"/></g></g>';
    };
    content=shimmer('f145-water-glint-a','2.5s','0s',.46,731,490,29,76)+
