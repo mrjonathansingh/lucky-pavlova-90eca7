@@ -34,3 +34,10 @@ test('automatic posters require exact alias, Japanese animation and matching rel
  assert.equal(D.matchPoster(row,[show,{...show,id:2}]),null);
  assert.equal(D.matchPoster(row,[show,show]),show);
 });
+
+test('preview references match the exact catalog row, exclude untrusted URL hosts and do not alter catalog records',()=>{
+ const raw={title:'Example',type:'MOVIE',animeSeason:{year:2022},sources:['https://myanimelist.net/anime/100'],thumbnail:'https://cdn.myanimelist.net/images/anime/10/20t.jpg'};
+ const row=D.compact(raw),ref=D.coverReference(raw,row);assert.equal(ref.key,D.coverKey(row));assert.equal(ref.host,'cdn.myanimelist.net');assert.equal(ref.poster,raw.thumbnail);assert.equal(row.thumbnail,undefined);
+ assert.notEqual(ref.key,D.coverKey({...row,year:2023}));assert.equal(D.previewCoverURL('https://cdn.myanimelist.net.evil.com/images/anime/10/20.jpg'),null);assert.equal(D.previewCoverURL('https://cdn.myanimelist.net/images/user/10.jpg'),null);
+ assert.equal(D.previewCoverURL('https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/example.jpg'),'https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/example.jpg');
+});
