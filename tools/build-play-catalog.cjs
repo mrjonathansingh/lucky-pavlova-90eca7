@@ -3,7 +3,7 @@ const fs=require('node:fs'),path=require('node:path'),{execFileSync}=require('no
 const D=require('../play-edition/catalog/provider.js');
 const out=process.argv[2];if(!out)throw Error('Output directory required');
 fs.mkdirSync(out,{recursive:true});
-for(const file of ['index.html','provider.js','ui.js'])fs.copyFileSync(path.join(__dirname,'..','play-edition','catalog',file),path.join(out,file));
+for(const file of ['index.html','provider.js','ui.js','shop.js'])fs.copyFileSync(path.join(__dirname,'..','play-edition','catalog',file),path.join(out,file));
 const candidates=[
  {repo:'cedya77/anime-offline-database',tag:'2026-36'},
  {repo:'manami-project/anime-offline-database',tag:'2026-27'}
