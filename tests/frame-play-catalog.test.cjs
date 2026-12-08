@@ -5,3 +5,16 @@ test('independent catalog searches aliases and retains separate seasons without 
 test('legacy IDs are read-only cross-references and ambiguous records do not silently merge',()=>{const i=D.createIndex(rows);assert.equal(i.lookupLegacy('20').row.title,'Naruto');assert.equal(i.lookupLegacy('ani-20').row.title,'Naruto');assert.equal(i.lookupLegacy('ani-99').status,'ambiguous');assert.equal(i.lookupLegacy('unknown').status,'missing');assert.equal(D.sourceId('https://anilist.co.evil.example/anime/20'),null)});
 test('TVmaze uses explicit show IDs and no AniList or artwork endpoints',async()=>{const urls=[];const tv=D.makeTVmaze(async url=>{urls.push(url);return {ok:true,json:async()=>url.includes('/search/')?[{show:{id:42,name:'Example',premiered:'2020-01-01',type:'Animation'}}]:[{id:11,season:1,number:1,name:'Episode',airdate:'2020-01-01'},{id:12,season:1,number:null,name:'Special'}]}});const found=await tv.find('a & b');assert.equal(found[0].id,42);const ep=await tv.episodes(found[0].id);assert.equal(ep.length,1);assert.equal(ep[0].number,1);assert.equal(ep[0].source,'https://www.tvmaze.com/episodes/11');await tv.episodes(42);assert.equal(urls.length,2);assert.ok(urls.every(u=>u.startsWith('https://api.tvmaze.com/')));assert.ok(urls[0].includes('a%20%26%20b'));await assert.rejects(tv.episodes('42'))});
 test('TVmaze failures are explicit rather than fabricated episode data',async()=>{const tv=D.makeTVmaze(async()=>({ok:false,status:429}));await assert.rejects(tv.find('Naruto'),/rate limit/)});
+
+test('catalog input stays editable and queued query renders after asynchronous load',async()=>{
+ const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
+ const html=fs.readFileSync(path.join(__dirname,'../play-edition/catalog/index.html'),'utf8');
+ assert.doesNotMatch(html.match(/<input[^>]+id="search"[^>]*>/)[0],/\bdisabled\b/);
+ const make=()=>({value:'',textContent:'',children:[],hidden:false,replaceChildren(){this.children=[];this.textContent=''},append(...a){this.children.push(...a)},addEventListener(k,f){this[k]=f}});
+ const nodes=new Map(),get=id=>{if(!nodes.has(id))nodes.set(id,make());return nodes.get(id)};
+ let deliver;const response=new Promise(r=>deliver=r),context={window:{FramePlayCatalog:D},document:{getElementById:get,createElement:make},fetch:()=>response,AbortController,setTimeout,clearTimeout};
+ vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../play-edition/catalog/ui.js'),'utf8'),context);
+ get('search').value='Naruto';get('search').input();assert.match(get('results').textContent,/appear automatically/);
+ deliver({ok:true,json:async()=>({snapshot:'test',rows})});await new Promise(r=>setImmediate(r));
+ assert.equal(get('search').value,'Naruto');assert.ok(get('results').children.length>0);assert.match(get('status').textContent,/entries loaded/);
+});
