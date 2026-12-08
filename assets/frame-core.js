@@ -136,7 +136,7 @@ async function getAnime(url,mode,q){try{return await request(url)}catch(e){retur
 const frame111CatalogCache=new Map();
 async function load(mode){const id=++token;$('title').textContent=mode==='popular'?'Popular anime':mode==='crunchyroll'?'Crunchyroll picks':'Trending anime';$('subtitle').textContent=mode==='popular'?'All-time favorites':mode==='crunchyroll'?'Popular titles · check local availability':'Currently airing';const cached=frame111CatalogCache.get(mode);if(cached&&Date.now()-cached.time<300000){if(controller)controller.abort();show(cached.items);return}notice('Loading anime posters…');try{const url=mode==='popular'?'https://api.jikan.moe/v4/top/anime?limit=24&sfw=true':'https://api.jikan.moe/v4/top/anime?filter=airing&limit=24&sfw=true';const data=await getAnime(url,mode,null);if(id!==token)return;frame111CatalogCache.set(mode,{time:Date.now(),items:data});show(data)}catch(e){if(id!==token||e.name==='AbortError')return;notice(e.message||'Unable to load anime.',true)}}
 async function search(q){const id=++token;view='discover';$('discover').classList.remove('hidden');$('library').classList.add('hidden');$('title').textContent='Search results';$('subtitle').textContent='Anime catalog';$('results').innerHTML='';notice('Searching…');try{const data=await getAnime('https://api.jikan.moe/v4/anime?'+new URLSearchParams({q,limit:24,sfw:true}),'discover',q);if(id!==token)return;show(data)}catch(e){if(id!==token||e.name==='AbortError')return;notice(e.message||'Search unavailable.',true)}}
-$('query').addEventListener('input',e=>{query=e.target.value.trim();$('clear').classList.toggle('hidden',!query);clearTimeout(timer);if(controller)controller.abort();token++;if(!query){setView('discover');return}if(query.length<2){notice('Type at least two letters to search.');$('results').innerHTML='';return}timer=setTimeout(()=>search(query),400)});
+$('query').addEventListener('input',e=>{query=e.target.value.trim();$('clear').classList.toggle('hidden',!query);clearTimeout(timer);if(controller)controller.abort();token++;if(!query){if(document.body.classList.contains('frame-search-mode')){load('discover');return}setView('discover');return}if(query.length<2){notice('Type at least two letters to search.');$('results').innerHTML='';return}timer=setTimeout(()=>search(query),400)});
 $('clear').addEventListener('click',()=>{$('query').value='';$('query').dispatchEvent(new Event('input'));$('query').focus()});
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('[data-view]');if(b){query='';$('query').value='';$('clear').classList.add('hidden');setView(b.dataset.view)}});
 document.querySelector('.bottom').addEventListener('click',e=>{const b=e.target.closest('[data-nav]');if(!b)return;if(b.dataset.nav==='search'){setView('discover');$('query').focus();window.scrollTo({top:0,behavior:'auto'})}else{query='';$('query').value='';$('clear').classList.add('hidden');setView(b.dataset.nav);window.scrollTo({top:0,behavior:'auto'})}});
@@ -414,7 +414,26 @@ show=function(items){
  $('more').classList.toggle('hidden',!arr.length);
 };
 function normSeriesTitle(x){return String(x||'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim()}
-const oldMore=$('more');const freshMore=oldMore.cloneNode(true);oldMore.replaceWith(freshMore);freshMore.addEventListener('click',async()=>{if(loadingMore)return;loadingMore=true;freshMore.disabled=true;freshMore.textContent='Loading…';try{const next=page+1,q=modeForMore==='search'?query:null,items=await getAnime('https://api.jikan.moe/v4/top/anime?limit=25&sfw=true&page='+next,modeForMore,q,next);page=next;catalog.push(...items);show(catalog);if(!items.length)freshMore.classList.add('hidden')}catch{showToast('Unable to load more right now')}finally{loadingMore=false;freshMore.disabled=false;freshMore.textContent='Load more anime'}});
+// FRAME 148: late page responses must never mutate a different catalog view.
+const oldMore=$('more');const freshMore=oldMore.cloneNode(true);oldMore.replaceWith(freshMore);
+freshMore.addEventListener('click',async()=>{
+ if(loadingMore)return;
+ const id=token,key=frame115ActiveCatalogKey,mode=modeForMore,q=mode==='search'?query:null,next=page+1;
+ const expected=mode==='search'?'search:'+String(q||'').toLowerCase():'browse:'+mode;
+ if(key!==expected)return;
+ const current=()=>id===token&&key===frame115ActiveCatalogKey&&mode===modeForMore&&(mode!=='search'||q===query);
+ loadingMore=true;freshMore.disabled=true;freshMore.textContent='Loading…';
+ try{
+  const items=await getAnime('https://api.jikan.moe/v4/top/anime?limit=25&sfw=true&page='+next,mode,q,next);
+  if(!current())return;
+  page=next;
+  const ids=new Set(catalog.map(a=>String(a.mal_id??a.id)));
+  const unique=items.filter(a=>{const k=String(a.mal_id??a.id);if(ids.has(k))return false;ids.add(k);return true});
+  if(unique.length){catalog.push(...unique);show(catalog)}
+  if(!items.length)freshMore.classList.add('hidden');
+ }catch{if(current())showToast('Unable to load more right now')}
+ finally{loadingMore=false;freshMore.disabled=false;freshMore.textContent='Load more anime'}
+});
 async function aniQuery(query,variables){const c=new AbortController(),timer=setTimeout(()=>c.abort(),8000);try{const r=await fetch('https://graphql.anilist.co',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({query,variables}),signal:c.signal});if(!r.ok)throw Error('Catalog unavailable');const j=await r.json();if(j.errors?.length)throw Error('Catalog error');return j.data}finally{clearTimeout(timer)}}
 /* FRAME 131 — use actual catalog landscape artwork when available. */
 const frame131BannerCache=new Map(),frame131BannerRequests=new Map();
