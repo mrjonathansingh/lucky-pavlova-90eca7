@@ -60,6 +60,36 @@ function scheduleRows(data,listingDate){
  });
 }
 function mergeSchedule(rows){const byId=new Map();for(const row of rows){const prev=byId.get(row.id);if(!prev||(!prev.airstamp&&row.airstamp))byId.set(row.id,row)}return [...byId.values()].sort((a,b)=>a.airdate.localeCompare(b.airdate)||(a.airstamp||'~').localeCompare(b.airstamp||'~')||a.title.localeCompare(b.title)||a.number-b.number)}
+// Confirmed crosswalks use exact catalog identity, not fuzzy franchise titles.
+const mappingKey=row=>Array.isArray(row?.ids)&&row.ids.length?JSON.stringify([...new Set(row.ids)].sort()):null;
+const positive=n=>Number.isSafeInteger(n)&&n>0;
+function validMapping(m){return !!m&&typeof m.key==='string'&&m.key.length<1000&&typeof m.title==='string'&&m.title.length<=300&&positive(m.showId)&&positive(m.season)&&positive(m.from)&&positive(m.to)&&positive(m.localFrom)&&m.to>=m.from&&m.to-m.from<10000&&m.localFrom+m.to-m.from<=10000}
+function overlap(a,b,c,d){return a<=d&&c<=b}
+function addMapping(existing,row,show,range){
+ const key=mappingKey(row);
+ if(!key||!['TV','ONA'].includes(row.type))throw Error('Only identified TV and ONA catalog entries can be linked.');
+ if(!show||show.type!=='Animation'||show.language!=='Japanese')throw Error('Choose a Japanese animation series.');
+ const m={key,title:row.title,showId:show.id,season:range.season,from:range.from,to:range.to,localFrom:range.localFrom};
+ if(!validMapping(m))throw Error('Enter a valid positive episode range.');
+ const last=m.localFrom+m.to-m.from;
+ if(positive(row.episodes)&&last>row.episodes)throw Error('Range exceeds this catalog entry’s episode count.');
+ const list=existing.filter(validMapping);
+ if(list.some(x=>x.showId===m.showId&&x.season===m.season&&overlap(x.from,x.to,m.from,m.to)))throw Error('TVmaze episode range is already linked. Remove the conflicting link first.');
+ if(list.some(x=>x.key===key&&overlap(x.localFrom,x.localFrom+x.to-x.from,m.localFrom,last)))throw Error('Catalog episode range overlaps an existing link.');
+ return [...list,m];
+}
+function mapEpisode(e,mappings){const matches=mappings.filter(m=>validMapping(m)&&m.showId===e.showId&&m.season===e.season&&e.number>=m.from&&e.number<=m.to);if(matches.length!==1)return null;const m=matches[0];return {key:m.key,title:m.title,episode:m.localFrom+e.number-m.from}}
+function suggestRange(row,show,episodes){
+ if(!mappingKey(row)||!positive(row.episodes)||!row.year||!Array.isArray(episodes)||!['TV','ONA'].includes(row.type)||show?.type!=='Animation'||show.language!=='Japanese')return null;
+ // Suggest only a complete, unique season with contiguous 1-based numbering,
+ // exact title/alias and matching start year. A human must still confirm.
+ if(!new Set([row.title,...row.aliases].map(normalize)).has(normalize(show.name)))return null;
+ const seasons=[...new Set(episodes.map(e=>e.season))],matches=[];
+ for(const season of seasons){if(!positive(season))continue;const list=episodes.filter(e=>e.season===season).sort((a,b)=>a.number-b.number);
+  if(list.length===row.episodes&&list.every((e,i)=>e.number===i+1)&&Number(String(list[0].airdate||'').slice(0,4))===row.year)matches.push({season,from:1,to:list.length,localFrom:1});
+ }
+ return matches.length===1?matches[0]:null;
+}
 function makeTVmaze(fetcher){
  const cache=new Map();async function get(path,{fresh=false}={}){
   const url='https://api.tvmaze.com'+path;const hit=cache.get(url);if(!fresh&&hit&&Date.now()-hit.time<15*60000)return hit.data;
@@ -85,5 +115,5 @@ function makeTVmaze(fetcher){
   return {start,end:shiftDate(start,6),days,rows:mergeSchedule(rows),failed};
  }};
 }
-return {normalize,sourceId,oldId,compact,createIndex,makeTVmaze,posterURL,mapShows,matchPoster,previewCoverURL,coverKey,coverReference,dateKey,shiftDate,scheduleRows,mergeSchedule};
+return {normalize,sourceId,oldId,compact,createIndex,makeTVmaze,posterURL,mapShows,matchPoster,previewCoverURL,coverKey,coverReference,dateKey,shiftDate,scheduleRows,mergeSchedule,mappingKey,validMapping,addMapping,mapEpisode,suggestRange};
 });

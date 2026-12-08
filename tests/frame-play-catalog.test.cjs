@@ -57,3 +57,23 @@ test('Japan TV and worldwide web schedule deduplicate and disclose partial failu
  const p=await partial.scheduleDay('2026-12-08');assert.equal(p.rows.length,1);assert.equal(p.failed,1);
  const cancelled=await tv.scheduleWeek('2026-12-08',{cancelled:()=>true});assert.equal(cancelled,null);
 });
+
+test('confirmed ranges translate split seasons and reject overlap without mutating old links',()=>{
+ const row={title:'Anime Part 2',ids:['mal:123'],type:'TV',episodes:12},show={id:42,name:'Anime',type:'Animation',language:'Japanese'};
+ const original=[];let links=D.addMapping(original,row,show,{season:2,from:13,to:18,localFrom:1});
+ links=D.addMapping(links,row,show,{season:2,from:19,to:24,localFrom:7});
+ assert.equal(original.length,0);assert.equal(D.mapEpisode({showId:42,season:2,number:19},links).episode,7);
+ assert.equal(D.mapEpisode({showId:42,season:2,number:12},links),null);
+ assert.equal(D.mapEpisode({showId:42,season:1,number:19},links),null);
+ assert.throws(()=>D.addMapping(links,row,show,{season:2,from:24,to:24,localFrom:12}),/already linked/);
+ assert.throws(()=>D.addMapping(links,row,show,{season:3,from:1,to:2,localFrom:12}),/exceeds/);
+ assert.throws(()=>D.addMapping(links,row,show,{season:3,from:1,to:2,localFrom:1}),/overlaps/);
+ assert.equal(D.mapEpisode({showId:42,season:2,number:13},[links[0],links[0]]),null);
+});
+test('season suggestions are conservative and require unique complete matching season',()=>{
+ const row={title:'Example',aliases:['Alternate'],ids:['mal:4'],type:'TV',year:2024,episodes:2},show={id:1,name:'Alternate',type:'Animation',language:'Japanese'};
+ const e=[{season:2,number:1,airdate:'2024-04-01'},{season:2,number:2,airdate:'2024-04-08'}];
+ assert.deepEqual(D.suggestRange(row,show,e),{season:2,from:1,to:2,localFrom:1});
+ assert.equal(D.suggestRange(row,show,[e[0]]),null);assert.equal(D.suggestRange(row,show,[...e,...e.map(x=>({...x,season:3}))]),null);
+ assert.equal(D.suggestRange({...row,year:2023},show,e),null);assert.equal(D.suggestRange({...row,ids:[]},show,e),null);
+});
