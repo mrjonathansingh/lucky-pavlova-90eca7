@@ -31,17 +31,19 @@ function createIndex(rows){
   return found.sort((a,b)=>b.score-a.score||a.row.title.localeCompare(b.row.title)||(a.row.year||0)-(b.row.year||0)).slice(0,Math.max(1,Math.min(100,limit))).map(x=>x.row)
  }};
 }
+// Direct TVmaze CDN only; never fetch arbitrary image URLs or rehost posters.
+function posterURL(value){try{const u=new URL(value);return u.protocol==='https:'&&u.hostname==='static.tvmaze.com'&&!u.port&&!u.username&&!u.password&&u.pathname.startsWith('/uploads/images/')?u.href:null}catch{return null}}
 function makeTVmaze(fetcher){
  const cache=new Map();async function get(path){
   const url='https://api.tvmaze.com'+path;if(cache.has(url))return cache.get(url);
   const c=new AbortController(),timer=setTimeout(()=>c.abort(),9000);
   try{const r=await fetcher(url,{signal:c.signal,credentials:'omit'});if(r.status===429)throw Error('TVmaze rate limit — try again later.');if(!r.ok)throw Error('TVmaze unavailable ('+r.status+')');const data=await r.json();if(cache.size>=32)cache.delete(cache.keys().next().value);cache.set(url,data);return data}finally{clearTimeout(timer)}
  }
- return {async find(title){const q=String(title||'').trim().slice(0,200);if(q.length<2)return [];const data=await get('/search/shows?q='+encodeURIComponent(q));if(!Array.isArray(data))throw Error('Invalid show response');return data.filter(x=>Number.isSafeInteger(x?.show?.id)).slice(0,15).map(x=>({id:x.show.id,name:x.show.name,year:String(x.show.premiered||'').slice(0,4),type:x.show.type,language:x.show.language,source:'https://www.tvmaze.com/shows/'+x.show.id}))},async episodes(id){
+ return {async find(title){const q=String(title||'').trim().slice(0,200);if(q.length<2)return [];const data=await get('/search/shows?q='+encodeURIComponent(q));if(!Array.isArray(data))throw Error('Invalid show response');return data.filter(x=>Number.isSafeInteger(x?.show?.id)).slice(0,15).map(x=>({id:x.show.id,name:x.show.name,year:String(x.show.premiered||'').slice(0,4),type:x.show.type,language:x.show.language,poster:posterURL(x.show.image?.medium||x.show.image?.original),network:x.show.network?.name||x.show.webChannel?.name||'',source:'https://www.tvmaze.com/shows/'+x.show.id}))},async episodes(id){
   if(!Number.isSafeInteger(id)||id<=0)throw Error('Choose a TVmaze show first');
   const data=await get('/shows/'+id+'/episodes');if(!Array.isArray(data))throw Error('Invalid episode response');
   return data.filter(e=>Number.isSafeInteger(e?.id)&&Number.isSafeInteger(e.season)&&Number.isSafeInteger(e.number)).map(e=>({id:e.id,season:e.season,number:e.number,name:String(e.name||''),airdate:e.airdate||null,airstamp:e.airstamp||null,source:'https://www.tvmaze.com/episodes/'+e.id}))
  }};
 }
-return {normalize,sourceId,oldId,compact,createIndex,makeTVmaze};
+return {normalize,sourceId,oldId,compact,createIndex,makeTVmaze,posterURL};
 });
