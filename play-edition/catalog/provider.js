@@ -33,6 +33,13 @@ function createIndex(rows){
 }
 // Direct TVmaze CDN only; never fetch arbitrary image URLs or rehost posters.
 function posterURL(value){try{const u=new URL(value);return u.protocol==='https:'&&u.hostname==='static.tvmaze.com'&&!u.port&&!u.username&&!u.password&&u.pathname.startsWith('/uploads/images/')?u.href:null}catch{return null}}
+// Preview-only exact cover references, never a license grant or release asset.
+function previewCoverURL(value){try{const u=new URL(value);if(u.protocol!=='https:'||u.port||u.username||u.password)return null;
+ const allowed={'cdn.myanimelist.net':/^\/images\/anime\//,'s4.anilist.co':/^\/file\/anilistcdn\/media\/anime\//,'media.kitsu.io':/^\/anime\/poster_images\//};
+ return allowed[u.hostname]?.test(u.pathname)&&/\.(?:jpg|jpeg|png|webp)$/i.test(u.pathname)?u.href:null
+}catch{return null}}
+function coverKey(row){return JSON.stringify([row.title,row.year,row.type,row.ids])}
+function coverReference(raw,row){const poster=previewCoverURL(raw.thumbnail)||previewCoverURL(raw.picture);return poster&&row?{key:coverKey(row),poster,host:new URL(poster).hostname}:null}
 function mapShows(data){if(!Array.isArray(data))throw Error('Invalid show response');return data.filter(x=>Number.isSafeInteger(x?.show?.id)).slice(0,15).map(x=>({id:x.show.id,name:x.show.name,year:String(x.show.premiered||'').slice(0,4),type:x.show.type,language:x.show.language,poster:posterURL(x.show.image?.medium||x.show.image?.original),network:x.show.network?.name||x.show.webChannel?.name||'',source:'https://www.tvmaze.com/shows/'+x.show.id}))}
 function matchPoster(row,shows){
  if(!row||!['TV','ONA'].includes(row.type)||!row.year||!Array.isArray(shows))return null;
@@ -53,5 +60,5 @@ function makeTVmaze(fetcher){
   return data.filter(e=>Number.isSafeInteger(e?.id)&&Number.isSafeInteger(e.season)&&Number.isSafeInteger(e.number)).map(e=>({id:e.id,season:e.season,number:e.number,name:String(e.name||''),airdate:e.airdate||null,airstamp:e.airstamp||null,source:'https://www.tvmaze.com/episodes/'+e.id}))
  }};
 }
-return {normalize,sourceId,oldId,compact,createIndex,makeTVmaze,posterURL,mapShows,matchPoster};
+return {normalize,sourceId,oldId,compact,createIndex,makeTVmaze,posterURL,mapShows,matchPoster,previewCoverURL,coverKey,coverReference};
 });
