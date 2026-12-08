@@ -122,3 +122,8 @@ test('migration export reimports exact progress and preserved original metadata'
  const restored=D.importBackup(D.exportMigration(state),i);
  assert.equal(restored.entries[0].watched,7);assert.deepEqual(restored.originals[0].hunter,raw.hunter);
 });
+
+test('catalog build pins recent source hashes and explicitly labels archived fallback',()=>{
+ const fs=require('node:fs'),path=require('node:path');const source=fs.readFileSync(path.join(__dirname,'../tools/build-play-catalog.cjs'),'utf8');
+ assert.match(source,/tag:'2026-49'/);assert.match(source,/c75b940212092f96fce05d0b4b4b130ead0780fa307005d10959e7d3f4f221bd/);assert.match(source,/Pinned release checksum mismatch/);assert.match(source,/archivedFallback/);assert.match(source,/rows\.length<30000/);
+});

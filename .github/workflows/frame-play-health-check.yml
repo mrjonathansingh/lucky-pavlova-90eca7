@@ -1,16 +1,25 @@
-name: FRAME Play provider health (manual)
+name: FRAME Play provider health
 on:
   workflow_dispatch:
+  push:
+    branches: ['develop/frame-play-edition']
+    paths:
+      - 'tools/check-play-provider.cjs'
+      - 'tools/build-play-catalog.cjs'
+      - '.github/workflows/frame-play-health-check.yml'
 permissions:
   contents: read
 jobs:
   check:
     if: github.ref == 'refs/heads/develop/frame-play-edition'
     runs-on: ubuntu-latest
-    timeout-minutes: 3
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: node tools/check-play-provider.cjs
+      - name: Validate pinned snapshot and provider coverage (no deployment)
+        run: |
+          node tools/build-play-catalog.cjs "$RUNNER_TEMP/frame-catalog-health"
+          node tools/check-play-provider.cjs "$RUNNER_TEMP/frame-catalog-health"

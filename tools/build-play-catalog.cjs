@@ -5,24 +5,25 @@ const out=process.argv[2];if(!out)throw Error('Output directory required');
 fs.mkdirSync(out,{recursive:true});
 for(const file of ['index.html','provider.js','ui.js','shop.js'])fs.copyFileSync(path.join(__dirname,'..','play-edition','catalog',file),path.join(out,file));
 const candidates=[
- {repo:'cedya77/anime-offline-database',tag:'2026-36'},
+ {repo:'cedya77/anime-offline-database',tag:'2026-49',hashes:{'anime-offline-database-minified.json':'c75b940212092f96fce05d0b4b4b130ead0780fa307005d10959e7d3f4f221bd','anime-offline-database-minified.json.zst':'57b3e2e265e701b7857359b957fb1b7129410b14265449aa4a471847c9074f0e','anime-offline-database.jsonl':'6d2905ad6133b47011aa7d779b99190981b872a027cd82235931c18f867ab2f1'}},
  {repo:'manami-project/anime-offline-database',tag:'2026-27'}
 ];
 const temp=path.join(out,'.source-catalog.tmp');
-const download=(url,dest)=>execFileSync('curl',['--fail','--location','--max-time','45','--silent','--show-error',url,'--output',dest],{stdio:'inherit'});
+const download=(url,dest)=>execFileSync('curl',['--fail','--location','--max-time','45','--max-filesize','125829120','--silent','--show-error',url,'--output',dest],{stdio:'inherit'});
 let success=false;
 for(const candidate of candidates){try{
  const base='https://github.com/'+candidate.repo+'/releases/download/'+candidate.tag+'/';
- let choices=['anime-offline-database-minified.json','anime-offline-database.jsonl'];
+ let choices=candidate.hashes?Object.keys(candidate.hashes):['anime-offline-database-minified.json','anime-offline-database.jsonl'];
  try{const api='https://api.github.com/repos/'+candidate.repo+'/releases/tags/'+candidate.tag;
   const meta=JSON.parse(execFileSync('curl',['--fail','--location','--max-time','15','--silent','--show-error',api],{encoding:'utf8'}));
   const files=(meta.assets||[]).map(a=>a.name).filter(n=>/^anime-offline-database(?:-minified)?\.(jsonl?|jsonl?\.zst)$/.test(n));
-  if(files.length)choices=files.sort((a,b)=>Number(a.endsWith('.zst'))-Number(b.endsWith('.zst')));
+  if(files.length){const matching=files.filter(n=>!candidate.hashes||Object.hasOwn(candidate.hashes,n));if(matching.length)choices=matching.sort((a,b)=>Number(a.endsWith('.zst'))-Number(b.endsWith('.zst')))}
   console.log('Play catalog release files:',candidate.repo,choices.join(', '));
  }catch{}
  for(const name of choices){try{
   const source=base+name;download(source,temp);
   let raw=fs.readFileSync(temp);const digest=crypto.createHash('sha256').update(raw).digest('hex');
+  if(candidate.hashes&&candidate.hashes[name]!==digest)throw Error('Pinned release checksum mismatch');
   if(name.endsWith('.zst'))raw=execFileSync('zstd',['-d','-c',temp],{maxBuffer:120*1024*1024});
   if(raw.length>120*1024*1024)throw Error('Source exceeds size limit');
   const records=name.includes('.jsonl')?raw.toString('utf8').split(/\r?\n/).filter(Boolean).map(line=>JSON.parse(line)):JSON.parse(raw).data;
@@ -30,8 +31,8 @@ for(const candidate of candidates){try{
   for(const entry of records){const row=D.compact(entry);if(!row)continue;rows.push(row);const cover=D.coverReference(entry,row);if(!cover)continue;
    if(covers.has(cover.key)&&covers.get(cover.key).poster!==cover.poster)ambiguous.add(cover.key);else covers.set(cover.key,cover)}
   for(const key of ambiguous)covers.delete(key);
-  if(rows.length<10000)throw Error('Incomplete catalog snapshot');
-  const record={source,sourceSHA256:digest,snapshot:candidate.tag,license:'ODbL-1.0 + DbCL-1.0',attribution:[candidate.repo,'manami-project/anime-offline-database'],modifications:'Selected text metadata, provider references and aliases only; no image URLs or images.',rows};
+  if(rows.length<30000||rows.length<records.length*.95)throw Error('Incomplete or incompatible catalog snapshot');
+  const record={source,sourceSHA256:digest,snapshot:candidate.tag,archivedFallback:candidate.repo.startsWith('manami-project/'),license:'ODbL-1.0 + DbCL-1.0',attribution:[candidate.repo,'manami-project/anime-offline-database'],modifications:'Selected text metadata, provider references and aliases only; no image URLs or images.',rows};
   fs.writeFileSync(path.join(out,'catalog.json'),JSON.stringify(record));
   // Separate private-preview reference list: no image bytes, not a licensed release pack.
   fs.writeFileSync(path.join(out,'preview-covers.json'),JSON.stringify({source,sourceSHA256:digest,covers:[...covers.values()]}));
