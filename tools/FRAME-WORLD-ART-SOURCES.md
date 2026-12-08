@@ -83,3 +83,7 @@ Both local native-resolution WebP derivatives, SHA-256 checked at build. No new 
 - All five Leaf output images are verified local assets. Exact approved generated Valley, Team 7 and Akatsuki are preserved.
 - Home and Schedule temporarily use earlier local 139 Leaf artwork because the 141.4 built images could not be recovered securely and their remote sources are inaccessible. No change to the original 141.4 deployment.
 - Home and Settings only get mission board, wood/scroll surface treatment. Other frozen themes and app logic unchanged. Shadow and Cursed build sources remain external pending verified recovery.
+
+### FRAME 142.1 — Konoha panorama
+- New locally stored 2172×724 generated Home illustration, full-width environment (not a small portrait), SHA-256 d0ea78c11eba665fc75fb9a1434f0fffe61d4417480a6e9160ace9c48592466d.
+- No changes to Settings, Discover, Schedule, My List or frozen worlds. Earlier local Schedule fallback remains.
