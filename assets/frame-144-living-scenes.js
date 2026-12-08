@@ -92,17 +92,19 @@ const falls=[
  [[310,302],[327,303],[329,356],[328,399],[321,418],[309,404],[308,358]],
  [[522,322],[535,316],[532,365],[531,389],[520,402],[518,373]]
 ];
-function polygonMask(points){const c=surface(),g=c.getContext('2d');g.fillStyle='#fff';path(g,points);g.fill();return g.getImageData(0,0,W,H).data}
-function makeLayers(img){
- const base=surface(),g=base.getContext('2d',{willReadFrequently:true});g.drawImage(img,0,0,W,H);
+function polygonMask(points,w=W,h=H){const c=surface(w,h),g=c.getContext('2d');g.fillStyle='#fff';g.scale(w/W,h/H);path(g,points);g.fill();return g.getImageData(0,0,w,h).data}
+function makeArtworkLayers(img){
+ // Preserve the source's full 1672×941 resolution. Only the fluid simulation uses the smaller logical grid.
+ const W=img.naturalWidth,H=img.naturalHeight,sx=W/836,sy=H/470;
+ const base=surface(W,H),g=base.getContext('2d',{willReadFrequently:true});g.drawImage(img,0,0,W,H);
  const original=g.getImageData(0,0,W,H),clean=g.createImageData(W,H);clean.data.set(original.data);const pixels=original.data;
  const cloudSprites=[],branches=[];
  // Estimate the underlying sky independently for every row from saturated
  // blue sky samples. Extract the painted cloud as an actual transparent sprite.
- const skyRows=[];for(let y=0;y<H;y++){let best=-Infinity,chosen=[24,115,180];for(let x=305;x<575;x++){const i=(y*W+x)*4,r=pixels[i],gg=pixels[i+1],b=pixels[i+2];const score=b-r+(.25*(b-gg));if(b>100&&score>best){best=score;chosen=[r,gg,b]}}skyRows.push(chosen)}
+ const skyRows=[];for(let y=0;y<H;y++){let best=-Infinity,chosen=[24,115,180];for(let x=Math.floor(305*sx);x<Math.ceil(575*sx);x++){const i=(y*W+x)*4,r=pixels[i],gg=pixels[i+1],b=pixels[i+2];const score=b-r+(.25*(b-gg));if(b>100&&score>best){best=score;chosen=[r,gg,b]}}skyRows.push(chosen)}
  for(const points of cloudAreas){
-  const m=polygonMask(points),sprite=surface(),sg=sprite.getContext('2d'),out=sg.createImageData(W,H);
-  for(let y=40;y<190;y++)for(let x=300;x<570;x++){
+  const m=polygonMask(points,W,H),sprite=surface(W,H),sg=sprite.getContext('2d'),out=sg.createImageData(W,H);
+  for(let y=Math.floor(40*sy);y<Math.ceil(190*sy);y++)for(let x=Math.floor(300*sx);x<Math.ceil(570*sx);x++){
    const i=(y*W+x)*4;if(!m[i+3])continue;const r=pixels[i],gg=pixels[i+1],b=pixels[i+2],s=skyRows[y];
    const a=clamp(Math.max((r-s[0])/Math.max(90,245-s[0]),(gg-s[1])/Math.max(80,245-s[1])))*m[i+3]/255;
    if(a<.055||b<125||r<70)continue;
@@ -116,8 +118,8 @@ function makeLayers(img){
  // non-leaf pixels. Then move the extracted leaves/twigs as independent sprites.
  const holes=new Uint8Array(W*H);
  for(const branch of branchAreas){
-  const m=polygonMask(branch.poly),sprite=surface(),sg=sprite.getContext('2d'),out=sg.createImageData(W,H);
-  for(let y=210;y<400;y++)for(let x=690;x<W;x++){
+  const m=polygonMask(branch.poly,W,H),sprite=surface(W,H),sg=sprite.getContext('2d'),out=sg.createImageData(W,H);
+  for(let y=Math.floor(210*sy);y<Math.ceil(400*sy);y++)for(let x=Math.floor(690*sx);x<W;x++){
    const k=y*W+x,i=k*4;if(!m[i+3])continue;
    const r=pixels[i],gg=pixels[i+1],b=pixels[i+2],chroma=r-Math.max(gg,b);
    const a=smooth(9,35,chroma)*smooth(45,95,r)*m[i+3]/255;if(a<.08)continue;
@@ -127,14 +129,18 @@ function makeLayers(img){
  }
  // Nearest valid color propagation into the cutout; stationary rock remains fixed.
  const queue=new Int32Array(W*H),seen=new Uint8Array(W*H);let first=0,last=0;
- for(let y=210;y<400;y++)for(let x=690;x<W;x++){const k=y*W+x;if(holes[k])continue;if((x>0&&holes[k-1])||(x<W-1&&holes[k+1])||(y>0&&holes[k-W])||(y<H-1&&holes[k+W])){seen[k]=1;queue[last++]=k}}
+ for(let y=Math.floor(210*sy);y<Math.ceil(400*sy);y++)for(let x=Math.floor(690*sx);x<W;x++){const k=y*W+x;if(holes[k])continue;if((x>0&&holes[k-1])||(x<W-1&&holes[k+1])||(y>0&&holes[k-W])||(y<H-1&&holes[k+W])){seen[k]=1;queue[last++]=k}}
  while(first<last){const k=queue[first++],x=k%W;for(const p of [x>0?k-1:-1,x<W-1?k+1:-1,k-W,k+W]){if(p<0||p>=holes.length||!holes[p]||seen[p])continue;seen[p]=1;const i=p*4,j=k*4;for(let n=0;n<3;n++)clean.data[i+n]=clean.data[j+n];queue[last++]=p}}
  g.putImageData(clean,0,0);
+ return {base,cloudSprites,branches};
+}
+function makeLayers(img){
+ const artwork=makeArtworkLayers(img);
  // Restrict the fluid simulation to the true waterfall silhouettes.
  const waterMask=surface(),wg=waterMask.getContext('2d');wg.fillStyle='#fff';for(const f of falls){path(wg,f);wg.fill()}
  const water=surface(),waterCtx=water.getContext('2d',{alpha:true}),mask=wg.getImageData(0,0,W,H).data;
  const waterPixels=[];for(let y=237;y<427;y++)for(let x=300;x<538;x++){const k=y*W+x;if(mask[k*4+3])waterPixels.push(k)}
- return {base,cloudSprites,branches,water,waterCtx,waterPixels,waterMask,mask,waterFrame:waterCtx.createImageData(W,H)};
+ return {...artwork,water,waterCtx,waterPixels,waterMask,mask,waterFrame:waterCtx.createImageData(W,H)};
 }
 // Deterministic spatially coherent noise: the foam field flows continuously
 // downstream in world space. No source image samples enter the water simulation.
@@ -177,19 +183,19 @@ function draw(now){
  last=now;const t=(now-started)/1000;
  try{
   const p=getComputedStyle(app,'::before'),w=parseFloat(p.width)||app.clientWidth,h=parseFloat(p.height)||240;
-  const dpi=Math.min(window.devicePixelRatio||1,1.5,1280/w,720/h),cw=Math.round(w*dpi),ch=Math.round(h*dpi);
+  const dpi=Math.min(window.devicePixelRatio||1,3,2560/w,1440/h),cw=Math.round(w*dpi),ch=Math.round(h*dpi);
   if(canvas.width!==cw||canvas.height!==ch){canvas.width=cw;canvas.height=ch;canvas.style.width=w+'px';canvas.style.height=h+'px'}
   const size=p.backgroundSize.split(',').pop().trim(),xy=p.backgroundPosition.split(',').pop().trim().split(/\s+/),fit=size==='cover'?Math.max(cw/W,ch/H):cw/W;
   ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,cw,ch);ctx.setTransform(fit,0,0,fit,(cw-W*fit)*pos(xy[0]),(ch-H*fit)*pos(xy[1]));
-  ctx.imageSmoothingEnabled=true;ctx.drawImage(layers.base,0,0);
+  ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.drawImage(layers.base,0,0,W,H);
   // Clouds are their own transparent paintings. One-way travel, occluded by the cliffs.
   ctx.save();path(ctx,skyOcclusion);ctx.clip();
-  layers.cloudSprites.forEach((s,i)=>{const q=((t/(37+i*9)+.23+i*.19)%1);ctx.globalAlpha=smooth(0,.13,q)*(1-smooth(.83,1,q));ctx.drawImage(s,-24+q*(82+i*12),0)});ctx.globalAlpha=1;
+  layers.cloudSprites.forEach((s,i)=>{const q=((t/(37+i*9)+.23+i*.19)%1);ctx.globalAlpha=smooth(0,.13,q)*(1-smooth(.83,1,q));ctx.drawImage(s,-24+q*(82+i*12),0,W,H)});ctx.globalAlpha=1;
   // Small flock crosses the open sky, with individual wing strokes and flight paths.
   for(let i=0;i<4;i++){const q=((t+9-i*1.3)/(19+i*.35))%1;if(q<0)continue;ctx.globalAlpha=smooth(0,.08,q)*(1-smooth(.91,1,q));drawBird(ctx,310+q*238,103-q*23+i*10+Math.sin(q*6.28+i)*4,.63-i*.055,t,i)}
   ctx.restore();ctx.globalAlpha=1;
   renderWater(layers,t);ctx.drawImage(layers.water,0,0);mist(ctx,t);
-  for(const b of layers.branches){ctx.save();ctx.translate(...b.pivot);ctx.rotate(.035*Math.sin(t*1.65+b.phase)+.018*Math.sin(t*3.2+b.phase));ctx.translate(-b.pivot[0],-b.pivot[1]);ctx.drawImage(b.sprite,0,0);ctx.restore()}
+  for(const b of layers.branches){ctx.save();ctx.translate(...b.pivot);ctx.rotate(.035*Math.sin(t*1.65+b.phase)+.018*Math.sin(t*3.2+b.phase));ctx.translate(-b.pivot[0],-b.pivot[1]);ctx.drawImage(b.sprite,0,0,W,H);ctx.restore()}
   const phase=body.dataset.frame143Light;
   if(phase==='night'||phase==='dusk'||phase==='dawn'){ctx.fillStyle=phase==='night'?'rgba(19,34,78,.43)':'rgba(122,59,26,.17)';ctx.fillRect(0,0,W,H)}
   if(!body.dataset.frame147Live)body.dataset.frame147Live='on';
