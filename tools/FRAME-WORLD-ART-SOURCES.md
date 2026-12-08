@@ -114,3 +114,6 @@ Replaces the visible SVG shimmer approach on Home and Valley with a WebGL contin
 
 ### FRAME 147
 Removes the FRAME 146 WebGL distortion renderer completely. Only Discover/Search use the new Canvas2D layered Valley prototype: extracted transparent cloud and red foliage sprites, locally filled static background, procedural flowing foam field drawn independently of source image pixels, animated base spray and a four-bird flock. Home is restored to static art plus existing leaves and lighting. The original five artwork files and saved data are unchanged. Canon character faces still need separately approved replacement art. The cutout and simulated water appearance are provisional until visual review on a device; not a full hand-animated video.
+
+### FRAME 147.1
+Preserves the accepted 147 motion and framing. Static Valley base and transparent cloud/foliage cutouts are now prepared at the full original source dimensions (1672×941) rather than the half-size simulation grid. The final compositing canvas supports up to 3× device-pixel ratio, capped at 2560×1440 for memory. Fluid simulation remains at 836×470 to avoid quadrupling per-frame computation. No change to source artwork, motion paths, other worlds, or stored data. Character artwork correction remains separate.
