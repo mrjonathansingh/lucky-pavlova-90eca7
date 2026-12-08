@@ -99,3 +99,6 @@ Existing five approved source assets remain byte-identical. Four standalone suns
 
 ### FRAME 144.2
 Removed procedural scene overlays (floating waterfall strokes, cloud shapes, energy strokes, moon and steam overlays) and ambient particles after visual feedback. Existing approved artwork, lighting variants, optional sound and entrance remain. No claim of independently animated water or characters. No change to stored data or other worlds.
+
+### FRAME 145
+Restores original FRAME 143 leaf drift. Home and Valley derive motion from existing approved image pixels, using feathered masks in source-image coordinates for clouds and foliage, plus waterfall and river texture in the Valley. Day, dusk and night variants are standalone SVG image composites generated at build time. Static fallback for reduced motion, hidden tabs and open dialogs. Original art remains byte-identical. Other scenes retain their static art and atmosphere; not full video or character animation.
