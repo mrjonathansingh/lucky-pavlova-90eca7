@@ -50,13 +50,19 @@ function motionArtwork(v,raw,mode,staticSVG){
   const layer=(motion,opacity,dur,begin='0s')=>'<g><use xlink:href="#f145-source"><animateTransform attributeName="transform" type="translate" values="'+motion+'" dur="'+dur+'" begin="'+begin+'" repeatCount="indefinite"/><animate attributeName="opacity" values="'+opacity+'" dur="'+dur+'" begin="'+begin+'" repeatCount="indefinite"/></use></g>';
   let content='';
   if(r.kind==='flow'){
-   // The water's painted pixels never translate. A broad, soft light variation
-   // travels inside the existing waterfall polygons, with no hard strokes.
-   const shimmer=(id,dur,begin,alpha)=>{
-    defs.push('<linearGradient id="'+id+'" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2=".22"><stop stop-color="#e6f7ff" stop-opacity="0"/><stop offset=".48" stop-color="#e6f7ff" stop-opacity="'+alpha+'"/><stop offset="1" stop-color="#e6f7ff" stop-opacity="0"/><animateTransform attributeName="gradientTransform" type="translate" values="0 .22;0 .91" dur="'+dur+'" begin="'+begin+'" repeatCount="indefinite"/></linearGradient>');
-    return '<rect x="0" y="0" width="1" height="1" fill="url(#'+id+')"><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.18;.78;1" dur="'+dur+'" begin="'+begin+'" repeatCount="indefinite"/></rect>';
+   // Keep the approved waterfall pixels fixed. Animate diffuse, irregular
+   // highlights at different speeds, restricted to the painted water.
+   // A short bright cycle starts above the lip and fades below the base.
+   const shimmer=(id,dur,begin,alpha,x,y,width,height)=>{
+    defs.push('<radialGradient id="'+id+'" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="1"><stop stop-color="#e7f8ff" stop-opacity="'+alpha+'"/><stop offset=".42" stop-color="#c5eaff" stop-opacity="'+(alpha*.65).toFixed(3)+'"/><stop offset="1" stop-color="#c5eaff" stop-opacity="0"/></radialGradient>');
+    return '<g transform="translate('+(x/w).toFixed(6)+' '+(y/h).toFixed(6)+')"><g><animateTransform attributeName="transform" type="translate" values="0 0;0 '+(345/h).toFixed(6)+'" dur="'+dur+'" begin="'+begin+'" repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.13;.82;1" dur="'+dur+'" begin="'+begin+'" repeatCount="indefinite"/><ellipse rx="'+(width/w).toFixed(6)+'" ry="'+(height/h).toFixed(6)+'" fill="url(#'+id+')"/></g></g>';
    };
-   content=shimmer('f145-water-glint-a','5.3s','0s','.10')+shimmer('f145-water-glint-b','7.1s','-3.4s','.075');
+   content=shimmer('f145-water-glint-a','2.5s','0s',.46,731,490,29,76)+
+    shimmer('f145-water-glint-b','3.1s','-1.5s',.42,921,493,42,89)+
+    shimmer('f145-water-glint-c','2.8s','-1.4s',.38,785,490,19,63)+
+    shimmer('f145-water-glint-d','3.8s','-2.6s',.32,949,482,20,56)+
+    shimmer('f145-water-glint-e','2.7s','-.8s',.38,633,580,14,67)+
+    shimmer('f145-water-glint-f','3.3s','-1.6s',.35,1053,615,11,54);
   }else if(r.kind==='drift'){
    // One direction only; the tiny translated patch fades out before resetting.
    const dx=(12/w).toFixed(6);
@@ -72,9 +78,9 @@ function motionArtwork(v,raw,mode,staticSVG){
  }
  if(v.name==='valley'){
   // Mist is anchored at the existing painted spray near the base, not over the sky.
-  defs.push('<radialGradient id="f145-base-mist"><stop stop-color="#d9edfa" stop-opacity=".32"/><stop offset=".58" stop-color="#d9edfa" stop-opacity=".14"/><stop offset="1" stop-color="#d9edfa" stop-opacity="0"/></radialGradient>');
+  defs.push('<radialGradient id="f145-base-mist"><stop stop-color="#d9edfa" stop-opacity=".46"/><stop offset=".58" stop-color="#d9edfa" stop-opacity=".20"/><stop offset="1" stop-color="#d9edfa" stop-opacity="0"/></radialGradient>');
   for(const [x,y,rx,ry,dur,begin] of [[733,835,95,26,'6.1s','0s'],[914,842,102,30,'7.4s','-3s']]){
-   layers.push('<ellipse class="f145-base-mist" cx="'+(x/w).toFixed(6)+'" cy="'+(y/h).toFixed(6)+'" rx="'+(rx/w).toFixed(6)+'" ry="'+(ry/h).toFixed(6)+'" fill="url(#f145-base-mist)"><animate attributeName="opacity" values=".23;.55;.23" dur="'+dur+'" begin="'+begin+'" repeatCount="indefinite"/><animateTransform attributeName="transform" type="translate" values="0 0;0 '+(-4/h).toFixed(6)+';0 0" dur="'+dur+'" begin="'+begin+'" repeatCount="indefinite"/></ellipse>');
+   layers.push('<ellipse class="f145-base-mist" cx="'+(x/w).toFixed(6)+'" cy="'+(y/h).toFixed(6)+'" rx="'+(rx/w).toFixed(6)+'" ry="'+(ry/h).toFixed(6)+'" fill="url(#f145-base-mist)"><animate attributeName="opacity" values=".30;.82;.30" dur="'+dur+'" begin="'+begin+'" repeatCount="indefinite"/><animateTransform attributeName="transform" type="translate" values="0 0;0 '+(-4/h).toFixed(6)+';0 0" dur="'+dur+'" begin="'+begin+'" repeatCount="indefinite"/></ellipse>');
   }
  }
  const source='<image id="f145-source" x="0" y="0" width="1" height="1" preserveAspectRatio="none" xlink:href="data:image/webp;base64,'+raw+'"/>';
@@ -91,7 +97,7 @@ for(const v of variants){
  for(const mode of ['day','dusk','night']){
   const staticSVG=mode==='day'?'':fs.readFileSync(path.join(out,'frame144-'+v.name+'-'+mode+'.svg'),'utf8');
   const svg=motionArtwork(v,raw,mode,staticSVG);
-  fs.writeFileSync(path.join(out,'frame1451-'+v.name+'-'+mode+'.svg'),svg);
-  console.log('FRAME 145.1 subtle art motion',v.name,mode,svg.length,'bytes');
+  fs.writeFileSync(path.join(out,'frame1452-'+v.name+'-'+mode+'.svg'),svg);
+  console.log('FRAME 145.2 visible water motion',v.name,mode,svg.length,'bytes');
  }
 }
