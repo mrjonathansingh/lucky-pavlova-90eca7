@@ -22,12 +22,20 @@ function worldFor(url){
 function replaceArt(text,file){
  return text.replace(/(?:https?:\/\/[^\s"'();<>\\\x60]+|(?:\.\/assets\/|\.\/|\/assets\/)?(?:frame[\w.-]*|shadow[\w.-]*)\.(?:webp|png|jpg|jpeg|svg|gif)(?:\?[\w=&.-]+)?)/gi,url=>{
   const world=worldFor(url);if(!world)return url;
-  return (file.endsWith('.js')?'./assets/':'./')+'frame-original-'+world+'.webp';
+  const section=world==='blade'?url.match(/(?:frame139-blade-|frame-nichirin-)(home|discover|schedule|library|settings)\.(?:webp|svg)/i)?.[1]:null;
+  return (file.endsWith('.js')?'./assets/':'./')+'frame-original-'+world+(section?'-'+section:'')+'.webp';
  });
 }
 function run(out){
  const assets=path.join(out,'assets'),art=extract(source);
  for(const [id,bytes] of Object.entries(art))fs.writeFileSync(path.join(assets,'frame-original-'+id+'.webp'),bytes);
+ const bladeSections=['home','discover','schedule','library','settings'];
+ for(const section of bladeSections){
+  const image=fs.readFileSync(path.join(__dirname,'../play-original-worlds/blade-'+section+'.webp'));
+  if(image.length<100000||image.toString('ascii',0,4)!=='RIFF'||image.toString('ascii',8,12)!=='WEBP')throw Error('Invalid HD blade scene '+section);
+  fs.writeFileSync(path.join(assets,'frame-original-blade-'+section+'.webp'),image);
+  if(section==='home')fs.writeFileSync(path.join(assets,'frame-original-blade.webp'),image);
+ }
  const indexPath=path.join(out,'index.html');let html=fs.readFileSync(indexPath,'utf8');
  const names=[...new Set([...html.matchAll(/(?:src|href)="\.\/assets\/([^"?]+\.(?:css|js))/g)].map(m=>m[1]))];
  for(const name of names){
@@ -42,9 +50,11 @@ function run(out){
  'body[data-frame-universe="leaf"] .frame144-scene{display:none!important}\n'+
  'body[data-frame-universe="shadow"] .frame-world-art,body[data-frame-universe="shadow"] #frame-shadow-actors,body[data-frame-universe="shadow"] #frame-roaming-minions{display:none!important}\n'+
  'body[data-frame-universe="leaf"] .app::before,body[data-frame-universe="curse"] .app::before{background-size:cover!important;background-position:center 40%!important}\n';
- fs.writeFileSync(path.join(assets,'frame-original-worlds.css'),css);
- html=html.replace('</head>','<link rel="stylesheet" href="./assets/frame-original-worlds.css?v=145-original1"></head>').replace('BETA · 145 Preview','145 · Original worlds');
- html=html.replace(/((?:src|href)="\.\/assets\/[^"?]+)\?v=[^"]+/g,'$1?v=145-original1');
+ const sceneCSS=bladeSections.map(section=>'body[data-frame-universe="blade"][data-frame139-theme="blade"][data-frame136-world="blade"][data-frame-section="'+section+'"]{--original-scene:url("./frame-original-blade-'+section+'.webp")!important;--blade-scene:var(--original-scene)!important;--nichirin-art:var(--original-scene)!important;--blade-art-native:1672px!important;--blade-art-ratio:1672/941!important;--blade-position:center top!important}').join('\n')+
+ '\nbody[data-frame-universe="blade"][data-frame-section="search"]{--original-scene:url("./frame-original-blade-discover.webp")!important;--blade-scene:var(--original-scene)!important;--nichirin-art:var(--original-scene)!important}';
+ fs.writeFileSync(path.join(assets,'frame-original-worlds.css'),css+'\n'+sceneCSS);
+ html=html.replace('</head>','<link rel="stylesheet" href="./assets/frame-original-worlds.css?v=145-original2"></head>').replace('BETA · 145 Preview','145 · Original worlds · Blade HD');
+ html=html.replace(/((?:src|href)="\.\/assets\/[^"?]+)\?v=[^"]+/g,'$1?v=145-original2');
  fs.writeFileSync(indexPath,html);
  console.log('FRAME 145 original worlds: '+Object.keys(art).join(', ')+'; '+names.length+' original app assets checked.');
 }
