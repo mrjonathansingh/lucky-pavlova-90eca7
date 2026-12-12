@@ -18,3 +18,15 @@ test('Crimson Blade five native-resolution scenes are distinct and routed per sc
  for(const name of names){const b=fs.readFileSync(path.join(__dirname,'../play-original-worlds/blade-'+name+'.webp'));assert.equal(b.toString('ascii',0,4),'RIFF');assert.equal(b.toString('ascii',8,12),'WEBP');hashes.add(crypto.createHash('sha256').update(b).digest('hex'));assert.equal(D.replaceArt('url("./frame-nichirin-'+name+'.webp")','x.css'),'url("./frame-original-blade-'+name+'.webp")')}
  assert.equal(hashes.size,5);
 });
+
+test('all twenty original scenes have distinct file hashes and WebP signatures',()=>{
+ const crypto=require('node:crypto'),hashes=new Set();
+ for(const id of ['blade','shadow','curse','leaf'])for(const section of ['home','discover','schedule','library','settings']){
+  const b=fs.readFileSync(path.join(__dirname,'../play-original-worlds/'+id+'-'+section+'.webp'));
+  assert.equal(b.toString('ascii',0,4),'RIFF');assert.equal(b.toString('ascii',8,12),'WEBP');hashes.add(crypto.createHash('sha256').update(b).digest('hex'));
+ }
+ assert.equal(hashes.size,20);
+ const css=fs.readFileSync(path.join(__dirname,'../play-original-worlds/atmosphere.css'),'utf8');
+ const js=fs.readFileSync(path.join(__dirname,'../play-original-worlds/atmosphere.js'),'utf8');
+ assert.match(css,/pointer-events:none/);assert.match(css,/prefers-reduced-motion/);assert.match(js,/visibilitychange/);
+});

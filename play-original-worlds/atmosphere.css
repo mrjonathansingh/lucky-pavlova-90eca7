@@ -1,0 +1,16 @@
+
+/* Original environmental movement: keep the artwork itself perfectly still. */
+#frame-original-atmosphere{position:fixed;left:0;right:0;top:0;height:min(48vh,460px);overflow:hidden;pointer-events:none;z-index:2;contain:layout paint;display:none}
+body[data-frame-universe]:is([data-frame-universe="blade"],[data-frame-universe="shadow"],[data-frame-universe="curse"],[data-frame-universe="leaf"])[data-frame-original-motion="on"] #frame-original-atmosphere{display:block}
+#frame-original-atmosphere i{position:absolute;display:block;left:var(--x);top:-14px;width:var(--s);height:var(--s);border-radius:50%;background:#b7caff;opacity:0;box-shadow:0 0 7px #a3b6ff;animation:original-drift var(--t) linear infinite;animation-delay:var(--d)}
+body[data-frame-universe="blade"] #frame-original-atmosphere i{background:#ffbc69;box-shadow:0 0 8px #fb6145;animation-name:original-rise}
+body[data-frame-universe="leaf"] #frame-original-atmosphere i{background:#ffd1da;border-radius:90% 20% 80% 20%;width:calc(var(--s)*1.6);box-shadow:none;animation-name:original-petal}
+body[data-frame-universe="curse"] #frame-original-atmosphere i{background:#7be6dc;box-shadow:0 0 9px #3ee5e0;animation-name:original-rise}
+body[data-frame-universe="curse"][data-frame-section="discover"] #frame-original-atmosphere i{width:1px;height:23px;background:#b2e7fa;box-shadow:none;animation-name:original-rain;animation-duration:1.6s;animation-delay:var(--d)}
+body[data-frame-universe="shadow"][data-frame-section="schedule"] #frame-original-atmosphere i{background:#e8f5ff;box-shadow:none;animation-name:original-petal}
+body:has(#frame-universe-picker:not([hidden])) #frame-original-atmosphere,body:has(#details:not(.hidden)) #frame-original-atmosphere,body:has(dialog[open]) #frame-original-atmosphere{display:none!important}
+@keyframes original-drift{0%{transform:translate3d(0,0,0);opacity:0}15%{opacity:.46}85%{opacity:.35}100%{transform:translate3d(35px,490px,0);opacity:0}}
+@keyframes original-petal{0%{transform:translate3d(0,0,0) rotate(0);opacity:0}15%{opacity:.64}85%{opacity:.5}100%{transform:translate3d(65px,490px,0) rotate(390deg);opacity:0}}
+@keyframes original-rise{0%{transform:translate3d(0,480px,0);opacity:0}18%{opacity:.55}80%{opacity:.35}100%{transform:translate3d(-50px,0,0);opacity:0}}
+@keyframes original-rain{0%{transform:translate3d(0,0,0) rotate(12deg);opacity:0}10%{opacity:.24}90%{opacity:.24}100%{transform:translate3d(-55px,490px,0) rotate(12deg);opacity:0}}
+@media(prefers-reduced-motion:reduce){#frame-original-atmosphere{display:none!important}}

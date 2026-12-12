@@ -30,16 +30,17 @@ function run(out){
  const assets=path.join(out,'assets'),art=extract(source);
  for(const [id,bytes] of Object.entries(art))fs.writeFileSync(path.join(assets,'frame-original-'+id+'.webp'),bytes);
  const bladeSections=['home','discover','schedule','library','settings'];
- for(const section of bladeSections){
-  const image=fs.readFileSync(path.join(__dirname,'../play-original-worlds/blade-'+section+'.webp'));
-  if(image.length<100000||image.toString('ascii',0,4)!=='RIFF'||image.toString('ascii',8,12)!=='WEBP')throw Error('Invalid HD blade scene '+section);
-  fs.writeFileSync(path.join(assets,'frame-original-blade-'+section+'.webp'),image);
-  if(section==='home')fs.writeFileSync(path.join(assets,'frame-original-blade.webp'),image);
+ for(const id of Object.keys(art))for(const section of bladeSections){
+  const image=fs.readFileSync(path.join(__dirname,'../play-original-worlds/'+id+'-'+section+'.webp'));
+  if(image.length<100000||image.toString('ascii',0,4)!=='RIFF'||image.toString('ascii',8,12)!=='WEBP')throw Error('Invalid scene '+id+'/'+section);
+  fs.writeFileSync(path.join(assets,'frame-original-'+id+'-'+section+'.webp'),image);
+  if(section==='home')fs.writeFileSync(path.join(assets,'frame-original-'+id+'.webp'),image);
  }
  const indexPath=path.join(out,'index.html');let html=fs.readFileSync(indexPath,'utf8');
  const names=[...new Set([...html.matchAll(/(?:src|href)="\.\/assets\/([^"?]+\.(?:css|js))/g)].map(m=>m[1]))];
  for(const name of names){
   const p=path.join(assets,name),old=fs.readFileSync(p,'utf8');let next=replaceArt(old,name);
+  if(name.endsWith('.css'))next=next.replace(/url\(["']?\.\/frame-original-(shadow|curse|leaf)\.webp["']?\)/g,(whole)=>'var(--original-scene,'+whole+')');
   if(name==='frame-136-worlds.js')next=next.replace('Demon Slayer World','Crimson Blade').replace('Rule your anime journey alongside the Shadow Monarch.','Explore a violet citadel beyond the mist.').replace('A world of ninjas, bonds and endless determination.','Find peace among blossoms and mountain waterfalls.').replace('A world of blades, demons and unbreakable resolve.','Lantern temples beneath a crimson moon.').replace('A world of curses, sorcerers and overwhelming power.','A fractured city beneath an azure sky.');
   if(name==='frame-144-living-scenes.js')next=next.replace('Enter the Land of Fire','Enter the mountain village');
   if(next!==old)fs.writeFileSync(p,next);
@@ -52,9 +53,18 @@ function run(out){
  'body[data-frame-universe="leaf"] .app::before,body[data-frame-universe="curse"] .app::before{background-size:cover!important;background-position:center 40%!important}\n';
  const sceneCSS=bladeSections.map(section=>'body[data-frame-universe="blade"][data-frame139-theme="blade"][data-frame136-world="blade"][data-frame-section="'+section+'"]{--original-scene:url("./frame-original-blade-'+section+'.webp")!important;--blade-scene:var(--original-scene)!important;--nichirin-art:var(--original-scene)!important;--blade-art-native:1672px!important;--blade-art-ratio:1672/941!important;--blade-position:center top!important}').join('\n')+
  '\nbody[data-frame-universe="blade"][data-frame-section="search"]{--original-scene:url("./frame-original-blade-discover.webp")!important;--blade-scene:var(--original-scene)!important;--nichirin-art:var(--original-scene)!important}';
- fs.writeFileSync(path.join(assets,'frame-original-worlds.css'),css+'\n'+sceneCSS);
- html=html.replace('</head>','<link rel="stylesheet" href="./assets/frame-original-worlds.css?v=145-original2"></head>').replace('BETA · 145 Preview','145 · Original worlds · Blade HD');
- html=html.replace(/((?:src|href)="\.\/assets\/[^"?]+)\?v=[^"]+/g,'$1?v=145-original2');
+ const distinctCSS=['shadow','curse','leaf'].flatMap(id=>[...bladeSections,'search'].map(section=>{
+  const key=section==='search'?'discover':section;
+  const selector='body[data-frame-universe="'+id+'"][data-frame139-theme="'+id+'"][data-frame136-world="'+id+'"][data-frame-section="'+section+'"]';
+  return selector+'{--original-scene:url("./frame-original-'+id+'-'+key+'.webp")!important;--village-scene:var(--original-scene)!important;--curse-scene:var(--original-scene)!important;--frame136-art:var(--original-scene)!important;--frame139-section-art:var(--original-scene)!important;--frame139-cinematic:var(--original-scene)!important}';
+ })).join('\n');
+ const pickerCSS=Object.keys(art).map(id=>'#frame-universe-picker [data-universe="'+id+'"]{--original-scene:url("./frame-original-'+id+'.webp")!important;--frame136-art:var(--original-scene)!important}').join('\n');
+ const shadowCSS='body[data-frame-universe="shadow"][data-frame-section="library"] .app>.frame132-vault-art{background-size:100% 100%,100% 100%,cover!important;background-position:center,center,center!important}';
+ fs.writeFileSync(path.join(assets,'frame-original-worlds.css'),css+'\n'+sceneCSS+'\n'+distinctCSS+'\n'+pickerCSS+'\n'+shadowCSS+'\n'+fs.readFileSync(path.join(__dirname,'../play-original-worlds/atmosphere.css'),'utf8'));
+ fs.copyFileSync(path.join(__dirname,'../play-original-worlds/atmosphere.js'),path.join(assets,'frame-original-atmosphere.js'));
+ html=html.replace('</head>','<link rel="stylesheet" href="./assets/frame-original-worlds.css?v=145-original3"></head>').replace('BETA · 145 Preview','145 · Living worlds');
+ html=html.replace(/((?:src|href)="\.\/assets\/[^"?]+)\?v=[^"]+/g,'$1?v=145-original3');
+ html=html.replace('</body>','<script src="./assets/frame-original-atmosphere.js?v=145-original3"></script></body>');
  fs.writeFileSync(indexPath,html);
  console.log('FRAME 145 original worlds: '+Object.keys(art).join(', ')+'; '+names.length+' original app assets checked.');
 }
