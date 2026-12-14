@@ -24,3 +24,6 @@ node tools/build-village-lighting.cjs frame-preview-output/assets
 
 # Apply original artwork exclusively to the generated, isolated FRAME 145 preview.
 node tools/build-original-worlds.cjs frame-preview-output
+
+# Separate integration branch: apply the independent typed search adapter after artwork build.
+node tools/build-frame-independent-search.cjs frame-preview-output
