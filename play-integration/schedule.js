@@ -88,16 +88,18 @@
   checkbox.type='checkbox';checkbox.id='frame-independent-schedule-toggle';label.append(checkbox,doc.createTextNode(' Try independent TVmaze calendar (beta)'));
   filter.before(label);
   const panel=make('div');panel.id='frame-independent-schedule';panel.setAttribute('aria-label','TVmaze airing calendar');
-  const note=make('p','TVmaze may miss some anime. Episode numbers follow TVmaze seasons; My anime only is available in the original calendar until exact season links are verified.');
+  const note=make('p','TVmaze coverage may be incomplete. Connect saved seasons to see their FRAME episode numbers and personalize the calendar.');
+  const links=window.FrameIndependentLinks.browser(),personal=make('label',null,'frame108-filter'),personalFilter=make('input');
+  personalFilter.type='checkbox';personalFilter.id='frame-tvmaze-my-anime';personal.append(personalFilter,doc.createTextNode(' My anime only · confirmed links'));
   const status=make('p');status.setAttribute('role','status');status.setAttribute('aria-live','polite');
   const rows=make('div'),source=make('small');
   const credit=make('a','TVmaze');credit.href='https://www.tvmaze.com/';credit.target='_blank';credit.rel='noopener noreferrer';
   const license=make('a','CC BY-SA');license.href='https://creativecommons.org/licenses/by-sa/4.0/';license.target='_blank';license.rel='noopener noreferrer';
   source.append(doc.createTextNode('Source: '),credit,doc.createTextNode(' · '),license,doc.createTextNode(' · Local times where known; streaming availability not guaranteed.'));
-  panel.append(note,status,rows,source);legacySource.after(panel);
+  panel.append(note,personal);links.mountManager(panel);panel.append(status,rows,source);legacySource.after(panel);
   function hide(el,hidden){el.hidden=hidden;if(hidden)el.style.setProperty('display','none','important');else el.style.removeProperty('display')}
-  let generation=0,loader=null;
-  function change(){hide(panel,!checkbox.checked);for(const el of [filter,output,legacySource])hide(el,checkbox.checked);if(!checkbox.checked)cancel();onChange()}
+  let generation=0,loader=null,lastResult=null,lastOffset=0;
+  function change(){hide(panel,!checkbox.checked);for(const el of [filter,output,legacySource])hide(el,checkbox.checked);if(!checkbox.checked)cancel();else links.ready().catch(()=>{});onChange()}
   hide(panel,true);checkbox.addEventListener('change',change);
   const dayFormat=new Intl.DateTimeFormat(undefined,{weekday:'long',month:'short',day:'numeric'});
   const timeFormat=new Intl.DateTimeFormat(undefined,{hour:'numeric',minute:'2-digit'});
@@ -107,31 +109,34 @@
    rows.querySelectorAll('[data-frame-independent-time]').forEach(el=>{el.textContent=countdown(Number(el.dataset.frameIndependentTime))});
   }
   function render(result,offset){
-   rows.replaceChildren();let last='';
-   for(const e of result.rows){
+   lastResult=result;lastOffset=offset;rows.replaceChildren();let last='';
+   const active=links.current(),shown=result.rows.map(e=>({e,matched:window.FrameIndependentLinks.matchEpisode(e,active)})).filter(x=>!personalFilter.checked||x.matched);
+   for(const {e,matched} of shown){
     if(e.day!==last){rows.append(make('h2',dayLabel(e.day)));last=e.day}
     const row=make('article',null,'frame108-airing'),copy=make('div');
-    const title=make('strong',e.title),info=make('small','Season '+e.season+' · Episode '+e.number+(e.time!==null?' · '+timeFormat.format(new Date(e.time)):''));
+    const title=make('strong',e.title),info=make('small','Season '+e.season+' · Episode '+e.number+(e.time!==null?' · '+timeFormat.format(new Date(e.time)):'')+(matched?' · In My List · FRAME E'+matched.episode:''));
     const time=make('small',countdown(e.time));if(e.time!==null)time.dataset.frameIndependentTime=String(e.time);
     copy.append(title,info,time);row.append(copy);
     const search=make('button','Search');search.type='button';search.onclick=()=>{nav.querySelector('[data-nav="discover"]').click();input.value=e.title;input.dispatchEvent(new Event('input',{bubbles:true}))};
     row.append(search);rows.append(row);
    }
-   status.textContent=result.failed===result.total?'TVmaze is unavailable.':result.failed?'Partial TVmaze data · some dates or sources could not load.':result.rows.length?result.rows.length+' listed episodes · TVmaze coverage only.':'No anime listings reported by TVmaze for this week.';
+   status.textContent=result.failed===result.total?'TVmaze is unavailable.':result.failed?'Partial TVmaze data · some dates or sources could not load.':personalFilter.checked?(shown.length?shown.length+' linked episodes this week.':active.length?'No confirmed linked episodes listed this week.':'No confirmed season links yet. Open Manage TVmaze season links.'):(result.rows.length?result.rows.length+' listed episodes · TVmaze coverage only.':'No anime listings reported by TVmaze for this week.');
    if(result.failed){const retry=make('button','Retry');retry.type='button';retry.onclick=()=>load(offset);status.append(doc.createTextNode(' '),retry)}
    tick();
   }
   async function load(offset){
-   const token=++generation;rows.replaceChildren();status.textContent='Loading TVmaze listings…';
+   const token=++generation;lastResult=null;rows.replaceChildren();status.textContent='Loading TVmaze listings…';
    const start=new Date();start.setHours(0,0,0,0);start.setDate(start.getDate()+offset);
    const key=D.dateKey(start),end=D.shiftDate(key,WEEK-1);
    range.textContent=dayLabel(key)+' – '+dayLabel(end);
-   if(!loader)loader=createLoader(createProvider((url,opts)=>fetch(url,opts)));
+   if(!loader)loader=createLoader(createProvider(links.fetchTV));
    try{
     const result=await loader.load(key,{cancelled:()=>generation!==token||!checkbox.checked,onDay:(n,total)=>{if(generation===token)status.textContent='Checking TVmaze listings '+n+' / '+total+'…'}});
     if(result&&generation===token&&checkbox.checked)render(result,offset);
    }catch{if(generation===token&&checkbox.checked){status.textContent='TVmaze could not load. ';const retry=make('button','Retry');retry.type='button';retry.onclick=()=>load(offset);status.append(retry)}}
   }
+  const refresh=()=>{if(checkbox.checked&&lastResult)render(lastResult,lastOffset)};
+  personalFilter.addEventListener('change',refresh);links.subscribe(refresh);
   return {enabled:()=>checkbox.checked,load,cancel,tick};
  }
  return {weekRows,countdown,createLoader,filterScheduleData,createProvider,mount};

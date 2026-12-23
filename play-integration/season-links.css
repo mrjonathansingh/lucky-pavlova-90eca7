@@ -1,0 +1,12 @@
+/* Only the new API controls; do not override existing worlds or navigation. */
+#frame-tvmaze-season-links{margin:10px 0 16px;padding:12px;border:1px solid var(--frame136-edge,#346474);border-radius:12px;background:#0b151fe8;color:#eef6fa;max-width:100%;box-sizing:border-box}
+#frame-tvmaze-season-links summary{cursor:pointer;font-weight:700}
+#frame-tvmaze-season-links p{font-size:13px;line-height:1.45}
+#frame-tvmaze-season-links select,#frame-tvmaze-season-links input{display:block;width:100%;padding:9px;margin:5px 0 9px;border:1px solid #527180;background:#14212c;color:#eef6fa;border-radius:8px;box-sizing:border-box;min-width:0}
+#frame-tvmaze-season-links label{display:block;font-size:13px;margin:8px 0}
+#frame-tvmaze-season-links button{margin:3px 0 8px;white-space:normal!important}
+#frame-tvmaze-season-links [hidden]{display:none!important}
+#frame-tvmaze-alerts{margin-top:18px;border-top:1px solid #607080;padding-top:12px}
+#frame-tvmaze-alerts h2{font-size:17px;margin-bottom:10px}
+#frame-tvmaze-alerts [role=status],#frame-tvmaze-alerts p{font-size:13px;line-height:1.4}
+#frame-tvmaze-alerts .frame134-actions{flex-wrap:wrap}

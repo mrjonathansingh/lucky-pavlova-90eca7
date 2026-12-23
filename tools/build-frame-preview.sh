@@ -30,3 +30,6 @@ node tools/build-frame-independent-search.cjs frame-preview-output
 
 # Optional independent schedule; generated preview only, with original schedule retained.
 node tools/build-frame-independent-schedule.cjs frame-preview-output
+
+# Isolated confirmed season links and in-app TVmaze alert experiment.
+node tools/build-frame-season-links.cjs frame-preview-output
