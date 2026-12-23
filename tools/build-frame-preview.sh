@@ -27,3 +27,6 @@ node tools/build-original-worlds.cjs frame-preview-output
 
 # Separate integration branch: apply the independent typed search adapter after artwork build.
 node tools/build-frame-independent-search.cjs frame-preview-output
+
+# Optional independent schedule; generated preview only, with original schedule retained.
+node tools/build-frame-independent-schedule.cjs frame-preview-output
