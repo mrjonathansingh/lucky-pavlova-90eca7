@@ -66,7 +66,7 @@
    const time=Date.parse(e.airstamp),m=matchEpisode(e,links);
    if(!m||!Number.isFinite(time)||time>now||time<now-48*3600000||time<=Math.max(state.since,m.link.confirmedAt))continue;
    const a=m.link.identity.saved;
-   if(!activeStatuses.has(a.status)||a.releaseStatus==='FINISHED'||!Number.isFinite(Number(a.watched))||Math.max(0,Math.floor(Number(a.watched)))>=m.episode)continue;
+   if(!activeStatuses.has(a.status)||!Number.isFinite(Number(a.watched))||Math.max(0,Math.floor(Number(a.watched)))>=m.episode)continue;
    const key=JSON.stringify([m.link.key,m.episode]);if(seen.has(key))continue;
    seen.add(key);items.push({key,title:m.link.title,episode:m.episode,time,read:false});
   }
@@ -95,7 +95,7 @@
   if(singleton)return singleton;
   let storage;try{storage=window.localStorage}catch{storage={getItem:()=>null,setItem:()=>{throw Error('Local storage unavailable')}}}
   const fetchTV=createFetchGate((url,opts)=>fetch(url,opts)),tv=D.makeTVmaze(fetchTV),listeners=new Set();
-  let catalogIndex=null,readyPromise=null,links=cleanLinks(read(storage,LINKS,[])),alerts=cleanAlerts(read(storage,ALERTS,{})),legacyEnabled=true,alertUI=null,busy=false,lastCheck=0,error='',generation=0;
+  let catalogIndex=null,readyPromise=null,links=cleanLinks(read(storage,LINKS,[])),alerts=cleanAlerts(read(storage,ALERTS,{})),legacyEnabled=true,alertUI=null,busy=false,lastCheck=0,error='',generation=0,alertCursor=0;
   const library=()=>read(storage,LIB,[]);
   const current=()=>activeLinks(catalogIndex,library(),links);
   const notify=()=>{for(const fn of listeners)try{fn()}catch{};paintAlerts();window.dispatchEvent(new CustomEvent('frame:alerts-changed',{detail:window.frame134AlertSummary?.()||summary()}))};
@@ -123,13 +123,13 @@
    function identity(){return entries.find(a=>a.id===saved.value)}
    function drawSaved(){
     const old=saved.value;entries=savedIdentities(catalogIndex,library());options(saved,entries.map(a=>[a.id,a.saved.title||a.row.title]),entries.length?'Choose a saved season':'No eligible saved TV/ONA seasons');
-    if(entries.some(a=>a.id===old))saved.value=old;else{reset();query.value=''}
+    if(entries.some(a=>a.id===old))saved.value=old;else{reset();query.value='';if(old)status.textContent=entries.length?'Choose a saved season to match.':'No eligible saved seasons. Save a TV or ONA anime in My List first.'}
     find.disabled=!entries.length||!saved.value;
     linked.replaceChildren();
     for(const m of cleanLinks(links)){
      const row=el('article',null,'frame108-airing'),copy=el('div');
      copy.append(el('strong',m.title),el('small',m.showTitle+' · S'+m.season+' E'+m.from+'–'+m.to+' → FRAME E'+m.localFrom+'–'+(m.localFrom+m.to-m.from)));
-     row.append(copy,btn('Remove',()=>{try{persistLinks(links.filter(x=>!(x.key===m.key&&x.showId===m.showId&&x.season===m.season&&x.from===m.from)))}catch(e){status.textContent=e.message}}));linked.append(row);
+     row.append(copy,btn('Remove',()=>{try{persistLinks(links.filter(x=>!(x.key===m.key&&x.showId===m.showId&&x.season===m.season&&x.from===m.from)));status.textContent='Season link removed.'}catch(e){status.textContent=e.message}}));linked.append(row);
     }
    }
    async function search(){
@@ -197,8 +197,9 @@
    busy=true;error='';lastCheck=Date.now();paintAlerts();const token=generation,since=alerts.since;
    try{
     await ready();if(token!==generation||!alerts.enabled||legacyEnabled)return;
-    const active=current().filter(m=>activeStatuses.has(m.identity.saved.status)&&m.identity.saved.releaseStatus!=='FINISHED');
-    const ids=[...new Set(active.map(m=>m.showId))].slice(0,40);
+    const active=current().filter(m=>activeStatuses.has(m.identity.saved.status));
+    const allIds=[...new Set(active.map(m=>m.showId))],ids=allIds.length<=40?allIds:Array.from({length:40},(_,i)=>allIds[(alertCursor+i)%allIds.length]);
+    if(allIds.length)alertCursor=(alertCursor+ids.length)%allIds.length;
     if(!ids.length){error='No confirmed active seasons to check. Link an anime in Schedule.';return}
     const data=[];let failures=0;
     for(const id of ids){if(token!==generation||!alerts.enabled||legacyEnabled||document.hidden)return;
@@ -207,7 +208,7 @@
     // Re-read library and links after network calls; never alert from stale progress or removed links.
     const found=alertItems(data,current(),alerts,Date.now());
     persistAlerts({...alerts,seen:[...found.map(e=>e.key),...alerts.seen].slice(0,1000),items:[...found,...alerts.items].slice(0,100)});
-    error=failures?'Some confirmed seasons could not be checked.':'Checked '+ids.length+' linked TVmaze series.'+(new Set(active.map(m=>m.showId)).size>40?' Preview checks at most 40 per run.':'');
+    error=failures?'Some confirmed seasons could not be checked.':'Checked '+ids.length+' linked TVmaze series.'+(allIds.length>40?' Remaining series are checked in later batches.':'');
    }catch{error='Independent airing data unavailable. Try again later.'}
    finally{busy=false;paintAlerts()}
   }

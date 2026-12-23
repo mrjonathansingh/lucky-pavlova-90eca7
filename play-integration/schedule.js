@@ -120,7 +120,7 @@
     const search=make('button','Search');search.type='button';search.onclick=()=>{nav.querySelector('[data-nav="discover"]').click();input.value=e.title;input.dispatchEvent(new Event('input',{bubbles:true}))};
     row.append(search);rows.append(row);
    }
-   status.textContent=result.failed===result.total?'TVmaze is unavailable.':result.failed?'Partial TVmaze data · some dates or sources could not load.':personalFilter.checked?(shown.length?shown.length+' linked episodes this week.':active.length?'No confirmed linked episodes listed this week.':'No confirmed season links yet. Open Manage TVmaze season links.'):(result.rows.length?result.rows.length+' listed episodes · TVmaze coverage only.':'No anime listings reported by TVmaze for this week.');
+   status.textContent=result.failed===result.total?'TVmaze is unavailable.':result.failed?'Partial TVmaze data · some dates or sources could not load.':personalFilter.checked?(shown.length?shown.length+' linked episode'+(shown.length===1?'':'s')+' this week.':active.length?'No confirmed linked episodes listed this week.':'No confirmed season links yet. Open Manage TVmaze season links.'):(result.rows.length?result.rows.length+' listed episodes · TVmaze coverage only.':'No anime listings reported by TVmaze for this week.');
    if(result.failed){const retry=make('button','Retry');retry.type='button';retry.onclick=()=>load(offset);status.append(doc.createTextNode(' '),retry)}
    tick();
   }

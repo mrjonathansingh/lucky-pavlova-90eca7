@@ -50,6 +50,7 @@ test('alerts depend only on confirmed range, opt-in and confirmation time, curre
  assert.equal(L.alertItems(data,active,state,now+49*3600000).length,0);
  assert.equal(L.alertItems(data,L.activeLinks(index,lib.map(a=>({...a,watched:3})),linked),state,now).length,0);
  assert.equal(L.alertItems(data,L.activeLinks(index,lib.map(a=>({...a,status:'Completed'})),linked),state,now).length,0);
+ assert.equal(L.alertItems(data,L.activeLinks(index,lib.map(a=>({...a,releaseStatus:'FINISHED'})),linked),state,now).length,2); // do not miss a newly scheduled finale merely because the catalog marks the series finished
  assert.equal(L.alertItems(data,L.activeLinks(index,lib,[{...linked[0],confirmedAt:now}]),state,now).length,0);
 });
 test('fetch gate serializes provider traffic and stops following a 429',async()=>{
