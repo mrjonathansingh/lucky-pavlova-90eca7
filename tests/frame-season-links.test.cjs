@@ -72,6 +72,6 @@ test('generated alert hook preserves original alert provider, native bridge, and
  for(const needle of ['frame134_alerts_v1','frame_fresh_library_v1','https://graphql.anilist.co','FRAMEAndroidAlerts','syncNative(state.enabled)'])assert.ok(patched.includes(needle),needle);
  assert.ok(patched.includes('independent.mountAlerts(panel)'));assert.ok(patched.includes('independent.setLegacyEnabled(state.enabled)'));
  const html='<head></head>145.1 · API beta<script src="./assets/frame-independent-search.js?v=1"></script><script src="./assets/frame-independent-schedule.js?v=145-api2"></script><script src="./assets/frame-134-alerts.js?v=145-original3"></script>';
- const output=B.patchHTML(html);assert.ok(output.includes('145.2 · API beta'));
+ const output=B.patchHTML(html);assert.ok(output.includes('145.3 · API beta'));
  assert.ok(output.indexOf('frame-independent-links.js')<output.indexOf('frame-independent-schedule.js'));assert.ok(output.indexOf('frame-independent-links.js')<output.indexOf('frame-134-alerts.js'));
 });

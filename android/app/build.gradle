@@ -9,6 +9,14 @@ android {
         targetSdk 35
         versionCode 138
         versionName '138.0'
+        manifestPlaceholders = [frameAppLabel: 'FRAME']
+        // Opt-in CI-only side-by-side preview. Production ID, version and signing remain unchanged.
+        if (project.hasProperty('frameApi4Preview')) {
+            applicationId 'app.frame.anime.api4beta'
+            versionCode 14503
+            versionName '145.3-beta'
+            manifestPlaceholders = [frameAppLabel: 'FRAME API Beta']
+        }
     }
     // Only sign production/release APKs when the owner supplies a persistent
     // keystore through encrypted GitHub Actions secrets. Never commit keys.

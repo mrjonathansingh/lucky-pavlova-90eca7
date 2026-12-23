@@ -100,10 +100,29 @@ public class MainActivity extends Activity {
                     if (web == null) return;
                     Uri here=Uri.parse(web.getUrl()==null?"":web.getUrl());
                     if (!"https".equalsIgnoreCase(here.getScheme()) || !SITE_HOST.equalsIgnoreCase(here.getHost()) || here.getPath()==null || !here.getPath().startsWith(SITE_PATH)) return;
-                    if (!FrameEpisodeAlertJob.configure(MainActivity.this,json)) return;
+                    synchronized (FrameTvmazeAlertJob.LOCK) {
+                        try {
+                            if (json==null || json.length()>100000) return;
+                            if (new org.json.JSONObject(json).optBoolean("enabled",false))
+                                FrameTvmazeAlertJob.disable(MainActivity.this);
+                        } catch (Exception invalid) { return; }
+                        if (!FrameEpisodeAlertJob.configure(MainActivity.this,json)) return;
+                    }
                     if (prompt && android.os.Build.VERSION.SDK_INT>=33 &&
                         checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS)!=android.content.pm.PackageManager.PERMISSION_GRANTED)
                         requestPermissions(new String[]{android.Manifest.permission.POST_NOTIFICATIONS},1340);
+                });
+            }
+            @JavascriptInterface public void configureTVmaze(String json, boolean prompt) {
+                runOnUiThread(() -> {
+                    if (web == null) return;
+                    Uri here=Uri.parse(web.getUrl()==null?"":web.getUrl());
+                    if (!"https".equalsIgnoreCase(here.getScheme()) || !SITE_HOST.equalsIgnoreCase(here.getHost()) || here.getPath()==null || !here.getPath().startsWith(SITE_PATH)) return;
+                    boolean ok=FrameTvmazeAlertJob.configure(MainActivity.this,json);
+                    web.evaluateJavascript("window.dispatchEvent(new CustomEvent('frame:tvmaze-native',{detail:{accepted:"+ok+"}}))",null);
+                    if (ok && prompt && android.os.Build.VERSION.SDK_INT>=33 &&
+                        checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS)!=android.content.pm.PackageManager.PERMISSION_GRANTED)
+                        requestPermissions(new String[]{android.Manifest.permission.POST_NOTIFICATIONS},1453);
                 });
             }
         }, "FRAMEAndroidAlerts");

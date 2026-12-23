@@ -120,7 +120,10 @@ public class FrameEpisodeAlertJob extends JobService {
                 JSONObject title=media.optJSONObject("title");
                 String name=title==null?"Anime":title.optString("english","");
                 if(name.isEmpty()||"null".equals(name))name=title==null?"Anime":title.optString("romaji","Anime");
-                notifyEpisode(name,ep,key);
+                synchronized(FrameTvmazeAlertJob.LOCK){
+                    if(Thread.currentThread().isInterrupted()||!p.getBoolean("enabled",false)||p.getLong("since",0)!=since||!permitted())return;
+                    notifyEpisode(name,ep,key);
+                }
                 seen.add(key);
                 // A bounded per-opt-in ledger avoids repeated phone alerts.
                 if(seen.size()>4000)seen.remove(seen.iterator().next());

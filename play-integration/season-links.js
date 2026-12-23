@@ -72,6 +72,13 @@
   }
   return items.sort((a,b)=>b.time-a.time);
  }
+ // Send only confirmed, active, mapped ranges and current watched counts.
+ function nativePayload(active,state,legacy){
+  const enabled=state.enabled===true&&positive(state.since)&&!legacy;
+  const links=!enabled?[]:active.filter(m=>activeStatuses.has(m.identity.saved.status)&&Number.isFinite(Number(m.identity.saved.watched))&&[m.showId,m.season,m.from,m.to,m.localFrom].every(n=>positive(n)&&n<=2147483647))
+   .map(m=>({key:m.key,title:m.title,showId:m.showId,season:m.season,from:m.from,to:m.to,localFrom:m.localFrom,confirmedAt:m.confirmedAt,watched:Math.min(2147483647,Math.max(0,Math.floor(Number(m.identity.saved.watched))))}));
+  return {enabled,since:state.since,links};
+ }
  function cleanAlerts(raw){
   const valid=x=>x&&typeof x.key==='string'&&x.key.length<1200&&typeof x.title==='string'&&positive(x.episode)&&positive(x.time);
   return {enabled:raw?.enabled===true&&positive(raw?.since),since:positive(raw?.since)?raw.since:0,seen:Array.isArray(raw?.seen)?raw.seen.filter(x=>typeof x==='string').slice(0,1000):[],items:Array.isArray(raw?.items)?raw.items.filter(valid).slice(0,100).map(x=>({...x,read:x.read===true})):[]};
@@ -95,11 +102,27 @@
   if(singleton)return singleton;
   let storage;try{storage=window.localStorage}catch{storage={getItem:()=>null,setItem:()=>{throw Error('Local storage unavailable')}}}
   const fetchTV=createFetchGate((url,opts)=>fetch(url,opts)),tv=D.makeTVmaze(fetchTV),listeners=new Set();
-  let catalogIndex=null,readyPromise=null,links=cleanLinks(read(storage,LINKS,[])),alerts=cleanAlerts(read(storage,ALERTS,{})),legacyEnabled=true,alertUI=null,busy=false,lastCheck=0,error='',generation=0,alertCursor=0;
+  let catalogIndex=null,readyPromise=null,links=cleanLinks(read(storage,LINKS,[])),alerts=cleanAlerts(read(storage,ALERTS,{})),legacyEnabled=true,alertUI=null,busy=false,lastCheck=0,error='',generation=0,alertCursor=0,nativeAccepted=null,nativePrompt=false;
   const library=()=>read(storage,LIB,[]);
   const current=()=>activeLinks(catalogIndex,library(),links);
-  const notify=()=>{for(const fn of listeners)try{fn()}catch{};paintAlerts();window.dispatchEvent(new CustomEvent('frame:alerts-changed',{detail:window.frame134AlertSummary?.()||summary()}))};
+  const notify=()=>{syncNative();for(const fn of listeners)try{fn()}catch{};paintAlerts();window.dispatchEvent(new CustomEvent('frame:alerts-changed',{detail:window.frame134AlertSummary?.()||summary()}))};
   function ready(){if(!readyPromise)readyPromise=window.FrameIndependentSearch.catalog().then(d=>{catalogIndex=d.index;notify();return catalogIndex}).catch(e=>{readyPromise=null;throw e});return readyPromise}
+  const native=()=>typeof window.FRAMEAndroidAlerts?.configureTVmaze==='function'?window.FRAMEAndroidAlerts:null;
+  function syncNative(prompt=false){
+   const bridge=native();if(!bridge)return;
+   if(prompt)nativePrompt=true;
+   if(alerts.enabled&&!legacyEnabled&&!catalogIndex){
+    // Never continue a stale native watch list while exact catalog identity is unresolved.
+    try{bridge.configureTVmaze(JSON.stringify({enabled:false,since:alerts.since,links:[]}),false)}catch{}
+    ready().catch(()=>{nativeAccepted=false;paintAlerts()});return;
+   }
+   const payload=nativePayload(current(),alerts,legacyEnabled),raw=JSON.stringify(payload);
+   try{
+    if(raw.length>350000){bridge.configureTVmaze(JSON.stringify({enabled:false,links:[]}),false);nativeAccepted=false;return}
+    bridge.configureTVmaze(raw,payload.enabled&&nativePrompt);nativePrompt=false;
+   }catch{nativeAccepted=false}
+  }
+  window.addEventListener('frame:tvmaze-native',e=>{nativeAccepted=e.detail?.accepted===true;paintAlerts()});
   const el=(tag,text,cls)=>{const a=document.createElement(tag);if(text!=null)a.textContent=text;if(cls)a.className=cls;return a};
   const btn=(text,fn)=>{const a=el('button',text);a.type='button';a.addEventListener('click',fn);return a};
   const options=(select,values,placeholder)=>{select.replaceChildren();const first=el('option',placeholder);first.value='';select.append(first);for(const [value,label] of values){const o=el('option',label);o.value=String(value);select.append(o)}};
@@ -181,14 +204,14 @@
   function setLegacyEnabled(value){
    const next=!!value;if(legacyEnabled===next&&!(next&&alerts.enabled))return;legacyEnabled=next;
    if(next&&alerts.enabled){alerts.enabled=false;generation++;write(storage,ALERTS,alerts)}
-   paintAlerts();
+   syncNative();paintAlerts();
   }
   function persistAlerts(next){if(!write(storage,ALERTS,next))throw Error('Local alert storage unavailable');alerts=next;notify()}
   function paintAlerts(){
    if(!alertUI||!alertUI.section.isConnected)return;
    const {toggle,status,rows,check}=alertUI;toggle.checked=alerts.enabled&&!legacyEnabled;toggle.disabled=legacyEnabled;
    check.disabled=!alerts.enabled||legacyEnabled||busy;
-   status.textContent=legacyEnabled?'Turn off original AniList alerts before enabling TVmaze alerts.':!alerts.enabled?'Off. Link saved seasons in Schedule first.':busy?'Checking confirmed seasons…':error||'Checks every 15 minutes while FRAME is open. No Android background or browser push.';
+   status.textContent=legacyEnabled?'Turn off original AniList alerts before enabling TVmaze alerts.':!alerts.enabled?'Off. Link saved seasons in Schedule first.':busy?'Checking confirmed seasons…':(error?error+' ':'')+(native()?nativeAccepted===false?'Android background setup unsuccessful; in-app checks remain available.':nativeAccepted===true?(nativePayload(current(),alerts,legacyEnabled).links.length?'Android background checks requested hourly (system timing varies). Allow phone notifications.':'No eligible confirmed links for Android background checks.'):'Setting up Android background checks…':'Checks every 15 minutes while FRAME is open. No Android background or browser push.');
    rows.replaceChildren();if(!alerts.items.length)rows.append(el('p','No TVmaze episode alerts yet.'));
    for(const item of alerts.items){const row=el('article',null,'frame134-alert-row'+(item.read?'':' unread'));row.append(el('strong',item.title),el('small','Episode '+item.episode+' · scheduled time passed · '+new Date(item.time).toLocaleString()));rows.append(row)}
   }
@@ -216,19 +239,19 @@
    const inner=panel.querySelector('.frame134-panel');if(!inner)return;
    const section=el('section');section.id='frame-tvmaze-alerts';
    const title=el('h2','TVmaze alerts (beta)'),label=el('label',null,'frame134-toggle'),copy=el('span'),toggle=el('input');toggle.type='checkbox';toggle.setAttribute('aria-label','Enable TVmaze alerts');
-   copy.append(el('strong','Independent episode alerts'),el('small','Confirmed season links only · in-app while open'));label.append(copy,toggle);
+   copy.append(el('strong','Independent episode alerts'),el('small',native()?'Confirmed season links only · Android background beta':'Confirmed season links only · in-app while open'));label.append(copy,toggle);
    const status=el('p');status.setAttribute('role','status');const actions=el('div',null,'frame134-actions'),check=btn('Check TVmaze now',()=>checkAlerts(true)),rows=el('div');
    actions.append(check,btn('Mark TVmaze alerts read',()=>{try{persistAlerts({...alerts,items:alerts.items.map(x=>({...x,read:true}))})}catch{error='Local alert storage unavailable';paintAlerts()}}));
    section.append(title,label,status,actions,rows);inner.append(section);alertUI={section,toggle,status,rows,check};
-   toggle.addEventListener('change',()=>{if(legacyEnabled){paintAlerts();return}generation++;try{persistAlerts({...alerts,enabled:toggle.checked,since:toggle.checked?Date.now():alerts.since});if(toggle.checked)checkAlerts(true)}catch{error='Local alert storage unavailable';paintAlerts()}});
+   toggle.addEventListener('change',()=>{if(legacyEnabled){paintAlerts();return}generation++;try{persistAlerts({...alerts,enabled:toggle.checked,since:toggle.checked?Date.now():alerts.since});if(toggle.checked){syncNative(true);checkAlerts(true)}}catch{error='Local alert storage unavailable';paintAlerts()}});
    paintAlerts();if(alerts.enabled&&!legacyEnabled)checkAlerts();
   }
   window.addEventListener('frame:library-updated',()=>{generation++;notify()});
   window.addEventListener('storage',e=>{if(e.key===LIB||e.key===LINKS||e.key===ALERTS){links=cleanLinks(read(storage,LINKS,[]));alerts=cleanAlerts(read(storage,ALERTS,{}));generation++;notify()}});
-  document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkAlerts()});
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden){syncNative();checkAlerts()}});
   setInterval(()=>checkAlerts(),15*60000);setTimeout(()=>checkAlerts(),12000);
-  singleton={ready,current,subscribe(fn){listeners.add(fn);return()=>listeners.delete(fn)},mountManager,mountAlerts,setLegacyEnabled,combined,fetchTV};
+  singleton={ready,current,subscribe(fn){listeners.add(fn);return()=>listeners.delete(fn)},mountManager,mountAlerts,setLegacyEnabled,combined,fetchTV,syncNative};
   return singleton;
  }
- return {cleanLinks,savedIdentities,activeLinks,matchEpisode,suggestion,validateRange,confirmRange,alertItems,cleanAlerts,createFetchGate,browser};
+ return {cleanLinks,savedIdentities,activeLinks,matchEpisode,suggestion,validateRange,confirmRange,alertItems,cleanAlerts,nativePayload,createFetchGate,browser};
 });
