@@ -15,7 +15,11 @@ function compact(raw){
  const aliases=[...new Set((Array.isArray(raw.synonyms)?raw.synonyms:[]).filter(v=>typeof v==='string'&&v.trim()&&v.length<=300))];
  const sources=[...new Set((Array.isArray(raw.sources)?raw.sources:[]).filter(v=>typeof v==='string'&&v.startsWith('https://')))];
  const ids=[...new Set(sources.map(sourceId).filter(Boolean))].sort();
- return {title:raw.title.slice(0,300),aliases,type:String(raw.type||'UNKNOWN'),episodes:Number.isSafeInteger(raw.episodes)&&raw.episodes>0?raw.episodes:null,status:String(raw.status||'UNKNOWN'),year:Number.isSafeInteger(raw.animeSeason?.year)?raw.animeSeason.year:null,season:String(raw.animeSeason?.season||''),ids,sources,tags:(Array.isArray(raw.tags)?raw.tags:[]).filter(x=>typeof x==='string').slice(0,60)};
+ const strings=(a,limit)=>[...new Set((Array.isArray(a)?a:[]).filter(x=>typeof x==='string'&&x.trim()&&x.length<=300))].slice(0,limit);
+ const score=raw.score?.arithmeticGeometricMean;
+ const duration=raw.duration?.unit==='SECONDS'&&Number.isSafeInteger(raw.duration.value)&&raw.duration.value>0?raw.duration.value:null;
+ const relatedIds=[...new Set((Array.isArray(raw.relatedAnime)?raw.relatedAnime:[]).map(sourceId).filter(Boolean))].slice(0,300);
+ return {score:typeof score==='number'&&Number.isFinite(score)&&score>=1&&score<=10?score:null,duration,studios:strings(raw.studios,30),relatedIds,title:raw.title.slice(0,300),aliases,type:String(raw.type||'UNKNOWN'),episodes:Number.isSafeInteger(raw.episodes)&&raw.episodes>0?raw.episodes:null,status:String(raw.status||'UNKNOWN'),year:Number.isSafeInteger(raw.animeSeason?.year)?raw.animeSeason.year:null,season:String(raw.animeSeason?.season||''),ids,sources,tags:(Array.isArray(raw.tags)?raw.tags:[]).filter(x=>typeof x==='string').slice(0,60)};
 }
 function createIndex(rows){
  if(!Array.isArray(rows))throw Error('Invalid catalog');
@@ -25,7 +29,7 @@ function createIndex(rows){
   const entry={row,keys:[row.title,...row.aliases].map(normalize).filter(Boolean)};entries.push(entry);
   for(const id of row.ids){const group=byId.get(id)||[];group.push(row);byId.set(id,group)}
  }
- return {count:entries.length,lookupLegacy(id){const k=oldId(id),matches=k?byId.get(k)||[]:[];return matches.length===1?{status:'matched',row:matches[0]}:{status:matches.length?'ambiguous':'missing',row:null}},search(query,limit=30){
+ return {count:entries.length,rows:()=>entries.map(e=>e.row),lookupSource(id){const matches=byId.get(id)||[];return matches.length===1?matches[0]:null},lookupLegacy(id){const k=oldId(id),matches=k?byId.get(k)||[]:[];return matches.length===1?{status:'matched',row:matches[0]}:{status:matches.length?'ambiguous':'missing',row:null}},search(query,limit=30){
   const q=normalize(query);if(q.length<2)return [];const words=q.split(' '),found=[];
   for(const e of entries){let score=0;for(const k of e.keys){if(k===q)score=Math.max(score,100);else if(k.startsWith(q))score=Math.max(score,80);else if(k.includes(q))score=Math.max(score,60);else if(words.every(w=>k.includes(w)))score=Math.max(score,40)}if(score)found.push({row:e.row,score})}
   return found.sort((a,b)=>b.score-a.score||a.row.title.localeCompare(b.row.title)||(a.row.year||0)-(b.row.year||0)).slice(0,Math.max(1,Math.min(100,limit))).map(x=>x.row)

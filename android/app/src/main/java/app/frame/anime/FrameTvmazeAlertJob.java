@@ -92,6 +92,20 @@ public final class FrameTvmazeAlertJob extends JobService {
             }catch(Exception e){disable(c);return false;}
         }
     }
+    static boolean testNotification(Context c){
+        try{
+            NotificationManager nm=c.getSystemService(NotificationManager.class);
+            if(nm==null||!nm.areNotificationsEnabled())return false;
+            if(Build.VERSION.SDK_INT>=26){
+                nm.createNotificationChannel(new NotificationChannel(CHANNEL,"TVmaze episode alerts (beta)",NotificationManager.IMPORTANCE_DEFAULT));
+                if(nm.getNotificationChannel(CHANNEL).getImportance()==NotificationManager.IMPORTANCE_NONE)return false;
+            }
+            Notification.Builder b=Build.VERSION.SDK_INT>=26?new Notification.Builder(c,CHANNEL):new Notification.Builder(c);
+            b.setSmallIcon(android.R.drawable.ic_dialog_info).setContentTitle("FRAME notification test")
+                .setContentText("Device notifications work. This is a test, not an episode alert.").setAutoCancel(true);
+            nm.notify("frame-test",14600,b.build());return true;
+        }catch(Exception unavailable){return false;}
+    }
     private boolean permitted(){
         NotificationManager nm=getSystemService(NotificationManager.class);
         if(nm==null||!nm.areNotificationsEnabled()||(Build.VERSION.SDK_INT>=33&&checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)!=PackageManager.PERMISSION_GRANTED))return false;

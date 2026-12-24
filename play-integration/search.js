@@ -40,5 +40,5 @@ async function previewCovers(digest){
  return coverPromise;
 }
 async function search(q,p=1){const data=await catalog();const enabled=typeof document!=='undefined'&&document.getElementById('frame-independent-cover-toggle')?.checked;const covers=enabled?await previewCovers(data.digest):null;return searchPage(data.index,q,p,covers)}
-return {search,searchPage,toItem,prepare,catalog};
+return {search,searchPage,toItem,prepare,catalog,previewCovers};
 });

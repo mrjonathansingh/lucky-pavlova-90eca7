@@ -1,0 +1,78 @@
+'use strict';
+const fs=require('node:fs'),path=require('node:path'),{replaceOnce}=require('./build-frame-independent-schedule.cjs');
+function patchCore(s){
+ const hook='getAnime=async function(url,mode,q,p=1){';
+ s=replaceOnce(s,hook,hook+'\n if(!q&&window.FrameCatalog146.enabled())return window.FrameCatalog146.browse(mode,p);');
+ const oldTitle="$('title').textContent=mode==='popular'?'Popular anime':mode==='crunchyroll'?'Crunchyroll picks':'Trending anime';$('subtitle').textContent=mode==='crunchyroll'?'Discover favorites · streaming varies by region':mode==='popular'?'All-time favorites':'Currently trending';";
+ s=replaceOnce(s,oldTitle,"if(window.FrameCatalog146.enabled()){$('title').textContent=mode==='popular'?'Top-rated anime':mode==='crunchyroll'?'Upcoming anime':'Airing anime';$('subtitle').textContent='Independent catalog · Dec 6 snapshot';}else{"+oldTitle+"}");
+ const oldOpen='openDetails=async function(id){\nconst generation=++detailGeneration,a=catalog.find(x=>String(x.mal_id)===id)||library.find(x=>String(x.id)===id);if(!a)return;';
+ s=replaceOnce(s,oldOpen,`openDetails=async function(id,legacy=false,legacyItem=null){
+const generation=++detailGeneration,a=catalog.find(x=>String(x.mal_id)===id)||library.find(x=>String(x.id)===id)||legacyItem;
+if(!legacy&&window.FrameCatalog146.enabled()){
+ $('details').classList.remove('hidden');frame131ArtGeneration++;frame129SetDetailArt(a?img(a,true):'');$('details').classList.remove('frame131-landscape');
+ return window.FrameCatalog146.render(id,{body:$('detail-body'),alive:()=>generation===detailGeneration&&!$('details').classList.contains('hidden'),library:()=>library,
+ onSave:saveIndependent,onOpen:next=>openDetails(String(next)),onLegacy:item=>openDetails(id,true,item||null),poster:a?img(a,true):''});
+}
+if(!a){$('detail-body').replaceChildren(document.createTextNode('Original details unavailable for this selection.'));return;}`);
+ s=replaceOnce(s,"await saveEntireAnime(a);if(button.isConnected)","await saveEntireAnime(a,true);if(button.isConnected)");
+ const save='async function saveEntireAnime(a){';
+ s=replaceOnce(s,save,`async function saveIndependent(row,index,poster){
+ const entry=window.FrameCatalog146.newEntry(index,row,library,poster);
+ if(!entry){showToast('Already saved or catalog identity unavailable');return;}
+ library.push(entry);
+ if(!save()){library=library.filter(x=>x!==entry);showToast('Could not save to this device');return;}
+ renderLibrary();frameAnnounceSave(row.title,1,0,true);
+}
+async function saveEntireAnime(a,legacy=false){
+ if(!legacy&&window.FrameCatalog146.enabled()){
+  try{const {index}=await window.FrameIndependentSearch.catalog();const hit=index.lookupLegacy(a.mal_id??a.id);
+   if(!hit.row)throw Error('No unique catalog match');await saveIndependent(hit.row,index,img(a,true));
+  }catch{showToast('Independent catalog unavailable. Open original details to save from legacy catalog.')}
+  return;
+ }`);
+ return s;
+}
+function patchHome(s){
+ // Keep existing carousel, controls, backgrounds and selectors. Only change the data/labels when opted in.
+ const marker="async function fetchTrending(){\nconst controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),9000);";
+ s=replaceOnce(s,marker,`async function fetchTrending(){
+if(window.FrameCatalog146.enabled()){
+ section.querySelector('.frame-section-kicker').textContent='INDEPENDENT ANIME CATALOG';
+ section.querySelector('.frame-trending-heading h2').textContent='Season picks';
+ section.querySelector('.frame-trending-source').textContent='DEC 6 SNAPSHOT';
+ try{list=await window.FrameCatalog146.home();if(!list.length)throw Error('Empty catalog');display();renderShelf();start();}
+ catch{section.querySelector('.frame-trending-stage').innerHTML='<div class="frame-trending-placeholder">Independent season picks unavailable. <button data-trend-retry>Try again</button></div>'}
+ return;
+}
+const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),9000);`);
+ s=replaceOnce(s,'<span> / TRENDING NOW</span>','<span> / \'+(window.FrameCatalog146.enabled()?\'SEASON PICK\':\'TRENDING NOW\')+\'</span>');
+ s=replaceOnce(s,' / TRENDING</small>',' / \'+(window.FrameCatalog146.enabled()?\'SEASON PICK\':\'TRENDING\')+\'</small>');
+ s=replaceOnce(s,"'Synopsis is not available for this anime yet.'","(window.FrameCatalog146.enabled()?'Full synopsis unavailable in this snapshot.':'Synopsis is not available for this anime yet.')");
+ s=replaceOnce(s,'<span>THE STORY</span>','<span>\'+(window.FrameCatalog146.enabled()?\'CATALOG DETAILS\':\'THE STORY\')+\'</span>');
+ // Avoid empty src requests if third-party covers are not enabled.
+ s=replaceOnce(s,"<img class=\"frame-trending-poster\" src=\"'+esc(image)+'\" alt=\"\" loading=\"lazy\" referrerpolicy=\"no-referrer\">","'+(image?'<img class=\"frame-trending-poster\" src=\"'+esc(image)+'\" alt=\"\" loading=\"lazy\" referrerpolicy=\"no-referrer\">':'')+'");
+ s=replaceOnce(s,"<img src=\"'+esc(a.coverImage?.large||'')+'\" alt=\"\" loading=\"lazy\" referrerpolicy=\"no-referrer\">","'+(a.coverImage?.large?'<img src=\"'+esc(a.coverImage.large)+'\" alt=\"\" loading=\"lazy\" referrerpolicy=\"no-referrer\">':'')+'");
+ return s;
+}
+function patchHTML(html){
+ html=replaceOnce(html,'145.3 · API beta','146 · API beta');
+ const tag=html.match(/<script src="\.\/assets\/frame-independent-links\.js\?v=[^"]+"><\/script>/)?.[0];
+ if(!tag)throw Error('API phase 4 script missing');
+ html=replaceOnce(html,tag,tag+'<script src="./assets/frame-catalog-146.js?v=146"></script><script src="./assets/frame-notification-146.js?v=146"></script>');
+ for(const file of ['frame-core','frame-features','frame-independent-provider','frame-independent-search','frame-independent-links']){
+  const t=html.match(new RegExp('<script src="\\./assets/'+file+'\\.js\\?v=[^"]+"></script>'))?.[0];
+  if(!t)throw Error(file+' missing');html=replaceOnce(html,t,t.replace(/v=[^"]+/,'v=146-api5'));
+ }
+ return replaceOnce(html,'</head>','<style>#frame146-catalog-mode{display:block;font-size:12px;color:inherit;flex-basis:100%}#details .frame146-meta p{margin:7px 0}#details .season-list button{white-space:normal;text-align:left}</style></head>');
+}
+function run(out){
+ const a=path.join(out,'assets'),i=path.join(out,'index.html');
+ for(const [src,dst] of [['catalog-146.js','frame-catalog-146.js'],['notification-146.js','frame-notification-146.js']])fs.copyFileSync(path.join(__dirname,'../play-integration',src),path.join(a,dst));
+ fs.writeFileSync(path.join(a,'frame-core.js'),patchCore(fs.readFileSync(path.join(a,'frame-core.js'),'utf8')));
+ fs.writeFileSync(path.join(a,'frame-features.js'),patchHome(fs.readFileSync(path.join(a,'frame-features.js'),'utf8')));
+ fs.writeFileSync(i,patchHTML(fs.readFileSync(i,'utf8')));
+ const sw=path.join(out,'sw.js');fs.appendFileSync(sw,`\nself.addEventListener('notificationclick',event=>{event.notification.close();event.waitUntil(self.clients.matchAll({type:'window',includeUncontrolled:true}).then(list=>{const here=list.find(c=>c.url.startsWith(self.registration.scope));return here?here.focus():self.clients.openWindow(self.registration.scope)}))});\n`);
+ console.log('FRAME 146 independent browse/details, related titles and local notification diagnostics.');
+}
+module.exports={patchCore,patchHome,patchHTML,run};
+if(require.main===module){if(!process.argv[2])throw Error('Output dir required');run(process.argv[2])}

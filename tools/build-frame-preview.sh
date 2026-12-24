@@ -33,3 +33,6 @@ node tools/build-frame-independent-schedule.cjs frame-preview-output
 
 # Isolated confirmed season links and in-app TVmaze alert experiment.
 node tools/build-frame-season-links.cjs frame-preview-output
+
+# FRAME 146: source-only adapter over generated preview; original controllers preserved.
+node tools/build-frame-146.cjs frame-preview-output

@@ -1,0 +1,60 @@
+name: FRAME 146 Android preview
+on:
+  push:
+    branches: ['develop/frame-146-catalog-notifications']
+permissions:
+  contents: read
+concurrency:
+  group: frame-146-debug-preview
+  cancel-in-progress: true
+jobs:
+  android-preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Verify scope, frozen artwork and matching rules
+        run: |
+          node tools/check-frame-scope.cjs
+          node --test tests/*.test.cjs
+          mkdir -p "$RUNNER_TEMP/frame-rules"
+          javac -d "$RUNNER_TEMP/frame-rules" android/app/src/main/java/app/frame/anime/FrameTvmazeRules.java tests/FrameTvmazeRulesTest.java
+          java -cp "$RUNNER_TEMP/frame-rules" app.frame.anime.FrameTvmazeRulesTest
+      - name: Bundle identical generated FRAME preview
+        run: |
+          bash tools/build-frame-preview.sh
+          test -s frame-preview-output/independent-data/catalog.json
+          test -s frame-preview-output/assets/frame-independent-links.js
+          mkdir -p android/app/src/main/assets/frame_site
+          cp -R frame-preview-output/. android/app/src/main/assets/frame_site/
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.10.2'
+      - name: Compile isolated debug APK (no release key)
+        working-directory: android
+        run: gradle --no-daemon -PframeApi146Preview assembleDebug
+      - name: Verify side-by-side app ID and debug APK signature
+        run: |
+          set -euo pipefail
+          cp android/app/build/outputs/apk/debug/app-debug.apk FRAME-146-beta.apk
+          BUILD_TOOLS="$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -1)"
+          "$BUILD_TOOLS/aapt" dump badging FRAME-146-beta.apk > apk-info.txt
+          grep -F "package: name='app.frame.anime.api146beta'" apk-info.txt
+          "$BUILD_TOOLS/apksigner" verify --print-certs FRAME-146-beta.apk > apk-signature.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: FRAME-146-Android-test
+          path: |
+            FRAME-146-beta.apk
+            apk-info.txt
+            apk-signature.txt
+          retention-days: 30

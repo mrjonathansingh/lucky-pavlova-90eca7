@@ -125,6 +125,17 @@ public class MainActivity extends Activity {
                         requestPermissions(new String[]{android.Manifest.permission.POST_NOTIFICATIONS},1453);
                 });
             }
+            @JavascriptInterface public void testTVmazeNotification() {
+                runOnUiThread(() -> {
+                    if(web==null)return;
+                    Uri here=Uri.parse(web.getUrl()==null?"":web.getUrl());
+                    if(!"https".equalsIgnoreCase(here.getScheme())||!SITE_HOST.equalsIgnoreCase(here.getHost())||here.getPath()==null||!here.getPath().startsWith(SITE_PATH))return;
+                    boolean needsPermission=android.os.Build.VERSION.SDK_INT>=33&&checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS)!=android.content.pm.PackageManager.PERMISSION_GRANTED;
+                    if(needsPermission)requestPermissions(new String[]{android.Manifest.permission.POST_NOTIFICATIONS},1453);
+                    boolean ok=!needsPermission&&FrameTvmazeAlertJob.testNotification(MainActivity.this);
+                    web.evaluateJavascript("window.dispatchEvent(new CustomEvent('frame:tvmaze-test',{detail:{ok:"+ok+",permission:"+needsPermission+"}}))",null);
+                });
+            }
         }, "FRAMEAndroidAlerts");
         web.setWebChromeClient(new WebChromeClient() {
             @Override

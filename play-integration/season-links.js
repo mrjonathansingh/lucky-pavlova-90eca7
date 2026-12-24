@@ -231,6 +231,7 @@
     // Re-read library and links after network calls; never alert from stale progress or removed links.
     const found=alertItems(data,current(),alerts,Date.now());
     persistAlerts({...alerts,seen:[...found.map(e=>e.key),...alerts.seen].slice(0,1000),items:[...found,...alerts.items].slice(0,100)});
+    window.FrameNotification146?.announce(found);
     error=failures?'Some confirmed seasons could not be checked.':'Checked '+ids.length+' linked TVmaze series.'+(allIds.length>40?' Remaining series are checked in later batches.':'');
    }catch{error='Independent airing data unavailable. Try again later.'}
    finally{busy=false;paintAlerts()}
@@ -242,7 +243,7 @@
    copy.append(el('strong','Independent episode alerts'),el('small',native()?'Confirmed season links only · Android background beta':'Confirmed season links only · in-app while open'));label.append(copy,toggle);
    const status=el('p');status.setAttribute('role','status');const actions=el('div',null,'frame134-actions'),check=btn('Check TVmaze now',()=>checkAlerts(true)),rows=el('div');
    actions.append(check,btn('Mark TVmaze alerts read',()=>{try{persistAlerts({...alerts,items:alerts.items.map(x=>({...x,read:true}))})}catch{error='Local alert storage unavailable';paintAlerts()}}));
-   section.append(title,label,status,actions,rows);inner.append(section);alertUI={section,toggle,status,rows,check};
+   section.append(title,label,status,actions,rows);window.FrameNotification146?.mount(section);inner.append(section);alertUI={section,toggle,status,rows,check};
    toggle.addEventListener('change',()=>{if(legacyEnabled){paintAlerts();return}generation++;try{persistAlerts({...alerts,enabled:toggle.checked,since:toggle.checked?Date.now():alerts.since});if(toggle.checked){syncNative(true);checkAlerts(true)}}catch{error='Local alert storage unavailable';paintAlerts()}});
    paintAlerts();if(alerts.enabled&&!legacyEnabled)checkAlerts();
   }
