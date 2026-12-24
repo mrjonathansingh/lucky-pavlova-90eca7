@@ -8,6 +8,7 @@ function capabilities(env){
  const local=!!(env.isSecureContext&&env.Notification&&env.navigator?.serviceWorker);
  return {native,installed,local,permission:local?env.Notification.permission:'unavailable',pushCapable:local&&!!env.PushManager,remotePush:false};
 }
+let lastNativeListener;
 function mount(parent){
  const info=document.createElement('p'),test=document.createElement('button'),label=document.createElement('label'),toggle=document.createElement('input');
  test.type='button';test.textContent='Send test notification';toggle.type='checkbox';label.append(toggle,document.createTextNode(' Device notifications while FRAME is open'));
@@ -18,7 +19,9 @@ function mount(parent){
   test.disabled=!c.native&&!c.local;toggle.disabled=c.native||!c.local||c.permission==='denied';label.hidden=c.native;toggle.checked=stored()&&c.permission==='granted';
  }
  info.setAttribute('role','status');parent.append(info,test,label);status();
- window.addEventListener('frame:tvmaze-test',e=>{if(info.isConnected)status(e.detail?.ok?'Test notification posted. Check your phone.':e.detail?.permission?'Allow notifications, then tap test again.':'Notification unavailable. Check system permissions.')});
+ if(lastNativeListener)window.removeEventListener('frame:tvmaze-test',lastNativeListener);
+ lastNativeListener=e=>{if(info.isConnected)status(e.detail?.ok?'Test notification posted. Check your phone.':e.detail?.permission?'Allow notifications, then tap test again.':'Notification unavailable. Check system permissions.')};
+ window.addEventListener('frame:tvmaze-test',lastNativeListener);
  test.addEventListener('click',async()=>{
   const c=capabilities(window);
   if(c.native){try{window.FRAMEAndroidAlerts.testTVmazeNotification()}catch{status('Native test failed.')}return}

@@ -15,6 +15,7 @@ if(!legacy&&window.FrameCatalog146.enabled()){
 }
 if(!a){$('detail-body').replaceChildren(document.createTextNode('Original details unavailable for this selection.'));return;}`);
  s=replaceOnce(s,"await saveEntireAnime(a);if(button.isConnected)","await saveEntireAnime(a,true);if(button.isConnected)");
+ s=replaceOnce(s,'View series &amp; all seasons ↗',"' + (window.FrameCatalog146.enabled()?'View details &amp; related anime ↗':'View series &amp; all seasons ↗') + '");
  const save='async function saveEntireAnime(a){';
  s=replaceOnce(s,save,`async function saveIndependent(row,index,poster){
  const entry=window.FrameCatalog146.newEntry(index,row,library,poster);
@@ -40,6 +41,8 @@ if(window.FrameCatalog146.enabled()){
  section.querySelector('.frame-section-kicker').textContent='INDEPENDENT ANIME CATALOG';
  section.querySelector('.frame-trending-heading h2').textContent='Season picks';
  section.querySelector('.frame-trending-source').textContent='DEC 6 SNAPSHOT';
+ section.querySelector('[data-trend-prev]').setAttribute('aria-label','Previous season pick');
+ section.querySelector('[data-trend-next]').setAttribute('aria-label','Next season pick');
  try{list=await window.FrameCatalog146.home();if(!list.length)throw Error('Empty catalog');display();renderShelf();start();}
  catch{section.querySelector('.frame-trending-stage').innerHTML='<div class="frame-trending-placeholder">Independent season picks unavailable. <button data-trend-retry>Try again</button></div>'}
  return;
@@ -48,6 +51,7 @@ const controller=new AbortController(),timeout=setTimeout(()=>controller.abort()
  s=replaceOnce(s,'<span> / TRENDING NOW</span>','<span> / \'+(window.FrameCatalog146.enabled()?\'SEASON PICK\':\'TRENDING NOW\')+\'</span>');
  s=replaceOnce(s,' / TRENDING</small>',' / \'+(window.FrameCatalog146.enabled()?\'SEASON PICK\':\'TRENDING\')+\'</small>');
  s=replaceOnce(s,"'Synopsis is not available for this anime yet.'","(window.FrameCatalog146.enabled()?'Full synopsis unavailable in this snapshot.':'Synopsis is not available for this anime yet.')");
+ s=replaceOnce(s,'Show trending anime ', "'+(window.FrameCatalog146.enabled()?'Show season pick ':'Show trending anime ')+'");
  s=replaceOnce(s,'<span>THE STORY</span>','<span>\'+(window.FrameCatalog146.enabled()?\'CATALOG DETAILS\':\'THE STORY\')+\'</span>');
  // Avoid empty src requests if third-party covers are not enabled.
  s=replaceOnce(s,"<img class=\"frame-trending-poster\" src=\"'+esc(image)+'\" alt=\"\" loading=\"lazy\" referrerpolicy=\"no-referrer\">","'+(image?'<img class=\"frame-trending-poster\" src=\"'+esc(image)+'\" alt=\"\" loading=\"lazy\" referrerpolicy=\"no-referrer\">':'')+'");
@@ -56,14 +60,16 @@ const controller=new AbortController(),timeout=setTimeout(()=>controller.abort()
 }
 function patchHTML(html){
  html=replaceOnce(html,'145.3 · API beta','146 · API beta');
+ html=replaceOnce(html,'Hybrid API development preview. Typed search:', 'Hybrid API development preview. Independent catalog:');
+ html=replaceOnce(html,'Schedule offers an optional TVmaze preview; other tracker features still use existing APIs.','Snapshot browse, ratings, and related titles; optional TVmaze schedule. Legacy providers remain available for fuller episode details.');
  const tag=html.match(/<script src="\.\/assets\/frame-independent-links\.js\?v=[^"]+"><\/script>/)?.[0];
  if(!tag)throw Error('API phase 4 script missing');
- html=replaceOnce(html,tag,tag+'<script src="./assets/frame-catalog-146.js?v=146"></script><script src="./assets/frame-notification-146.js?v=146"></script>');
+ html=replaceOnce(html,tag,tag+'<script src="./assets/frame-catalog-146.js?v=146b"></script><script src="./assets/frame-notification-146.js?v=146b"></script>');
  for(const file of ['frame-core','frame-features','frame-independent-provider','frame-independent-search','frame-independent-links']){
   const t=html.match(new RegExp('<script src="\\./assets/'+file+'\\.js\\?v=[^"]+"></script>'))?.[0];
-  if(!t)throw Error(file+' missing');html=replaceOnce(html,t,t.replace(/v=[^"]+/,'v=146-api5'));
+  if(!t)throw Error(file+' missing');html=replaceOnce(html,t,t.replace(/v=[^"]+/,'v=146-api5b'));
  }
- return replaceOnce(html,'</head>','<style>#frame146-catalog-mode{display:block;font-size:12px;color:inherit;flex-basis:100%}#details .frame146-meta p{margin:7px 0}#details .season-list button{white-space:normal;text-align:left}</style></head>');
+ return replaceOnce(html,'</head>','<style>#frame146-catalog-mode{display:block;font-size:12px;color:inherit;flex-basis:100%}#details .frame146-meta p{margin:7px 0}#details .frame146-relations button{white-space:normal;text-align:left}</style></head>');
 }
 function run(out){
  const a=path.join(out,'assets'),i=path.join(out,'index.html');

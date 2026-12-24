@@ -76,6 +76,9 @@ function installToggle(){
  input.addEventListener('change',()=>{try{localStorage.setItem(MODE,input.checked?'independent':'legacy');location.reload()}catch{input.checked=enabled()}});
  if(enabled()){
   for(const [view,title] of [['popular','Top rated'],['crunchyroll','Upcoming']]){const b=document.querySelector('#tabs [data-view="'+view+'"]');if(b)b.textContent=title}
+  for(const b of document.querySelectorAll('button'))if(b.textContent.trim()==='Trending now'){
+   const nodes=[...b.querySelectorAll('span')];const label=nodes.find(n=>n.textContent.trim()==='Trending now');if(label)label.textContent='Airing picks';
+  }
  }
 }
 const el=(tag,txt,cls)=>{const n=document.createElement(tag);if(txt!=null)n.textContent=txt;if(cls)n.className=cls;return n};
@@ -101,13 +104,13 @@ async function render(id,{body,alive,library,onSave,onOpen,onLegacy,poster}){
  for(const [k,v] of facts){const p=el('p');p.append(el('strong',k+': '),document.createTextNode(v));meta.append(p)}
  meta.append(el('p','Full synopsis is not supplied by this catalog.'));
  body.append(meta);
- const linked=el('div',null,'season-list');
+ const linked=el('div',null,'season-list frame146-relations');
  for(const rel of relations(index,row)){const r=S.toItem(rel,index,covers);if(r)linked.append(button(rel.title+' · '+(rel.year||'Year unknown'),()=>onOpen(r.mal_id)))}
  body.append(el('h3','Related anime'),el('p','Source-listed relationships; not automatically treated as seasons or saved together.','section-note'),linked);
  if(!linked.children.length)linked.append(el('p','No verified related anime listed.'));
  const guide=el('div',null,'section-note');body.append(el('h3','Episode guide'),guide);
  guide.textContent=row.episodes?row.episodes+' episodes listed. Detailed episode information requires a confirmed TVmaze link.':'Episode count unavailable. Link a saved season in Schedule.';
- const rec=el('div',null,'season-list');body.append(el('h3','Similar anime'),el('p','Suggestions based on matching catalog tags.','section-note'),rec);
+ const rec=el('div',null,'season-list frame146-relations');body.append(el('h3','Similar anime'),el('p','Suggestions based on matching catalog tags.','section-note'),rec);
  for(const {row:r,shared} of recommendations(index,row)){const ri=S.toItem(r,index,covers);if(ri)rec.append(button(r.title+' · '+shared.slice(0,3).join(', '),()=>onOpen(ri.mal_id)))}
  if(!rec.children.length)rec.append(el('p','Not enough matching tags for recommendations.'));
  body.append(button('Open original details and full episode guide',()=>onLegacy(item)));
