@@ -89,3 +89,13 @@ write pause, cancellation, backup retention and rejection of unverified or
 anonymous identities; all fixture records were rolled back. Security advisor
 still flags disabled leaked-password protection. See tools/FRAME-148-LAUNCH.md
 for remaining email, recovery, actual deletion processing, device and store gates.
+
+### FRAME 148.1 — initial welcome screen
+A full-screen welcome appears before the tracker for first-time visitors and
+after explicit sign-out. The same managed sign-in form is moved between the
+welcome screen and Settings; no additional auth client or credentials are
+created. A verified returning account enters automatically. Guest choice is
+remembered by device and pauses cloud sync; Settings remains available for
+sign-in. If authentication is unavailable, local guest entry still works.
+Public signup/email/recovery, actual deletion processing, real-device login
+and store review remain unverified. No database changes in this milestone.

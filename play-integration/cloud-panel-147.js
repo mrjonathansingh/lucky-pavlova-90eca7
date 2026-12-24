@@ -29,5 +29,5 @@ demo.addEventListener('click',async()=>{
 // Only a real, explicitly configured managed client may activate the account UI.
 if(window.Frame147Client&&window.Frame147Connection?.verified===true&&window.Frame147Account){
  window.Frame147Account.mount({S,client:window.Frame147Client,state,info,controls});
-}
+}else{window.FrameWelcome148?.mount();}
 })();

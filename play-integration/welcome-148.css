@@ -1,0 +1,27 @@
+/* Only the new entry screen. Existing world and tracker styles untouched. */
+#frame148-welcome{position:fixed;inset:0;width:100%;max-width:none;height:100%;max-height:none;margin:0;padding:0;border:0;color:#f6f7fa;background:#0c1018;overscroll-behavior:contain;overflow:auto;box-sizing:border-box;z-index:2147483640;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color-scheme:dark}
+#frame148-welcome:not([open]){display:none}
+#frame148-welcome::backdrop{background:#0c1018}
+#frame148-welcome *{box-sizing:border-box}
+#frame148-welcome .frame148-welcome-shell{min-height:100%;min-height:100dvh;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);place-items:center;gap:clamp(24px,7vw,96px);max-width:1100px;margin:auto;padding:max(36px,env(safe-area-inset-top)) max(26px,env(safe-area-inset-right)) max(36px,env(safe-area-inset-bottom)) max(26px,env(safe-area-inset-left))}
+#frame148-welcome .frame148-welcome-intro{width:100%;padding:24px 0;background:radial-gradient(ellipse at 5% 15%,#172e42a0,transparent 72%)}
+#frame148-welcome .frame148-welcome-brand{color:#f2c985;font-size:clamp(20px,3vw,32px);font-weight:880;letter-spacing:.20em;margin-bottom:26px}
+#frame148-welcome h1{font-size:clamp(37px,6.6vw,68px);line-height:1.06;letter-spacing:-.055em;margin:0 0 15px;font-weight:850;max-width:550px;color:#fff}
+#frame148-welcome p{margin:0;color:#aeb9ca;line-height:1.5;overflow-wrap:anywhere}
+#frame148-welcome .frame148-welcome-intro p{max-width:430px;font-size:clamp(14px,2.1vw,19px)}
+#frame148-welcome .frame148-welcome-card{width:100%;max-width:430px;background:#151e2c;border:1px solid #2a394b;border-radius:22px;padding:clamp(20px,3vw,34px);display:grid;gap:14px;box-shadow:0 20px 75px #0006}
+#frame148-welcome h2{font-size:24px;line-height:1.25;color:#f6f7fa;margin:0;letter-spacing:-.025em}
+#frame148-welcome form,#frame148-welcome .frame148-welcome-form{display:grid;gap:12px;min-width:0}
+#frame148-welcome label{display:grid;gap:6px;font-size:13px;font-weight:650;color:#d7e1ed}
+#frame148-welcome input{font:inherit;font-size:16px;min-height:48px;width:100%;min-width:0;border:1px solid #425267;border-radius:10px;padding:11px 13px;color:#f8fafc;background:#0c131f;outline-offset:3px}
+#frame148-welcome input::placeholder{color:#8493a6}
+#frame148-welcome button{font:inherit;font-size:15px;font-weight:700;min-height:48px;width:100%;padding:10px 12px;border:1px solid #475771;border-radius:10px;color:#eaf0f7;background:#1c2b3c;cursor:pointer}
+#frame148-welcome button[type=submit]{background:#f2c985;color:#201b12;border-color:#f2c985}
+#frame148-welcome button.frame148-welcome-guest{background:transparent;color:#e3eaf4;border-color:#465367}
+#frame148-welcome button:disabled{opacity:.6;cursor:default}
+#frame148-welcome :focus-visible{outline:2px solid #f2c985;outline-offset:3px}
+#frame148-welcome [hidden]{display:none!important}
+#frame148-welcome small,#frame148-welcome .frame148-welcome-note{font-size:12px;color:#aeb9ca;font-weight:400}
+#frame148-welcome [role=status]:empty{display:none}
+#frame148-welcome [role=status]{font-size:13px;color:#f2c985}
+@media(max-width:720px){#frame148-welcome .frame148-welcome-shell{grid-template-columns:1fr;align-content:start;gap:22px;max-width:480px;padding:max(24px,env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) max(24px,env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left))}#frame148-welcome .frame148-welcome-intro{padding:2px 0}#frame148-welcome .frame148-welcome-brand{margin-bottom:13px}#frame148-welcome h1{margin-bottom:9px}#frame148-welcome .frame148-welcome-card{padding:20px;gap:12px}}

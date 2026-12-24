@@ -41,6 +41,7 @@ function mount({S,client,state,info,controls}){
  const L=window.FrameLaunch148;
  if(!L)return;
  const storage=window.localStorage,remote=S.supabaseAdapter(client);
+ let welcome=null;
  let owner=null,busy=false,proposal=null,blocked=false,updatedAt=0,previousLocal=null,authGeneration=0,deletionStatus='unknown',authChanging=false;
  const el=(tag,text)=>{const e=document.createElement(tag);if(text)e.textContent=text;return e};
  const msg=(title,body)=>{state.textContent=title;info.textContent=body};
@@ -69,7 +70,7 @@ function mount({S,client,state,info,controls}){
  const signout=btn('Sign out',async()=>{
   if(authChanging)return;
   authChanging=true;++authGeneration;storage.removeItem(ENABLED);owner=null;deletionStatus='unknown';proposal=null;password.value='';history.hidden=true;history.replaceChildren();refresh();
-  try{const {error}=await client.auth.signOut({scope:'local'});if(error)throw error;}
+  try{const {error}=await client.auth.signOut({scope:'local'});if(error)throw error;welcome?.signedOut();}
   catch{notice.textContent='Sign-out could not be verified. Sync remains paused. Retry before leaving a shared device.';await getUser();}
   finally{authChanging=false;refresh();}
  });
@@ -117,6 +118,7 @@ function mount({S,client,state,info,controls}){
  controls.append(form,signed,privacy,notice);
  signup.hidden=window.Frame147Connection.allowSignup!==true;
  const signupHint=el('small','Beta registration uses a strong password and is limited to permitted project-team email addresses. Public email delivery and password-reset links are not configured yet.');signupHint.hidden=signup.hidden;form.append(signupHint);
+ welcome=window.FrameWelcome148?.mount({storage,form,notice,onGuest:()=>{storage.removeItem(ENABLED);proposal=null;refresh();}});
  function active(id){return owner===id&&!blocked&&['none','cancelled'].includes(deletionStatus)&&!authChanging&&storage.getItem(OWNER)===id&&storage.getItem(ENABLED)==='true'}
  function refresh(){
   form.hidden=!!owner;signed.hidden=!owner;pending.hidden=!proposal;signin.disabled=authChanging||busy;signup.disabled=authChanging||busy;
@@ -142,7 +144,7 @@ function mount({S,client,state,info,controls}){
    const {data,error}=create?await client.auth.signUp({...payload,options:{emailRedirectTo:window.location.origin+window.location.pathname} }):await client.auth.signInWithPassword(payload);
    if(error){notice.textContent=create?'Could not create account. Verify eligibility for beta signup.':'Could not sign in. Check your email, password and verification.';return;}
    if(create&&!data?.session)notice.textContent='If your address is eligible, check your email to verify the account.';
-   else await getUser();
+   else {await getUser();if(!owner)notice.textContent='Account not verified. Check your email or try signing in again.';}
   }catch{notice.textContent='Account service unavailable. Try again later.'}
   finally{password.value='';busy=false;signin.disabled=signup.disabled=false;refresh()}
  }
@@ -154,6 +156,7 @@ function mount({S,client,state,info,controls}){
    const nextOwner=!error&&L.verified(data?.user)?data.user.id:null;
    if(nextOwner!==owner){history.hidden=true;history.replaceChildren();proposal=null;deletionStatus='unknown';}
    owner=nextOwner;
+   if(owner)welcome?.verified();
    const bound=storage.getItem(OWNER);
    blocked=!!(owner&&bound&&bound!==owner)||storage.getItem(JOURNAL)!==null;
    if(blocked)storage.removeItem(ENABLED);
