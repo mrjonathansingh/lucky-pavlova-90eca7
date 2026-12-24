@@ -72,7 +72,7 @@ test('quota failure rolls tracker keys back instead of clearing progress',()=>{
 test('isolated beta scripts parse and generated preview does not alter original art or tracker scripts',()=>{
  for(const name of ['sync-147.js','account-147.js','cloud-panel-147.js','cloud-init-147.js'])new vm.Script(fs.readFileSync('play-integration/'+name,'utf8'));
  const html='<html><head></head><body>146 · API beta<script src="./assets/frame-core.js?v=146"></script></body></html>';
- const patched=B.patchHTML(html,true);assert.match(patched,/147\.3 · Cloud sync beta/);assert.ok(patched.indexOf('frame-cloud-init-147')<patched.indexOf('frame-core.js'));assert.match(patched,/frame-core\.js\?v=146/);
+ const patched=B.patchHTML(html,true);assert.match(patched,/148 · Launch readiness beta/);assert.ok(patched.indexOf('frame-cloud-init-147')<patched.indexOf('frame-core.js'));assert.match(patched,/frame-core\.js\?v=146/);
  assert.doesNotMatch(B.patchHTML(html,false),/frame-supabase-147/);
  const gradle=fs.readFileSync('android/app/build.gradle','utf8');assert.match(gradle,/frameApi147Preview[\s\S]*app\.frame\.anime\.api147beta/);
  const sql=fs.readFileSync('cloud/frame147-sync.sql','utf8');assert.match(sql,/enable row level security/);assert.match(sql,/caller is distinct from p_owner/);assert.match(sql,/revision=p_expected/);assert.match(sql,/security definer set search_path = ''/);assert.match(sql,/frame147_private\.commit_snapshot/);

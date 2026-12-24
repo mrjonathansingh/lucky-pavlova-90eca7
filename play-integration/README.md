@@ -78,3 +78,14 @@ cross-account isolation, anonymous claim rejection and direct-write denial passe
 Supabase security advisor returned an Auth warning for disabled leaked-password
 protection, not a storage policy finding. Public account-hardening remains a
 launch task; no paid services activated.
+
+### FRAME 148 — launch readiness beta
+Adds verified-account checks, stronger new-password validation, transient
+reauthentication for password changes, privacy information, and cancelable
+owner-only deletion requests. The beta database pauses cloud snapshot writes
+while deletion is pending; backups remain readable. No account is automatically
+deleted. Rollback-only database fixtures passed owner isolation, idempotence,
+write pause, cancellation, backup retention and rejection of unverified or
+anonymous identities; all fixture records were rolled back. Security advisor
+still flags disabled leaked-password protection. See tools/FRAME-148-LAUNCH.md
+for remaining email, recovery, actual deletion processing, device and store gates.

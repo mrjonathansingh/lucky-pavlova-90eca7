@@ -1,0 +1,45 @@
+/* FRAME 148 account security helpers; no network/storage at module load. */
+(function(root,factory){const a=factory();if(typeof module==='object'&&module.exports)module.exports=a;else root.FrameLaunch148=a;})(typeof window!=='undefined'?window:globalThis,function(){
+'use strict';
+const failure=()=>Error('Account action unavailable. Your local library is safe.');
+function checkPassword(password){
+ if(typeof password!=='string')return false;
+ const bytes=new TextEncoder().encode(password).length;
+ return Array.from(password).length>=12&&bytes<=72;
+}
+function verified(user){return !!(user&&typeof user.id==='string'&&user.id&&typeof user.email_confirmed_at==='string'&&user.email_confirmed_at&&!user.is_anonymous);}
+async function account(client,expected){
+ const {data,error}=await client.auth.getUser();
+ if(error||!verified(data?.user)||data.user.id!==expected)throw failure();
+ return data.user;
+}
+function validateRequest(raw){
+ if(!raw||!['none','pending','cancelled'].includes(raw.status))throw failure();
+ return {status:raw.status,requestedAt:typeof raw.requested_at==='string'?raw.requested_at:null};
+}
+async function deletion(client,owner,pending){
+ await account(client,owner);
+ const {data,error}=await client.rpc(pending===undefined?'frame148_deletion_status':'frame148_set_deletion',
+   pending===undefined?{p_owner:owner}:{p_owner:owner,p_pending:pending===true});
+ if(error)throw failure();
+ return validateRequest(data);
+}
+async function changePassword(client,owner,current,next,createEphemeral){
+ if(typeof current!=='string'||!current||!checkPassword(next)||current===next)throw failure();
+ const user=await account(client,owner);
+ if(!user.email)throw failure();
+ if(typeof createEphemeral!=='function')throw failure();
+ const isolated=createEphemeral();
+ try{
+  const auth=await isolated.auth.signInWithPassword({email:user.email,password:current});
+  if(auth.error||!verified(auth.data?.user)||auth.data.user.id!==owner)throw failure();
+  // The second client has no shared session storage, so a main-account switch
+  // during reauthentication cannot direct this change to the wrong account.
+  await account(isolated,owner);
+  const update=await isolated.auth.updateUser({password:next,current_password:current});
+  if(update.error||update.data?.user?.id!==owner)throw failure();
+ }finally{try{await isolated.auth.signOut({scope:'local'});}catch{/* No persisted ephemeral session. */}}
+ return true;
+}
+return {checkPassword,verified,validateRequest,deletion,changePassword};
+});

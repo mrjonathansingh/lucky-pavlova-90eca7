@@ -38,18 +38,20 @@ function recover(storage,S){
  storage.removeItem(JOURNAL);return true;
 }
 function mount({S,client,state,info,controls}){
+ const L=window.FrameLaunch148;
+ if(!L)return;
  const storage=window.localStorage,remote=S.supabaseAdapter(client);
- let owner=null,busy=false,proposal=null,blocked=false,updatedAt=0,previousLocal=null,authGeneration=0;
+ let owner=null,busy=false,proposal=null,blocked=false,updatedAt=0,previousLocal=null,authGeneration=0,deletionStatus='unknown',authChanging=false;
  const el=(tag,text)=>{const e=document.createElement(tag);if(text)e.textContent=text;return e};
  const msg=(title,body)=>{state.textContent=title;info.textContent=body};
  const notice=el('p');notice.setAttribute('role','status');notice.setAttribute('aria-live','polite');
  const form=el('form'),email=el('input'),password=el('input');
  email.type='email';email.autocomplete='email';email.required=true;email.placeholder='Email address';
- password.type='password';password.autocomplete='current-password';password.required=true;password.minLength=8;password.placeholder='Password';
+ password.type='password';password.autocomplete='current-password';password.required=true;password.minLength=1;password.placeholder='Password';
  const label=(name,input)=>{const l=el('label',name);l.append(input);return l};
  const btn=(text,fn)=>{const b=el('button',text);b.type='button';b.addEventListener('click',fn);return b};
  const signin=el('button','Sign in');signin.type='submit';
- const signup=btn('Create account',()=>authenticate(true));
+ const signup=btn('Create beta account',()=>authenticate(true));
  const signed=el('div');signed.hidden=true;
  const pending=el('div');pending.hidden=true;pending.setAttribute('role','group');pending.setAttribute('aria-label','Resolve sync differences');
  const details=el('ul'),useLocal=btn('Keep device values',()=>run('local')),useCloud=btn('Keep cloud values',()=>run('cloud'));
@@ -65,25 +67,75 @@ function mount({S,client,state,info,controls}){
  const pause=btn('Pause sync',()=>{storage.removeItem(ENABLED);proposal=null;refresh()});
  const now=btn('Sync now',()=>run()),archives=btn('Cloud backup versions',loadHistory);
  const signout=btn('Sign out',async()=>{
-  ++authGeneration;storage.removeItem(ENABLED);owner=null;proposal=null;password.value='';history.hidden=true;history.replaceChildren();refresh();
-  const {error}=await client.auth.signOut({scope:'local'});if(error)notice.textContent='Sign-out request failed. Sync stays paused. Retry before leaving a shared device.';
+  if(authChanging)return;
+  authChanging=true;++authGeneration;storage.removeItem(ENABLED);owner=null;deletionStatus='unknown';proposal=null;password.value='';history.hidden=true;history.replaceChildren();refresh();
+  try{const {error}=await client.auth.signOut({scope:'local'});if(error)throw error;}
+  catch{notice.textContent='Sign-out could not be verified. Sync remains paused. Retry before leaving a shared device.';await getUser();}
+  finally{authChanging=false;refresh();}
  });
- signed.append(enable,now,pause,archives,signout,pending,history);
+ const privacy=el('details');privacy.append(el('summary','Privacy & data controls'),
+  el('p','Cloud sync is optional. FRAME uses your email for account authentication. Your watchlist, progress, favorites, ratings, notes, collections and rewatches sync only after consent. Cloud data is stored in the isolated Supabase project in the US East region. Original local data remains on your device after signing out.'),
+  el('p','Local backup and cloud revision exports are available. Account deletion is a request during this beta; it stops cloud changes but does not delete anything until processed. Public privacy and support information must be finalized before store release.'));
+ const accountSettings=el('details');accountSettings.append(el('summary','Manage account'));
+ const accountStatus=el('p');accountStatus.setAttribute('role','status');
+ const verify=btn('Check account connection',getUser);
+ const changeForm=el('form');
+ const secret=(name,auto)=>{const i=el('input');i.type='password';i.required=true;i.autocomplete=auto;i.placeholder=name;return i;};
+ const oldPassword=secret('Current password','current-password'),newPassword=secret('New password','new-password'),confirmPassword=secret('Confirm new password','new-password');
+ const change=el('button','Change password');change.type='submit';
+ changeForm.append(label('Current password',oldPassword),label('New password (12+ characters)',newPassword),label('Repeat new password',confirmPassword),change);
+ changeForm.addEventListener('submit',async e=>{
+  e.preventDefault();const id=owner;if(!id||busy||authChanging)return;
+  if(!L.checkPassword(newPassword.value)||newPassword.value!==confirmPassword.value){notice.textContent='Choose a matching password of at least 12 characters and at most 72 UTF-8 bytes.';return;}
+  authChanging=true;refresh();notice.textContent='Verifying account…';
+  try{
+   await L.changePassword(client,id,oldPassword.value,newPassword.value,()=>{
+    const c=window.Frame147Connection;return window.supabase.createClient(c.url,c.publishableKey,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false,storageKey:'frame148_password_ephemeral'}});
+   });
+   notice.textContent='Password changed. Sign in with your new password next time.';
+  }catch{notice.textContent='Password could not be changed. Check your current password and connection.';}
+  finally{oldPassword.value=newPassword.value=confirmPassword.value='';authChanging=false;await getUser();refresh();}
+ });
+ const deletionButton=btn('Request account deletion',async()=>{
+  const id=owner;if(!id||busy||authChanging)return;
+  const pending=deletionStatus!=='pending';
+  if(pending&&!window.confirm('Request permanent deletion of your FRAME account and its cloud data? This records a pending request; no data is deleted yet. Cloud updates will pause. Your device library and exported files remain.'))return;
+  if(!pending&&!window.confirm('Cancel your pending account deletion request? Cloud sync will remain off until you enable it again.'))return;
+  authChanging=true;refresh();
+  try{
+   const status=await L.deletion(client,id,pending);
+   if(owner!==id)return;
+   deletionStatus=status.status;storage.removeItem(ENABLED);proposal=null;history.hidden=true;history.replaceChildren();
+   notice.textContent=pending?'Deletion request recorded. Cloud updates are paused; your data remains until the request is processed.':'Deletion request cancelled. Cloud sync stays paused.';
+  }catch{notice.textContent='Could not confirm the request. No signed-in data was removed. Check again when online.';}
+  finally{authChanging=false;refresh();}
+ });
+ accountSettings.append(accountStatus,verify,changeForm,deletionButton);
+ 
+ signed.append(enable,now,pause,archives,signout,pending,history,accountSettings);
  form.append(label('Email',email),label('Password',password),signin,signup);
- controls.append(form,signed,notice);
+ controls.append(form,signed,privacy,notice);
  signup.hidden=window.Frame147Connection.allowSignup!==true;
- const signupHint=el('small','Beta email registration is limited to permitted project-team addresses until public email delivery is configured.');signupHint.hidden=signup.hidden;form.append(signupHint);
- function active(id){return owner===id&&!blocked&&storage.getItem(OWNER)===id&&storage.getItem(ENABLED)==='true'}
+ const signupHint=el('small','Beta registration uses a strong password and is limited to permitted project-team email addresses. Public email delivery and password-reset links are not configured yet.');signupHint.hidden=signup.hidden;form.append(signupHint);
+ function active(id){return owner===id&&!blocked&&['none','cancelled'].includes(deletionStatus)&&!authChanging&&storage.getItem(OWNER)===id&&storage.getItem(ENABLED)==='true'}
  function refresh(){
-  form.hidden=!!owner;signed.hidden=!owner;pending.hidden=!proposal;
+  form.hidden=!!owner;signed.hidden=!owner;pending.hidden=!proposal;signin.disabled=authChanging||busy;signup.disabled=authChanging||busy;
   if(!owner){msg('Not signed in','Sign in to your FRAME beta account. Your anime stays on this device until you enable sync.');return;}
-  if(blocked){msg('Sync blocked','This device is linked to a different account or has a pending recovery. Use a separate browser profile or export your existing library.');enable.disabled=true;now.disabled=true;pause.disabled=true;archives.disabled=true;return;}
-  const enabled=active(owner);enable.hidden=enabled;now.hidden=!enabled;pause.hidden=!enabled;archives.hidden=!enabled;
-  enable.disabled=busy;now.disabled=busy;pause.disabled=false;archives.disabled=busy;
-  if(!enabled)msg('Sync paused','You are signed in. Cloud sync is off on this device. Your local list is unchanged.');
+  const locked=busy||authChanging;
+  signout.disabled=authChanging;verify.disabled=locked;change.disabled=locked||deletionStatus==='pending'||deletionStatus==='unknown';
+  deletionButton.disabled=locked||deletionStatus==='unknown';
+  deletionButton.textContent=deletionStatus==='pending'?'Cancel deletion request':'Request account deletion';
+  accountStatus.textContent=deletionStatus==='pending'?'Verified account · deletion requested (pending processing)':deletionStatus==='unknown'?'Checking account status…':'Verified account · no pending deletion request';
+  if(blocked){msg('Sync blocked','This device is linked to a different account or has a pending recovery. Use a separate browser profile or export your existing library.');enable.disabled=true;now.disabled=true;pause.disabled=true;archives.hidden=false;archives.disabled=locked||deletionStatus==='unknown';return;}
+  const enabled=active(owner);enable.hidden=enabled;now.hidden=!enabled;pause.hidden=!enabled;archives.hidden=false;
+  enable.disabled=locked||!['none','cancelled'].includes(deletionStatus);now.disabled=locked;pause.disabled=false;archives.disabled=locked||deletionStatus==='unknown';
+  if(deletionStatus==='pending')msg('Deletion pending','No data has been deleted yet. Cloud updates are paused; you can export backups or cancel the request.');
+  else if(deletionStatus==='unknown')msg('Checking account…','Cloud changes wait until the account status is verified.');
+  else if(!enabled&&!authChanging)msg('Sync paused','You are signed in. Cloud sync is off on this device. Your local list is unchanged.');
  }
  async function authenticate(create){
-  if(busy||!form.reportValidity()||(create&&signup.hidden))return;
+  if(busy||authChanging||!form.reportValidity()||(create&&signup.hidden))return;
+  if(create&&!L.checkPassword(password.value)){notice.textContent='Choose a password of at least 12 characters and at most 72 UTF-8 bytes.';return;}
   busy=true;signin.disabled=signup.disabled=true;notice.textContent='';
   try{
    const payload={email:email.value,password:password.value};
@@ -99,15 +151,22 @@ function mount({S,client,state,info,controls}){
   const generation=++authGeneration;
   try{
    const {data,error}=await client.auth.getUser();if(generation!==authGeneration)return;
-   const nextOwner=!error&&data?.user&&!data.user.is_anonymous?data.user.id:null;
-   if(nextOwner!==owner){history.hidden=true;history.replaceChildren();proposal=null;}
+   const nextOwner=!error&&L.verified(data?.user)?data.user.id:null;
+   if(nextOwner!==owner){history.hidden=true;history.replaceChildren();proposal=null;deletionStatus='unknown';}
    owner=nextOwner;
    const bound=storage.getItem(OWNER);
    blocked=!!(owner&&bound&&bound!==owner)||storage.getItem(JOURNAL)!==null;
    if(blocked)storage.removeItem(ENABLED);
    refresh();
-   if(owner&&active(owner)&&!busy)run();
-  }catch{if(generation===authGeneration){msg('Offline','Account service is unavailable. Continue using your local list.');}}
+   if(owner){
+    const verifiedOwner=owner;const status=await L.deletion(client,verifiedOwner);
+    if(generation!==authGeneration||owner!==verifiedOwner)return;
+    deletionStatus=status.status;
+    if(deletionStatus==='pending'){storage.removeItem(ENABLED);proposal=null;}
+    refresh();
+    if(active(owner)&&!busy)run();
+   }
+  }catch{if(generation===authGeneration){deletionStatus='unknown';refresh();msg('Offline','Account status could not be verified. Continue using your local list.');}}
  }
  async function run(choice){
   const id=owner;if(busy||!id||!active(id))return;
@@ -117,6 +176,11 @@ function mount({S,client,state,info,controls}){
   let reload=false;
   try{
    const task=async()=>{
+    if(!active(id))return;
+    const accountState=await L.deletion(client,id);
+    if(owner!==id)return;
+    deletionStatus=accountState.status;
+    if(deletionStatus==='pending'){storage.removeItem(ENABLED);proposal=null;refresh();return;}
     if(!active(id))return;
     let p=proposal&&choice?proposal:await S.plan({remote,owner:id,local:S.readTracker(storage),base:readBase(storage,id)});
     if(!active(id))return;
@@ -141,14 +205,14 @@ function mount({S,client,state,info,controls}){
   finally{busy=false;refresh();if(reload)window.location.reload()}
  }
  async function loadHistory(){
-  if(!active(owner)||busy)return;
+  if(!owner||busy||authChanging||deletionStatus==='unknown')return;
   const id=owner;busy=true;refresh();history.hidden=false;history.replaceChildren(el('p','Loading backup versions…'));
   try{
-   const rows=await remote.history(id);if(!active(id))return;history.replaceChildren(el('p','Export a previous cloud revision. FRAME’s existing import merges into your list without deleting saved titles.'));
+   const rows=await remote.history(id);if(owner!==id)return;history.replaceChildren(el('p','Export a previous cloud revision. FRAME’s existing import merges into your list without deleting saved titles.'));
    if(!rows.length)history.append(el('p','No cloud saves yet.'));
    for(const r of rows){
     history.append(btn('Export revision '+r.revision,()=>{
-     if(!active(id))return;
+     if(owner!==id)return;
      const data={app:'FRAME',version:3,exportedAt:new Date().toISOString(),library:r.snapshot.library,metadata:r.snapshot.metadata,hunter:{version:1,...r.snapshot.hunter},legacy:[]};
      const json=JSON.stringify(data,null,2);
      if(navigator.userAgent.includes('FRAMEAndroid115')&&window.FRAMEAndroidBackup?.saveBackup){window.FRAMEAndroidBackup.saveBackup(json);return;}
@@ -159,7 +223,7 @@ function mount({S,client,state,info,controls}){
   finally{busy=false;refresh()}
  }
  // Auth callback defers async work to avoid holding the SDK auth lock.
- client.auth.onAuthStateChange(event=>{if(event==='SIGNED_OUT'){++authGeneration;owner=null;proposal=null;history.hidden=true;history.replaceChildren();storage.removeItem(ENABLED);refresh();}else setTimeout(getUser,0)});
+ client.auth.onAuthStateChange(event=>{if(event==='SIGNED_OUT'){++authGeneration;owner=null;deletionStatus='unknown';proposal=null;history.hidden=true;history.replaceChildren();storage.removeItem(ENABLED);refresh();}else setTimeout(getUser,0)});
  // Check every two minutes while open; changes and reconnects schedule a sooner check.
  let timer=null;function schedule(){clearTimeout(timer);if(owner&&active(owner)&&!proposal)timer=setTimeout(()=>run(),15000);}
  window.addEventListener('frame:library-updated',schedule);
@@ -171,6 +235,7 @@ function mount({S,client,state,info,controls}){
   }else if(Object.values(S.KEYS).includes(e.key))schedule();
  });
  setInterval(()=>{
+  if(owner&&deletionStatus==='unknown'&&!busy&&!authChanging&&!document.hidden){getUser();return;}
   if(!owner||!active(owner)||busy||proposal||document.hidden)return;
   try{const changed=!previousLocal||!S.equal(previousLocal,S.readTracker(storage));if(changed||Date.now()-updatedAt>=120000)run()}catch{msg('Sync paused','Could not read your existing library safely. Export a backup.')}
  },30000);
