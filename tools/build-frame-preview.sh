@@ -36,3 +36,6 @@ node tools/build-frame-season-links.cjs frame-preview-output
 
 # FRAME 146: source-only adapter over generated preview; original controllers preserved.
 node tools/build-frame-146.cjs frame-preview-output
+
+# FRAME 147: isolated cloud sync preview; cloud disabled until provider connection is verified.
+node tools/build-frame-147.cjs frame-preview-output

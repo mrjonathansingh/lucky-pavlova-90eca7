@@ -8,3 +8,40 @@ FRAME 145.3 Android API phase 4: opt-in TVmaze background alerts use the exact c
 
 FRAME 146 combines notification diagnostics and independent anime browsing/details. The independent mode is the beta default; uncheck Independent catalog for browse and details (reloads) to restore legacy feeds and detail behavior. The pinned catalog now retains aggregate score, studio, runtime and exact source-related IDs. Home season picks and Discover airing titles are snapshot-based, not live trending; Top rated uses valid snapshot scores, Upcoming uses listed release status/year, not streaming availability. Independent details include related titles (untyped relationships, not inferred season order), tag-similarity recommendations, and mapped TVmaze episode names/dates when a saved season has a confirmed link. The save button stores only the selected exact anime, not unverified franchise seasons. Original details and franchise save remain available explicitly, as do original library episode-enrichment paths; missing synopses, live popularity and streaming availability are not fabricated. Preview covers are still opt-in. No change to original watchlist schema or locked artwork.
 Notifications: Settings > Notifications includes a real device test notification, not a fabricated episode. Android tests use the existing TVmaze notification channel and explicit permission prompt; the CI APK uses app.frame.anime.api146beta with separate data from 138 and 145.3. On supported browsers including installed iOS Home Screen apps, explicit user action requests permission; actual new TVmaze episode alerts may use the service worker's local notification function while the page is running, opt-in separately. In-app inbox remains available. Closed-app iOS Web Push requires a server-side subscription store, VAPID credentials and scheduled delivery; not provisioned or claimed. Android actual background delivery and iPhone notification display require physical device verification. The web preview is a separate origin; import a backup copy. No production release.
+
+## FRAME 147.0–147.2 isolated cloud sync beta
+
+New separate Free-tier Supabase project (FRAME 147 Beta, US East), with SQL migration
+`cloud/frame147-sync.sql`. Public client URL and publishable key only; no service-role
+key or password in the app. Managed SDK version and its dependency lockfile are
+pinned in `cloud/client`. Existing production app, library keys, signing and locked
+worlds unchanged. Side-by-side Android debug package: `app.frame.anime.api147beta`.
+
+Settings → Account & cloud sync: managed email/password auth, explicit opt-in for
+this device, first upload confirmation, sync on reconnect/while visible, optimistic
+revision checks and three-way merge. Conflict choices affect only conflicting fields,
+and unchanged records are preserved. Five last cloud revisions can be exported through
+the existing backup format; imports retain existing merge-forward behavior. This is
+app-level version history, not a provider-wide disaster-recovery backup. Local watch
+activity, legacy data, keys, profile, worlds, confirmations/notification settings and
+provider preferences stay local; private notes are included with other synced Hunter
+data only after opt-in. An older or malformed snapshot fails closed. Device-local
+journal rolls incomplete writes back before original controllers load. Sync requires
+Web Locks support and is paused on an account switch. A new account should use a
+different browser profile/device, not overwrite someone else's local list. Local
+data remains after sign-out; don't use a shared browser profile for private notes.
+
+The Free plan limits database and bandwidth independently of active-account quota.
+The default Supabase verification email service is limited to project team addresses
+and has a small rate limit; public launch requires an approved free-tier SMTP provider
+or a social identity provider, configured redirect URLs, password recovery, abuse
+controls and real device authentication tests. The app does not turn off email
+verification or expose administrator credentials to bypass these limits.
+
+The Settings rehearsal uses fictional in-memory tracker records and performs no network,
+does not inspect the user's list, and cannot prove live authentication. Database tests
+on the isolated project were run with synthetic identities in a rolled-back transaction:
+first revision, compare-and-swap, five-revision retention, direct write denial,
+anonymous execute denial, and both read/write ownership separation. Security advisor
+returned no lints; test rows were confirmed absent. Physical-device and real email
+confirmation/login tests remain outstanding.

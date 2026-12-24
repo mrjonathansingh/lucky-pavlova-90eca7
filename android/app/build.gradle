@@ -11,7 +11,12 @@ android {
         versionName '138.0'
         manifestPlaceholders = [frameAppLabel: 'FRAME']
         // Opt-in CI-only side-by-side preview. Production ID, version and signing remain unchanged.
-        if (project.hasProperty('frameApi146Preview')) {
+        if (project.hasProperty('frameApi147Preview')) {
+            applicationId 'app.frame.anime.api147beta'
+            versionCode 14700
+            versionName '147-beta'
+            manifestPlaceholders = [frameAppLabel: 'FRAME 147 Beta']
+        } else if (project.hasProperty('frameApi146Preview')) {
             applicationId 'app.frame.anime.api146beta'
             versionCode 14600
             versionName '146-beta'

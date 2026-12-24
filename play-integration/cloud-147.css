@@ -1,0 +1,13 @@
+/* Scope all new presentation to the single opt-in Settings card. */
+#frame147-cloud-panel .frame147-box{padding:14px 16px;border:1px solid color-mix(in srgb,currentColor 17%,transparent);border-radius:16px;background:rgba(12,16,26,.65);display:grid;gap:11px;min-width:0}
+#frame147-cloud-panel .frame147-status{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+#frame147-cloud-panel [data-cloud-state]{font-size:12px;font-weight:700;border:1px solid currentColor;padding:4px 9px;border-radius:999px;opacity:.9}
+#frame147-cloud-panel p,#frame147-cloud-panel small{margin:0;line-height:1.5;overflow-wrap:anywhere}
+#frame147-cloud-panel button{font:inherit;font-size:14px;min-height:44px;padding:9px 12px;background:rgba(255,255,255,.08);color:inherit;border:1px solid color-mix(in srgb,currentColor 24%,transparent);border-radius:10px;cursor:pointer;text-align:center}
+#frame147-cloud-panel button:disabled{opacity:.5;cursor:default}
+#frame147-cloud-panel [data-cloud-checks]{padding-left:20px;margin:0;font-size:13px;line-height:1.55}
+#frame147-cloud-panel input{width:100%;min-width:0;padding:9px;color:inherit;background:rgba(0,0,0,.4);border:1px solid rgba(255,255,255,.3);border-radius:8px}
+#frame147-cloud-panel [data-cloud-controls]:empty,#frame147-cloud-panel [data-cloud-result]:empty{display:none}
+#frame147-cloud-panel [data-cloud-controls],#frame147-cloud-panel form{display:grid;gap:9px}
+#frame147-cloud-panel [data-cloud-controls] label{display:grid;gap:5px}
+#frame147-cloud-panel [data-cloud-controls] [hidden]{display:none!important}
