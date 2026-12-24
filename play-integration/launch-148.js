@@ -7,6 +7,19 @@ function checkPassword(password){
  const bytes=new TextEncoder().encode(password).length;
  return Array.from(password).length>=12&&bytes<=72;
 }
+function authFeedback(error,action){
+ const code=typeof error?.code==='string'?error.code:'';
+ if(code==='email_address_not_authorized')return 'Email delivery is restricted to permitted project-team addresses in this beta. Public email delivery is not set up yet.';
+ if(code==='over_email_send_rate_limit'||code==='over_request_rate_limit'||error?.status===429)return 'Too many attempts. Wait before requesting another email; the beta email service is rate-limited.';
+ if(code==='email_not_confirmed')return 'Confirm your email before signing in. Use Resend confirmation email if needed.';
+ if(code==='invalid_credentials')return 'Email or password was not accepted. If you already confirmed your email, sign in with the same account.';
+ if(code==='weak_password')return 'Choose a stronger password of at least 12 characters.';
+ if(code==='email_address_invalid'||code==='validation_failed')return 'Check the email address and try again.';
+ if(code==='signup_disabled')return 'New account registration is currently unavailable.';
+ if(code==='user_already_exists'||code==='email_exists')return 'If you already have a verified account, use Sign in instead.';
+ return action==='signin'?'Sign-in unavailable. Check your connection and account details.': 'Could not request a confirmation email. The beta email service may be restricted or unavailable.';
+}
+const CONFIRMATION='If this address is eligible and still unverified, check your inbox and spam folder. After confirming, return to FRAME and sign in. Already verified? Use Sign in instead.';
 function verified(user){return !!(user&&typeof user.id==='string'&&user.id&&typeof user.email_confirmed_at==='string'&&user.email_confirmed_at&&!user.is_anonymous);}
 async function account(client,expected){
  const {data,error}=await client.auth.getUser();
@@ -41,5 +54,5 @@ async function changePassword(client,owner,current,next,createEphemeral){
  }finally{try{await isolated.auth.signOut({scope:'local'});}catch{/* No persisted ephemeral session. */}}
  return true;
 }
-return {checkPassword,verified,validateRequest,deletion,changePassword};
+return {checkPassword,verified,validateRequest,deletion,changePassword,authFeedback,CONFIRMATION};
 });

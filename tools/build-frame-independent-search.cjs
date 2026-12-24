@@ -8,7 +8,7 @@ try{
  execFileSync('curl',['--fail','--location','--retry','1','--max-time','60','--max-filesize','125829120','--silent','--show-error',source,'--output',temp],{stdio:'inherit'});
  const raw=fs.readFileSync(temp);if(crypto.createHash('sha256').update(raw).digest('hex')!==digest)throw Error('Independent catalog checksum mismatch');
  const records=JSON.parse(raw).data,rows=[],covers=new Map(),ambiguous=new Set();
- for(const entry of records){const row=D.compact(entry);if(!row)continue;rows.push(row);const cover=D.coverReference(entry,row);if(!cover)continue;if(covers.has(cover.key)&&covers.get(cover.key).poster!==cover.poster)ambiguous.add(cover.key);else covers.set(cover.key,cover)}
+ for(const entry of records){const row=D.compact(entry);if(!row)continue;rows.push(row);const cover=D.coverReference(entry,row);if(!cover)continue;if(covers.has(cover.key)&&(covers.get(cover.key).poster!==cover.poster||covers.get(cover.key).full!==cover.full))ambiguous.add(cover.key);else covers.set(cover.key,cover)}
  for(const key of ambiguous)covers.delete(key);
  if(rows.length<30000||rows.length<records.length*.95)throw Error('Incomplete independent catalog');
  fs.writeFileSync(path.join(dataDir,'catalog.json'),JSON.stringify({source,sourceSHA256:digest,snapshot:'2026-49',license:'ODbL-1.0 + DbCL-1.0',attribution:['cedya77/anime-offline-database','manami-project/anime-offline-database'],modifications:'Selected text fields, aliases and source references; no artwork',rows}));
@@ -32,6 +32,6 @@ if(!html.includes(label))throw Error('Attribution footer missing');
 html=html.replace(label,'<div class="footer">FRAME · Hybrid API development preview. Typed search: <a href="https://github.com/cedya77/anime-offline-database/releases/tag/2026-49" target="_blank" rel="noopener">anime-offline-database (2026-49)</a> · <a href="./independent-data/catalog.json">modified catalog download</a> · <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener">ODbL</a> / <a href="https://opendatacommons.org/licenses/dbcl/1-0/" target="_blank" rel="noopener">DbCL</a>. Other tracker features still use existing APIs. Your list stays on this device.</div>');
 // Place the option alongside the real search field, not in a separate mockup.
 const query=html.match(/<input[^>]*id="query"[^>]*>/)?.[0];if(!query)throw Error('Search input missing');
-html=html.replace(query,query+'<label id="frame-independent-cover-option" style="display:block;font-size:11px;line-height:1.4;flex-basis:100%;color:inherit"><input type="checkbox" id="frame-independent-cover-toggle"> Test third-party poster references (preview only; reload search after changing)</label>');
+html=html.replace(query,query+'<label id="frame-independent-cover-option" style="display:block;font-size:11px;line-height:1.4;flex-basis:100%;color:inherit"><input type="checkbox" id="frame-independent-cover-toggle" checked> Show anime posters (loads images from catalog providers)</label>');
 fs.writeFileSync(indexPath,html);
 console.log('FRAME 145 independent search integrated; existing world and library code retained.');

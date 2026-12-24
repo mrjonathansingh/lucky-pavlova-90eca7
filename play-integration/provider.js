@@ -43,7 +43,10 @@ function previewCoverURL(value){try{const u=new URL(value);if(u.protocol!=='http
  return allowed[u.hostname]?.test(u.pathname)&&/\.(?:jpg|jpeg|png|webp)$/i.test(u.pathname)?u.href:null
 }catch{return null}}
 function coverKey(row){return JSON.stringify([row.title,row.year,row.type,row.ids])}
-function coverReference(raw,row){const poster=previewCoverURL(raw.thumbnail)||previewCoverURL(raw.picture);return poster&&row?{key:coverKey(row),poster,host:new URL(poster).hostname}:null}
+function coverReference(raw,row){
+ const thumb=previewCoverURL(raw.thumbnail),full=previewCoverURL(raw.picture),poster=thumb||full;
+ return poster&&row?{key:coverKey(row),poster,host:new URL(poster).hostname,...(full&&full!==poster?{full}: {})}:null;
+}
 function mapShows(data){if(!Array.isArray(data))throw Error('Invalid show response');return data.filter(x=>Number.isSafeInteger(x?.show?.id)).slice(0,15).map(x=>({id:x.show.id,name:x.show.name,year:String(x.show.premiered||'').slice(0,4),type:x.show.type,language:x.show.language,poster:posterURL(x.show.image?.medium||x.show.image?.original),network:x.show.network?.name||x.show.webChannel?.name||'',source:'https://www.tvmaze.com/shows/'+x.show.id}))}
 function matchPoster(row,shows){
  if(!row||!['TV','ONA'].includes(row.type)||!row.year||!Array.isArray(shows))return null;

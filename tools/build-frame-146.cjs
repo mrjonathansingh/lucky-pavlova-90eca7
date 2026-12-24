@@ -56,6 +56,10 @@ const controller=new AbortController(),timeout=setTimeout(()=>controller.abort()
  // Avoid empty src requests if third-party covers are not enabled.
  s=replaceOnce(s,"<img class=\"frame-trending-poster\" src=\"'+esc(image)+'\" alt=\"\" loading=\"lazy\" referrerpolicy=\"no-referrer\">","'+(image?'<img class=\"frame-trending-poster\" src=\"'+esc(image)+'\" alt=\"\" loading=\"lazy\" referrerpolicy=\"no-referrer\">':'')+'");
  s=replaceOnce(s,"<img src=\"'+esc(a.coverImage?.large||'')+'\" alt=\"\" loading=\"lazy\" referrerpolicy=\"no-referrer\">","'+(a.coverImage?.large?'<img src=\"'+esc(a.coverImage.large)+'\" alt=\"\" loading=\"lazy\" referrerpolicy=\"no-referrer\">':'')+'");
+ // Both references belong to the same source record. Add only the alternate
+ // exact image; no provider lookup or title approximation.
+ s=s.replace('<img class="frame-trending-poster" src="', '<img class="frame-trending-poster" data-frame1482-fallback="'+ "'+esc(a.coverImage?.large||'')+'" +'" src="');
+ s=replaceOnce(s,`<img src="'+esc(a.coverImage.large)+'" alt=`,`<img data-frame1482-fallback="'+esc(a.coverImage?.extraLarge||'')+'" src="'+esc(a.coverImage.large)+'" alt=`);
  return s;
 }
 function patchHTML(html){

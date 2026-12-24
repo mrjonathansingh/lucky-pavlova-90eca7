@@ -1,0 +1,2 @@
+/* Visible only when a catalog image genuinely cannot be displayed. */
+#results .cover .frame1482-poster-label,#saved .cover .frame1482-poster-label,#frame124-series .frame127-cover .frame1482-poster-label{position:absolute;inset:0;display:grid;place-content:center;padding:16px;text-align:center;pointer-events:none;color:inherit;font:600 12px/1.5 system-ui,sans-serif;letter-spacing:.03em;opacity:.8;z-index:0}

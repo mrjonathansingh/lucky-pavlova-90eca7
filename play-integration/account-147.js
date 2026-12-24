@@ -41,7 +41,7 @@ function mount({S,client,state,info,controls}){
  const L=window.FrameLaunch148;
  if(!L)return;
  const storage=window.localStorage,remote=S.supabaseAdapter(client);
- let welcome=null;
+ let welcome=null,resendUntil=0,resendTimer=null;
  let owner=null,busy=false,proposal=null,blocked=false,updatedAt=0,previousLocal=null,authGeneration=0,deletionStatus='unknown',authChanging=false;
  const el=(tag,text)=>{const e=document.createElement(tag);if(text)e.textContent=text;return e};
  const msg=(title,body)=>{state.textContent=title;info.textContent=body};
@@ -53,6 +53,7 @@ function mount({S,client,state,info,controls}){
  const btn=(text,fn)=>{const b=el('button',text);b.type='button';b.addEventListener('click',fn);return b};
  const signin=el('button','Sign in');signin.type='submit';
  const signup=btn('Create beta account',()=>authenticate(true));
+ const resend=btn('Resend confirmation email',resendConfirmation);
  const signed=el('div');signed.hidden=true;
  const pending=el('div');pending.hidden=true;pending.setAttribute('role','group');pending.setAttribute('aria-label','Resolve sync differences');
  const details=el('ul'),useLocal=btn('Keep device values',()=>run('local')),useCloud=btn('Keep cloud values',()=>run('cloud'));
@@ -114,14 +115,14 @@ function mount({S,client,state,info,controls}){
  accountSettings.append(accountStatus,verify,changeForm,deletionButton);
  
  signed.append(enable,now,pause,archives,signout,pending,history,accountSettings);
- form.append(label('Email',email),label('Password',password),signin,signup);
+ form.append(label('Email',email),label('Password',password),signin,signup,resend);
  controls.append(form,signed,privacy,notice);
- signup.hidden=window.Frame147Connection.allowSignup!==true;
- const signupHint=el('small','Beta registration uses a strong password and is limited to permitted project-team email addresses. Public email delivery and password-reset links are not configured yet.');signupHint.hidden=signup.hidden;form.append(signupHint);
+ signup.hidden=window.Frame147Connection.allowSignup!==true;resend.hidden=signup.hidden;
+ const signupHint=el('small','Beta emails only reach permitted project-team addresses. Public email delivery and password reset are not configured. Already confirmed? Sign in instead.');signupHint.hidden=signup.hidden;form.append(signupHint);
  welcome=window.FrameWelcome148?.mount({storage,form,notice,onGuest:()=>{storage.removeItem(ENABLED);proposal=null;refresh();}});
  function active(id){return owner===id&&!blocked&&['none','cancelled'].includes(deletionStatus)&&!authChanging&&storage.getItem(OWNER)===id&&storage.getItem(ENABLED)==='true'}
  function refresh(){
-  form.hidden=!!owner;signed.hidden=!owner;pending.hidden=!proposal;signin.disabled=authChanging||busy;signup.disabled=authChanging||busy;
+  form.hidden=!!owner;signed.hidden=!owner;pending.hidden=!proposal;signin.disabled=authChanging||busy;signup.disabled=authChanging||busy;resend.disabled=authChanging||busy||Date.now()<resendUntil;
   if(!owner){msg('Not signed in','Sign in to your FRAME beta account. Your anime stays on this device until you enable sync.');return;}
   const locked=busy||authChanging;
   signout.disabled=authChanging;verify.disabled=locked;change.disabled=locked||deletionStatus==='pending'||deletionStatus==='unknown';
@@ -142,11 +143,23 @@ function mount({S,client,state,info,controls}){
   try{
    const payload={email:email.value,password:password.value};
    const {data,error}=create?await client.auth.signUp({...payload,options:{emailRedirectTo:window.location.origin+window.location.pathname} }):await client.auth.signInWithPassword(payload);
-   if(error){notice.textContent=create?'Could not create account. Verify eligibility for beta signup.':'Could not sign in. Check your email, password and verification.';return;}
-   if(create&&!data?.session)notice.textContent='If your address is eligible, check your email to verify the account.';
+   if(error){notice.textContent=L.authFeedback(error,create?'signup':'signin');return;}
+   if(create&&!data?.session){notice.textContent=L.CONFIRMATION;startResendCooldown();}
    else {await getUser();if(!owner)notice.textContent='Account not verified. Check your email or try signing in again.';}
   }catch{notice.textContent='Account service unavailable. Try again later.'}
   finally{password.value='';busy=false;signin.disabled=signup.disabled=false;refresh()}
+ }
+ function startResendCooldown(){
+  resendUntil=Date.now()+60000;clearTimeout(resendTimer);resendTimer=setTimeout(refresh,60050);
+ }
+ async function resendConfirmation(){
+  if(owner||busy||authChanging||resend.hidden||Date.now()<resendUntil||!email.reportValidity())return;
+  busy=true;startResendCooldown();refresh();notice.textContent='Requesting confirmation email…';
+  try{
+   const {error}=await client.auth.resend({type:'signup',email:email.value,options:{emailRedirectTo:window.location.origin+window.location.pathname}});
+   notice.textContent=error?L.authFeedback(error,'resend'):L.CONFIRMATION;
+  }catch{notice.textContent='Email service unavailable. Try again later.';}
+  finally{busy=false;refresh();}
  }
  form.addEventListener('submit',e=>{e.preventDefault();authenticate(false)});
  async function getUser(){

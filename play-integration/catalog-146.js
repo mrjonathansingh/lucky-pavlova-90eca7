@@ -54,7 +54,7 @@ function newEntry(index,row,library,poster=''){
 const browseCache=new Map();
 async function context(){
  const data=await S.catalog();
- const use=typeof document!=='undefined'&&document.getElementById('frame-independent-cover-toggle')?.checked;
+ const use=S.enabled();
  return {index:data.index,covers:use?await S.previewCovers(data.digest):null};
 }
 async function browse(mode,p=1){
@@ -65,8 +65,8 @@ async function browse(mode,p=1){
 async function home(){
  const {index,covers}=await context();
  return rowsFor(index,'discover').slice(0,7).map(r=>{
-  const i=S.toItem(r,index,covers),image=i.images?.webp?.image_url||'';
-  return {title:{english:r.title},format:r.type,seasonYear:r.year,episodes:r.episodes,coverImage:{large:image,extraLarge:image},description:[r.studios?.length?'Studio: '+r.studios.join(', '):'',score(r)!==null?'Snapshot rating: '+score(r).toFixed(2)+'/10':''].filter(Boolean).join(' · ')};
+  const i=S.toItem(r,index,covers),image=i.images?.webp?.image_url||'',full=i.images?.webp?.large_image_url||image;
+  return {title:{english:r.title},format:r.type,seasonYear:r.year,episodes:r.episodes,coverImage:{large:image,extraLarge:full},description:[r.studios?.length?'Studio: '+r.studios.join(', '):'',score(r)!==null?'Snapshot rating: '+score(r).toFixed(2)+'/10':''].filter(Boolean).join(' · ')};
  });
 }
 function installToggle(){
@@ -90,9 +90,9 @@ async function render(id,{body,alive,library,onSave,onOpen,onLegacy,poster}){
  if(!alive())return;
  const {index,covers}=data,hit=index.lookupLegacy(id),row=hit.row;
  if(!row||!eligible(row,index)){body.replaceChildren(el('p','No unambiguous independent catalog record. No title or season guessed.'),button('Open original details',()=>onLegacy()));return}
- const item=S.toItem(row,index,covers),pic=poster||item.images?.webp?.image_url||'';
+ const item=S.toItem(row,index,covers),pic=poster||item.images?.webp?.large_image_url||'';
  const head=el('div',null,'detail-head'),copy=el('div');
- if(pic){const img=el('img');img.src=pic;img.alt='';img.referrerPolicy='no-referrer';head.append(img)}
+ if(pic){const img=el('img');img.alt=row.title;img.referrerPolicy='no-referrer';const fallback=item.images?.webp?.image_url;img.addEventListener('error',()=>{if(fallback&&img.src!==fallback)img.src=fallback;else img.hidden=true});img.src=pic;head.append(img)}
  const save=button(exactSaved(index,row,library())?'✓ Saved to My List':'Save this anime',async()=>{
   save.disabled=true;try{await onSave(row,index,pic);save.textContent=exactSaved(index,row,library())?'✓ Saved to My List':'Save this anime'}finally{save.disabled=exactSaved(index,row,library())}
  });save.className='detail-add';save.disabled=exactSaved(index,row,library());

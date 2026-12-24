@@ -99,3 +99,23 @@ remembered by device and pauses cloud sync; Settings remains available for
 sign-in. If authentication is unavailable, local guest entry still works.
 Public signup/email/recovery, actual deletion processing, real-device login
 and store review remain unverified. No database changes in this milestone.
+
+### FRAME 148.2 — poster and signup feedback bugfix
+The independent-catalog cover toggle was off by default, causing blank cards
+everywhere after switching to the independent feed. Private beta now shows the
+exact existing approved-host catalog image references by default, with a
+persistent "Show anime posters" opt-out. Both full and thumbnail references
+come from the same pinned record, with same-record error fallback. Unavailable
+posters are labeled instead of replaced by unrelated artwork. Saved blank
+posters are recovered for display from a unique exact catalog identity without
+writing library or cloud state. No artwork is rehosted or added to the catalog.
+Provider availability, rights and public release permission remain unverified.
+
+The same sign-in form now provides actionable managed-auth error feedback and
+a resend-confirmation action with a 60-second local cooldown. Provider limits
+still apply; the UI never promises delivery, bypasses verification, or changes
+Auth settings. Supabase's built-in mail is limited to project-team addresses
+and two sends per hour at the time of the repair. Public/custom SMTP and the
+stable redirect URL still need configuration and end-to-end testing. One
+verified account was present, with no recorded successful sign-in; no identity
+or credentials inspected. No new paid service.
