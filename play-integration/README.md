@@ -45,3 +45,36 @@ first revision, compare-and-swap, five-revision retention, direct write denial,
 anonymous execute denial, and both read/write ownership separation. Security advisor
 returned no lints; test rows were confirmed absent. Physical-device and real email
 confirmation/login tests remain outstanding.
+
+## FRAME 147.3 — cloud storage optimization
+
+The beta keeps the original full current snapshot for instant, lossless recovery
+(including catalog text/covers, user-saved notes, titles and unknown fields). Earlier
+revisions are now owner-only reverse changes, indexed by exact anime ID and field.
+The active state plus the four earlier revisions stays recoverable; large or
+non-normalizable changes fall back to a full previous snapshot, never silently
+drop data. For an upgraded account with legacy history, the same history RPC reads
+legacy full backups until ordinary five-revision retention expires them. Every
+generated reverse change must reconstruct the exact prior JSON before committing.
+SQL lives in `cloud/frame1473-storage.sql`. No new vendor, paid feature, or storage
+service. The old FRAME 147 RPCs remain backwards compatible.
+
+New clients use a tiny revision check when the last acknowledged base is available
+and download a full snapshot only when the cloud revision changes. Conditional
+commits still reject stale versions and explicit conflict choices remain required.
+The initial save and subsequent actual edits still send full validated snapshots;
+only polling and historical storage are compacted. Storage savings vary with data
+size, changes, compression, table overhead and free-tier database limits. Retained
+copies are app-level backups, not disaster recovery. Public email setup and physical
+device login verification remain outstanding.
+
+Live beta database verification (rollback-only, three fictional accounts, no rows
+left behind): 100 synthetic anime entries, six episode updates, last five revisions
+retained. Old head + five full backups: 284,652 serialized JSON bytes. Optimized
+head + four reverse changes: 47,694 serialized JSON bytes (~83.2% reduction for
+this sample, not a prediction of actual physical database usage). Exact complex
+recovery, legacy backup fallback, duplicate identity rejection, stale writes,
+cross-account isolation, anonymous claim rejection and direct-write denial passed.
+Supabase security advisor returned an Auth warning for disabled leaked-password
+protection, not a storage policy finding. Public account-hardening remains a
+launch task; no paid services activated.

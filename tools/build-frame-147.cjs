@@ -1,11 +1,11 @@
 'use strict';
 const fs=require('node:fs'),path=require('node:path'),{execFileSync}=require('node:child_process'),{replaceOnce}=require('./build-frame-independent-schedule.cjs');
 function patchHTML(html,connected){
- html=replaceOnce(html,'146 · API beta','147 · Cloud sync beta');
- const head='<link rel="stylesheet" href="./assets/frame-cloud-147.css?v=147b">'+
- '<script src="./assets/frame-sync-147.js?v=147b"></script><script src="./assets/frame-account-147.js?v=147b"></script>'+
- (connected?'<script src="./assets/frame-supabase-147.js?v=2.121.0"></script><script src="./assets/frame-cloud-config-147.js?v=147b"></script><script src="./assets/frame-cloud-init-147.js?v=147b"></script>':'');
- return replaceOnce(replaceOnce(html,'</head>',head+'</head>'),'</body>','<script src="./assets/frame-cloud-panel-147.js?v=147b"></script></body>');
+ html=replaceOnce(html,'146 · API beta','147.3 · Cloud sync beta');
+ const head='<link rel="stylesheet" href="./assets/frame-cloud-147.css?v=1473a">'+
+ '<script src="./assets/frame-sync-147.js?v=1473a"></script><script src="./assets/frame-account-147.js?v=1473a"></script>'+
+ (connected?'<script src="./assets/frame-supabase-147.js?v=2.121.0"></script><script src="./assets/frame-cloud-config-147.js?v=1473a"></script><script src="./assets/frame-cloud-init-147.js?v=1473a"></script>':'');
+ return replaceOnce(replaceOnce(html,'</head>',head+'</head>'),'</body>','<script src="./assets/frame-cloud-panel-147.js?v=1473a"></script></body>');
 }
 function run(out){
  const a=path.join(out,'assets'),i=path.join(out,'index.html'),client=path.join(__dirname,'../cloud/client');
@@ -16,7 +16,7 @@ function run(out){
  fs.copyFileSync(path.join(client,'node_modules/@supabase/supabase-js/dist/umd/supabase.js'),path.join(a,'frame-supabase-147.js'));
  fs.writeFileSync(path.join(a,'frame-cloud-config-147.js'),'window.Frame147Connection='+JSON.stringify(connection)+';\n');
  fs.writeFileSync(i,patchHTML(fs.readFileSync(i,'utf8'),true));
- console.log('FRAME 147 isolated free-tier Supabase account/sync beta connected. Opt-in sync only.');
+ console.log('FRAME 147.3 compact-history isolated free-tier Supabase account/sync beta connected. Opt-in sync only.');
 }
 module.exports={patchHTML,run};
 if(require.main===module){if(!process.argv[2])throw Error('Output directory required');run(process.argv[2])}

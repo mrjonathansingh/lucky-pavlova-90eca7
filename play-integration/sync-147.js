@@ -84,9 +84,18 @@ function record(raw){
    Client never overwrites conflicting data without explicit observed-plan approval. */
 async function plan({remote,owner,local,base}){
  if(typeof owner!=='string'||!owner)fail('Sign in before syncing.');
- const current=record(await remote.read(owner)),mine=validate(local);
- if(base&&(!revision(base.revision)||base.owner!==owner||base.revision>current.revision))fail('Account or revision changed. Sync paused.');
+ const mine=validate(local);
+ if(base&&(!revision(base.revision)||base.owner!==owner))fail('Account or revision changed. Sync paused.');
  const original=base?validate(base.snapshot):empty();
+ // 147.3: the verified local base already contains the exact last acknowledged
+ // cloud snapshot. Ask for only its revision first, and fetch content on change.
+ let current;
+ if(base&&typeof remote.revision==='function'){
+  const rev=await remote.revision(owner);
+  if(!revision(rev)||rev<base.revision)fail('Account or revision changed. Sync paused.');
+  current=rev===base.revision?{revision:rev,snapshot:original}:record(await remote.read(owner));
+ }else current=record(await remote.read(owner));
+ if(base&&base.revision>current.revision)fail('Account or revision changed. Sync paused.');
  if(base&&base.revision===current.revision&&!equal(original,current.snapshot))fail('Cloud record changed without a new revision.');
  const merged=merge(original,mine,current.snapshot);
  return {owner,revision:current.revision,local:mine,cloud:current.snapshot,base:original,...merged};
@@ -97,7 +106,13 @@ async function commit({remote,proposal,readLocal,applyLocal,saveBase,choice,acti
  if(!equal(validate(readLocal()),p.local))return {status:'local-changed'};
  const merged=merge(p.base,p.local,p.cloud,choice);
  if(merged.requiresDecision)return {status:'conflict',conflicts:merged.conflicts};
- const latest=record(await remote.read(p.owner));
+ let latest;
+ if(typeof remote.revision==='function'){
+  const rev=await remote.revision(p.owner);
+  if(!revision(rev))fail('Invalid cloud revision.');
+  if(rev!==p.revision)return {status:'stale'};
+  latest={revision:rev,snapshot:validate(p.cloud)};
+ }else latest=record(await remote.read(p.owner));
  if(!active(p.owner))return {status:'paused'};
  if(latest.revision!==p.revision||!equal(latest.snapshot,p.cloud))return {status:'stale'};
  if(!equal(validate(readLocal()),p.local))return {status:'local-changed'};
@@ -128,6 +143,7 @@ function supabaseAdapter(client){
  }
  return {
   async read(owner){return await call(owner,'frame147_read',{});},
+  async revision(owner){const rev=await call(owner,'frame147_revision',{});if(!revision(rev))fail('Invalid cloud revision.');return rev;},
   async commit(owner,expected,snapshot){return await call(owner,'frame147_commit',{p_expected:expected,p_snapshot:validate(snapshot)});},
   async history(owner){const rows=await call(owner,'frame147_history',{});if(!Array.isArray(rows))fail('Backup history unavailable.');return rows.map(record);}
  };
