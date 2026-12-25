@@ -41,7 +41,7 @@ function mount({S,client,state,info,controls}){
  const L=window.FrameLaunch148;
  if(!L)return;
  const storage=window.localStorage,remote=S.supabaseAdapter(client);
- let welcome=null,resendUntil=0,resendTimer=null;
+ let welcome=null,recovery=null,resendUntil=0,resendTimer=null;
  let owner=null,busy=false,proposal=null,blocked=false,updatedAt=0,previousLocal=null,authGeneration=0,deletionStatus='unknown',authChanging=false;
  const el=(tag,text)=>{const e=document.createElement(tag);if(text)e.textContent=text;return e};
  const msg=(title,body)=>{state.textContent=title;info.textContent=body};
@@ -118,11 +118,14 @@ function mount({S,client,state,info,controls}){
  form.append(label('Email',email),label('Password',password),signin,signup,resend);
  controls.append(form,signed,privacy,notice);
  signup.hidden=window.Frame147Connection.allowSignup!==true;resend.hidden=signup.hidden;
- const signupHint=el('small','Beta emails only reach permitted project-team addresses. Public email delivery and password reset are not configured. Already confirmed? Sign in instead.');signupHint.hidden=signup.hidden;form.append(signupHint);
- welcome=window.FrameWelcome148?.mount({storage,form,notice,onGuest:()=>{storage.removeItem(ENABLED);proposal=null;refresh();}});
+ const codeReady=window.FrameRecovery149?.eligible(window.Frame147Connection)===true;
+ const confirmationText=codeReady?'If the account is eligible, check your inbox and spam folder for your six-digit confirmation code. Open Verify email / Forgot password? to enter it.':L.CONFIRMATION;
+ const signupHint=el('small',codeReady?'Confirm your email using your code before signing in.':'Beta emails only reach permitted project-team addresses. Public email delivery and password reset are not configured. Already confirmed? Sign in instead.');signupHint.hidden=signup.hidden;form.append(signupHint);
+ recovery=window.FrameRecovery149?.mount({form,email,notice,connection:window.Frame147Connection,sdk:window.supabase,launch:L,isLocked:()=>!!owner||busy||authChanging,setLocked:value=>{authChanging=value;refresh();}});
+ welcome=window.FrameWelcome148?.mount({storage,form,notice,onGuest:()=>{storage.removeItem(ENABLED);recovery?.reset();proposal=null;refresh();}});
  function active(id){return owner===id&&!blocked&&['none','cancelled'].includes(deletionStatus)&&!authChanging&&storage.getItem(OWNER)===id&&storage.getItem(ENABLED)==='true'}
  function refresh(){
-  form.hidden=!!owner;signed.hidden=!owner;pending.hidden=!proposal;signin.disabled=authChanging||busy;signup.disabled=authChanging||busy;resend.disabled=authChanging||busy||Date.now()<resendUntil;
+  form.hidden=!!owner;signed.hidden=!owner;pending.hidden=!proposal;signin.disabled=authChanging||busy;signup.disabled=authChanging||busy;resend.disabled=authChanging||busy||Date.now()<resendUntil;recovery?.refresh();
   if(!owner){msg('Not signed in','Sign in to your FRAME beta account. Your anime stays on this device until you enable sync.');return;}
   const locked=busy||authChanging;
   signout.disabled=authChanging;verify.disabled=locked;change.disabled=locked||deletionStatus==='pending'||deletionStatus==='unknown';
@@ -144,7 +147,7 @@ function mount({S,client,state,info,controls}){
    const payload={email:email.value,password:password.value};
    const {data,error}=create?await client.auth.signUp({...payload,options:{emailRedirectTo:window.location.origin+window.location.pathname} }):await client.auth.signInWithPassword(payload);
    if(error){notice.textContent=L.authFeedback(error,create?'signup':'signin');return;}
-   if(create&&!data?.session){notice.textContent=L.CONFIRMATION;startResendCooldown();}
+   if(create&&!data?.session){notice.textContent=confirmationText;startResendCooldown();}
    else {await getUser();if(!owner)notice.textContent='Account not verified. Check your email or try signing in again.';}
   }catch{notice.textContent='Account service unavailable. Try again later.'}
   finally{password.value='';busy=false;signin.disabled=signup.disabled=false;refresh()}
@@ -157,11 +160,11 @@ function mount({S,client,state,info,controls}){
   busy=true;startResendCooldown();refresh();notice.textContent='Requesting confirmation email…';
   try{
    const {error}=await client.auth.resend({type:'signup',email:email.value,options:{emailRedirectTo:window.location.origin+window.location.pathname}});
-   notice.textContent=error?L.authFeedback(error,'resend'):L.CONFIRMATION;
+   notice.textContent=error?L.authFeedback(error,'resend'):confirmationText;
   }catch{notice.textContent='Email service unavailable. Try again later.';}
   finally{busy=false;refresh();}
  }
- form.addEventListener('submit',e=>{e.preventDefault();authenticate(false)});
+ form.addEventListener('submit',e=>{e.preventDefault();if(document.activeElement?.closest('.frame149-codes'))return;authenticate(false)});
  async function getUser(){
   const generation=++authGeneration;
   try{
@@ -169,7 +172,7 @@ function mount({S,client,state,info,controls}){
    const nextOwner=!error&&L.verified(data?.user)?data.user.id:null;
    if(nextOwner!==owner){history.hidden=true;history.replaceChildren();proposal=null;deletionStatus='unknown';}
    owner=nextOwner;
-   if(owner)welcome?.verified();
+   if(owner)welcome?.verified();if(owner)recovery?.reset();
    const bound=storage.getItem(OWNER);
    blocked=!!(owner&&bound&&bound!==owner)||storage.getItem(JOURNAL)!==null;
    if(blocked)storage.removeItem(ENABLED);

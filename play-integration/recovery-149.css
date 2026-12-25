@@ -1,0 +1,9 @@
+.frame149-codes{width:100%;margin-top:.35rem}
+.frame149-codes details{border:1px solid rgba(164,202,232,.25);border-radius:12px;padding:.75rem}
+.frame149-codes summary{cursor:pointer;font-weight:600}
+.frame149-codes p{font-size:.85rem;line-height:1.5;margin:.65rem 0 0}
+.frame149-codes fieldset{border:0;padding:0;margin:.65rem 0 0;min-width:0;display:grid;gap:.6rem}
+.frame149-codes fieldset[hidden],.frame149-codes [hidden]{display:none!important}
+.frame149-codes select,.frame149-codes input{width:100%;box-sizing:border-box;color:inherit;background:rgba(8,18,32,.78);border:1px solid rgba(164,202,232,.4);border-radius:9px;padding:.65rem}
+.frame149-codes label{display:grid;gap:.3rem}
+.frame149-codes button{width:100%}
