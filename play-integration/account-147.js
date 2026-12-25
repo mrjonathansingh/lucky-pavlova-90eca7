@@ -42,8 +42,9 @@ function mount({S,client,state,info,controls}){
  if(!L)return;
  const storage=window.localStorage,remote=S.supabaseAdapter(client);
  let welcome=null,recovery=null,resendUntil=0,resendTimer=null;
- const G=window.FrameGoogle150,c=window.Frame147Connection,nativeGoogle=navigator.userAgent.includes('FRAMEGoogle150'),googleStorage=nativeGoogle?storage:window.sessionStorage;
- const googleTarget=G?.redirectFor(c,window.location,nativeGoogle);
+ const G=window.FrameGoogle150,c=window.Frame147Connection,nativeGoogle=navigator.userAgent.includes('FRAMEGoogle150');
+ let googleStorage=null;try{googleStorage=nativeGoogle?storage:window.sessionStorage;}catch{/* Guest and prior email access remain available. */}
+ const googleTarget=googleStorage&&G?.redirectFor(c,window.location,nativeGoogle);
  let googleBusy=false,canChangePassword=false;
  let owner=null,busy=false,proposal=null,blocked=false,updatedAt=0,previousLocal=null,authGeneration=0,deletionStatus='unknown',authChanging=false;
  const el=(tag,text)=>{const e=document.createElement(tag);if(text)e.textContent=text;return e};
@@ -55,7 +56,7 @@ function mount({S,client,state,info,controls}){
  const label=(name,input)=>{const l=el('label',name);l.append(input);return l};
  const btn=(text,fn)=>{const b=el('button',text);b.type='button';b.addEventListener('click',fn);return b};
  const google=btn('Continue with Google',googleSignIn);google.className='frame150-google';
- const googleHint=el('small',googleTarget?'':'Google sign-in is waiting for FRAME’s Google app registration.');
+ const googleHint=el('small',googleTarget?'':G?.eligible(c)?'Open the authorized FRAME beta web address or Android beta to sign in with Google.':'Google sign-in is waiting for FRAME’s Google app registration.');
  const legacy=el('details');legacy.className='frame150-legacy';legacy.append(el('summary','Existing email account'));
  const signin=el('button','Sign in');signin.type='submit';
  const signup=btn('Create beta account',()=>authenticate(true));

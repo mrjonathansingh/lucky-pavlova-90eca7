@@ -41,7 +41,7 @@ test('storage restrictions do not prevent local guest entry',()=>{
 });
 test('generated preview loads welcome only in isolated adapter, settings retains original credential handling',()=>{
  const html=B.patchHTML('<html><head></head><body>146 · API beta</body></html>',true);
- assert.match(html,/150 · Google sign-in beta/);assert.ok(html.indexOf('frame-welcome-148.js')<html.indexOf('frame-account-147.js'));
+ assert.match(html,/150\.1 · Google sign-in beta/);assert.ok(html.indexOf('frame-welcome-148.js')<html.indexOf('frame-account-147.js'));
  const a=fs.readFileSync('play-integration/account-147.js','utf8');assert.match(a,/onGuest:\(\)=>\{storage.removeItem\(ENABLED\)/);assert.match(a,/if\(owner\)welcome\?\.verified\(\)/);assert.match(a,/welcome\?\.signedOut\(\)/);
  assert.match(a,/await client.auth.signInWithPassword\(payload\)/);assert.match(a,/storage.setItem\(ENABLED,'true'\)/);
  const css=fs.readFileSync('play-integration/welcome-148.css','utf8');assert.match(css,/#frame148-welcome/);assert.match(css,/font-size:16px/);assert.match(css,/safe-area-inset/);

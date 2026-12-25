@@ -46,6 +46,6 @@ test('server errors are not exposed, and ephemeral signout runs even on failure'
 });
 test('preview loads recovery before account mount and preserves poster adapter',()=>{
  const B=require('../tools/build-frame-147.cjs'),html=B.patchHTML('<html><head></head><body>146 · API beta</body></html>',true);
- assert.match(html,/150 · Google sign-in beta/);assert.match(html,/frame-recovery-149\.css\?v=150a/);assert.ok(html.indexOf('frame-recovery-149.js')<html.indexOf('frame-account-147.js'));assert.match(html,/frame-posters-1482.js/);
+ assert.match(html,/150\.1 · Google sign-in beta/);assert.match(html,/frame-recovery-149\.css\?v=150b/);assert.ok(html.indexOf('frame-recovery-149.js')<html.indexOf('frame-account-147.js'));assert.match(html,/frame-posters-1482.js/);
  for(const f of ['recovery-149.js','account-147.js'])new vm.Script(fs.readFileSync('play-integration/'+f,'utf8'));
 });

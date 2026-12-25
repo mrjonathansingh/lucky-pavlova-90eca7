@@ -1,17 +1,17 @@
 'use strict';
 const fs=require('node:fs'),path=require('node:path'),{execFileSync}=require('node:child_process'),{replaceOnce}=require('./build-frame-independent-schedule.cjs');
 function patchHTML(html,connected){
- html=replaceOnce(html,'146 · API beta','150 · Google sign-in beta');
- const head='<link rel="stylesheet" href="./assets/frame-google-150.css?v=150a"><script src="./assets/frame-google-150.js?v=150a"></script>'+'<link rel="stylesheet" href="./assets/frame-recovery-149.css?v=150a"><script src="./assets/frame-recovery-149.js?v=150a"></script>'+'<link rel="stylesheet" href="./assets/frame-posters-1482.css?v=150a">'+
- '<link rel="stylesheet" href="./assets/frame-welcome-148.css?v=150a">'+
- '<script src="./assets/frame-welcome-148.js?v=150a"></script>'+
- '<link rel="stylesheet" href="./assets/frame-cloud-147.css?v=150a">'+
- '<script src="./assets/frame-sync-147.js?v=150a"></script><script src="./assets/frame-launch-148.js?v=150a"></script><script src="./assets/frame-account-147.js?v=150a"></script>'+
- (connected?'<script src="./assets/frame-supabase-147.js?v=2.121.0"></script><script src="./assets/frame-cloud-config-147.js?v=150a"></script><script src="./assets/frame-cloud-init-147.js?v=150a"></script>':'');
+ html=replaceOnce(html,'146 · API beta','150.1 · Google sign-in beta');
+ const head='<link rel="stylesheet" href="./assets/frame-google-150.css?v=150b"><script src="./assets/frame-google-150.js?v=150b"></script>'+'<link rel="stylesheet" href="./assets/frame-recovery-149.css?v=150b"><script src="./assets/frame-recovery-149.js?v=150b"></script>'+'<link rel="stylesheet" href="./assets/frame-posters-1482.css?v=150b">'+
+ '<link rel="stylesheet" href="./assets/frame-welcome-148.css?v=150b">'+
+ '<script src="./assets/frame-welcome-148.js?v=150b"></script>'+
+ '<link rel="stylesheet" href="./assets/frame-cloud-147.css?v=150b">'+
+ '<script src="./assets/frame-sync-147.js?v=150b"></script><script src="./assets/frame-launch-148.js?v=150b"></script><script src="./assets/frame-account-147.js?v=150b"></script>'+
+ (connected?'<script src="./assets/frame-supabase-147.js?v=2.121.0"></script><script src="./assets/frame-cloud-config-147.js?v=150b"></script><script src="./assets/frame-cloud-init-147.js?v=150b"></script>':'');
  for(const f of ['frame-independent-provider','frame-independent-search','frame-catalog-146','frame-core','frame-features']){
-  html=html.replace(new RegExp('(\\./assets/'+f+'\\.js\\?v=)[^"]+'),(_,prefix)=>prefix+'150a');
+  html=html.replace(new RegExp('(\\./assets/'+f+'\\.js\\?v=)[^"]+'),(_,prefix)=>prefix+'150b');
  }
- return replaceOnce(replaceOnce(html,'</head>',head+'</head>'),'</body>','<script src="./assets/frame-cloud-panel-147.js?v=150a"></script><script src="./assets/frame-posters-1482.js?v=150a"></script></body>');
+ return replaceOnce(replaceOnce(html,'</head>',head+'</head>'),'</body>','<script src="./assets/frame-cloud-panel-147.js?v=150b"></script><script src="./assets/frame-posters-1482.js?v=150b"></script></body>');
 }
 function run(out){
  const a=path.join(out,'assets'),i=path.join(out,'index.html'),client=path.join(__dirname,'../cloud/client');

@@ -4,7 +4,9 @@
   "verified": true,
   "allowSignup": false,
   "emailCodesReady": false,
-  "googleAuthReady": false,
-  "googleWebRedirects": [],
+  "googleAuthReady": true,
+  "googleWebRedirects": [
+    "https://frame-beta-git-develop-frame-150-go-16602b-mrjonathansingh-1009.vercel.app/"
+  ],
   "googleNativeRedirect": "app.frame.anime.api150beta://auth/callback"
 }
