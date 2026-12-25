@@ -92,7 +92,7 @@ async function render(id,{body,alive,library,onSave,onOpen,onLegacy,poster}){
  if(!row||!eligible(row,index)){body.replaceChildren(el('p','No unambiguous independent catalog record. No title or season guessed.'),button('Open original details',()=>onLegacy()));return}
  const item=S.toItem(row,index,covers),pic=poster||item.images?.webp?.large_image_url||'';
  const head=el('div',null,'detail-head'),copy=el('div');
- if(pic){const img=el('img');img.alt=row.title;img.referrerPolicy='no-referrer';const fallback=item.images?.webp?.image_url;img.addEventListener('error',()=>{if(fallback&&img.src!==fallback)img.src=fallback;else img.hidden=true});img.src=pic;head.append(img)}
+ if(pic){const img=el('img');img.alt=row.title;img.referrerPolicy='no-referrer';img.decoding='async';img.dataset.frame1482Detail='true';img.dataset.frame1482Fallback=item.images?.webp?.image_url||'';img.src=pic;head.append(img)}
  const save=button(exactSaved(index,row,library())?'✓ Saved to My List':'Save this anime',async()=>{
   save.disabled=true;try{await onSave(row,index,pic);save.textContent=exactSaved(index,row,library())?'✓ Saved to My List':'Save this anime'}finally{save.disabled=exactSaved(index,row,library())}
  });save.className='detail-add';save.disabled=exactSaved(index,row,library());

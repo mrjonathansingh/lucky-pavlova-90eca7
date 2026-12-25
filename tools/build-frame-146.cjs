@@ -1,6 +1,9 @@
 'use strict';
 const fs=require('node:fs'),path=require('node:path'),{replaceOnce}=require('./build-frame-independent-schedule.cjs');
 function patchCore(s){
+ // The central display-only poster handler owns fallback events; avoid two
+ // handlers racing on an error and hiding a successfully retried image.
+ s=replaceOnce(s,String.raw` onerror="if(this.dataset.posterFallback){const fallback=this.dataset.posterFallback;delete this.dataset.posterFallback;this.src=fallback}else{this.style.display=\'none\'}"`,'');
  const hook='getAnime=async function(url,mode,q,p=1){';
  s=replaceOnce(s,hook,hook+'\n if(!q&&window.FrameCatalog146.enabled())return window.FrameCatalog146.browse(mode,p);');
  const oldTitle="$('title').textContent=mode==='popular'?'Popular anime':mode==='crunchyroll'?'Crunchyroll picks':'Trending anime';$('subtitle').textContent=mode==='crunchyroll'?'Discover favorites · streaming varies by region':mode==='popular'?'All-time favorites':'Currently trending';";
@@ -48,6 +51,9 @@ if(window.FrameCatalog146.enabled()){
  return;
 }
 const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),9000);`);
+ // A catalog portrait is not a landscape banner. Keep a real legacy banner when available.
+ s=replaceOnce(s,"banner=a.bannerImage||image","banner=window.FrameCatalog146.enabled()?(a.bannerImage||''):(a.bannerImage||image)");
+ s=replaceOnce(s,`100%),url(&quot;'+esc(banner)+'&quot;)">`,`100%)'+(banner?',url(&quot;'+esc(banner)+'&quot;)':'')+'">`);
  s=replaceOnce(s,'<span> / TRENDING NOW</span>','<span> / \'+(window.FrameCatalog146.enabled()?\'SEASON PICK\':\'TRENDING NOW\')+\'</span>');
  s=replaceOnce(s,' / TRENDING</small>',' / \'+(window.FrameCatalog146.enabled()?\'SEASON PICK\':\'TRENDING\')+\'</small>');
  s=replaceOnce(s,"'Synopsis is not available for this anime yet.'","(window.FrameCatalog146.enabled()?'Full synopsis unavailable in this snapshot.':'Synopsis is not available for this anime yet.')");
@@ -59,6 +65,7 @@ const controller=new AbortController(),timeout=setTimeout(()=>controller.abort()
  // Both references belong to the same source record. Add only the alternate
  // exact image; no provider lookup or title approximation.
  s=s.replace('<img class="frame-trending-poster" src="', '<img class="frame-trending-poster" data-frame1482-fallback="'+ "'+esc(a.coverImage?.large||'')+'" +'" src="');
+ s=replaceOnce(s,`src="'+esc(image)+'" alt="" loading="lazy" referrerpolicy="no-referrer"`,`src="'+esc(image)+'" alt="" loading="eager" fetchpriority="high" decoding="async" referrerpolicy="no-referrer"`);
  s=replaceOnce(s,`<img src="'+esc(a.coverImage.large)+'" alt=`,`<img data-frame1482-fallback="'+esc(a.coverImage?.extraLarge||'')+'" src="'+esc(a.coverImage.large)+'" alt=`);
  return s;
 }

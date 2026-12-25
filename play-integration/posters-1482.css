@@ -1,2 +1,10 @@
 /* Visible only when a catalog image genuinely cannot be displayed. */
 #results .cover .frame1482-poster-label,#saved .cover .frame1482-poster-label,#frame124-series .frame127-cover .frame1482-poster-label{position:absolute;inset:0;display:grid;place-content:center;padding:16px;text-align:center;pointer-events:none;color:inherit;font:600 12px/1.5 system-ui,sans-serif;letter-spacing:.03em;opacity:.8;z-index:0}
+/* A pending/failed image must not paint a broken-image icon, alt text or stale
+   fallback over a card. Keep the original cover box and its action buttons. */
+#results .cover img:is([data-frame-poster-state="loading"],[data-frame-poster-state="failed"],[data-frame-poster-state="missing"]),
+#saved .cover img:is([data-frame-poster-state="loading"],[data-frame-poster-state="failed"],[data-frame-poster-state="missing"]),
+#frame124-series .frame127-cover img:is([data-frame-poster-state="loading"],[data-frame-poster-state="failed"],[data-frame-poster-state="missing"]),
+.frame-trending-poster:is([data-frame-poster-state="loading"],[data-frame-poster-state="failed"],[data-frame-poster-state="missing"]),
+.frame-trending-mini-cover img:is([data-frame-poster-state="loading"],[data-frame-poster-state="failed"],[data-frame-poster-state="missing"]),
+img[data-frame1482-detail]:is([data-frame-poster-state="loading"],[data-frame-poster-state="failed"],[data-frame-poster-state="missing"]){visibility:hidden!important}
