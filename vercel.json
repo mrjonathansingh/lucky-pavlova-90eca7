@@ -1,4 +1,222 @@
 {
   "buildCommand": "bash tools/build-frame-preview.sh",
-  "outputDirectory": "frame-preview-output"
+  "outputDirectory": "frame-preview-output",
+  "headers": [
+    {
+      "source": "/assets/frame-original-shadow.webp",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "private, max-age=3600"
+        }
+      ]
+    },
+    {
+      "source": "/assets/frame-original-shadow-home.webp",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "private, max-age=3600"
+        }
+      ]
+    },
+    {
+      "source": "/assets/frame-original-shadow-discover.webp",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "private, max-age=3600"
+        }
+      ]
+    },
+    {
+      "source": "/assets/frame-original-shadow-schedule.webp",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "private, max-age=3600"
+        }
+      ]
+    },
+    {
+      "source": "/assets/frame-original-shadow-library.webp",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "private, max-age=3600"
+        }
+      ]
+    },
+    {
+      "source": "/assets/frame-original-shadow-settings.webp",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "private, max-age=3600"
+        }
+      ]
+    },
+    {
+      "source": "/assets/frame-original-leaf.webp",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "private, max-age=3600"
+        }
+      ]
+    },
+    {
+      "source": "/assets/frame-original-leaf-home.webp",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "private, max-age=3600"
+        }
+      ]
+    },
+    {
+      "source": "/assets/frame-original-leaf-discover.webp",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "private, max-age=3600"
+        }
+      ]
+    },
+    {
+      "source": "/assets/frame-original-leaf-schedule.webp",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "private, max-age=3600"
+        }
+      ]
+    },
+    {
+      "source": "/assets/frame-original-leaf-library.webp",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "private, max-age=3600"
+        }
+      ]
+    },
+    {
+      "source": "/assets/frame-original-leaf-settings.webp",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "private, max-age=3600"
+        }
+      ]
+    },
+    {
+      "source": "/assets/frame-original-blade.webp",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "private, max-age=3600"
+        }
+      ]
+    },
+    {
+      "source": "/assets/frame-original-blade-home.webp",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "private, max-age=3600"
+        }
+      ]
+    },
+    {
+      "source": "/assets/frame-original-blade-discover.webp",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "private, max-age=3600"
+        }
+      ]
+    },
+    {
+      "source": "/assets/frame-original-blade-schedule.webp",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "private, max-age=3600"
+        }
+      ]
+    },
+    {
+      "source": "/assets/frame-original-blade-library.webp",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "private, max-age=3600"
+        }
+      ]
+    },
+    {
+      "source": "/assets/frame-original-blade-settings.webp",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "private, max-age=3600"
+        }
+      ]
+    },
+    {
+      "source": "/assets/frame-original-curse.webp",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "private, max-age=3600"
+        }
+      ]
+    },
+    {
+      "source": "/assets/frame-original-curse-home.webp",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "private, max-age=3600"
+        }
+      ]
+    },
+    {
+      "source": "/assets/frame-original-curse-discover.webp",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "private, max-age=3600"
+        }
+      ]
+    },
+    {
+      "source": "/assets/frame-original-curse-schedule.webp",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "private, max-age=3600"
+        }
+      ]
+    },
+    {
+      "source": "/assets/frame-original-curse-library.webp",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "private, max-age=3600"
+        }
+      ]
+    },
+    {
+      "source": "/assets/frame-original-curse-settings.webp",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "private, max-age=3600"
+        }
+      ]
+    }
+  ]
 }

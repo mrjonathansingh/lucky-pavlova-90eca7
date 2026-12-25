@@ -26,14 +26,14 @@ function worldFixture(connection={}){
 test('selected world starts in the head; after idle, prefetch one scene at a time and prioritize actual switches',()=>{
  const f=worldFixture();
  assert.equal(f.created.length,1);assert.equal(f.created[0].src,W.scene('leaf','home'));assert.equal(f.created[0].fetchPriority,'high');
- f.docEvents.DOMContentLoaded();f.events.load();assert.equal(f.created.length,1);
+ f.docEvents.DOMContentLoaded();assert.equal(f.created.length,1);
  f.created[0].onload();assert.equal(f.created.length,2);assert.equal(f.created[1].src,W.scene('leaf','discover'));assert.equal(f.created[1].fetchPriority,'low');
  f.body.dataset.frameSection='settings';f.mutate();assert.equal(f.created[2].src,W.scene('leaf','settings'));assert.equal(f.created[2].fetchPriority,'high');
  f.created[2].onload();assert.equal(f.created.length,3); // low-priority request still pending
  f.created[1].onload();assert.equal(f.created[3].src,W.scene('leaf','schedule'));
 });
 test('data saver warms only the scene currently needed, not the rest of the world',()=>{
- const f=worldFixture({saveData:true});f.docEvents.DOMContentLoaded();f.events.load();f.created[0].onload();
+ const f=worldFixture({saveData:true});f.docEvents.DOMContentLoaded();f.created[0].onload();
  assert.equal(f.created.length,1);
  f.body.dataset.frameSection='library';f.mutate();assert.equal(f.created.length,2);f.created[1].onload();assert.equal(f.created.length,2);
 });
@@ -55,7 +55,7 @@ test('generated poster hook no longer has competing inline handlers, portrait no
  assert.match(h,/banner=window\.FrameCatalog146\.enabled\(\)\?\(a\.bannerImage\|\|''\)/);
  assert.match(h,/frame-trending-poster[^\n]*loading="eager" fetchpriority="high"/);
  const html=B.patchHTML('<html><head></head><body>146 · API beta</body></html>',true);
- assert.match(html,/<head><script src="\.\/assets\/frame-world-preload-1502\.js\?v=150c"/);
+ assert.match(html,/<head><script src="\.\/assets\/frame-world-preload-1502\.js\?v=150d"/);
 });
 test('worker caches only successful same-origin WebP world scenes, never sign-in, HTML or provider covers',async()=>{
  const events={},stored=new Map(),requests=[];
@@ -70,4 +70,12 @@ test('worker caches only successful same-origin WebP world scenes, never sign-in
  const html=origin+'/assets/frame-original-blade-home.webp';type='text/html';await fetchURL(html);assert.equal(stored.has(html),false);
  await fetchURL(origin+'/?code=fixture','navigate');await fetchURL(origin+'/api/private');await fetchURL('https://cdn.myanimelist.net/images/anime/1/1.jpg');
  assert.equal(stored.size,1);assert.equal(requests.length,4);
+});
+
+test('browser cache headers cover exactly the 24 known static world images, not account paths',()=>{
+ const {headers}=JSON.parse(fs.readFileSync('vercel.json','utf8'));
+ const actual=headers.map(x=>x.source).sort();
+ const expected=W.WORLDS.flatMap(w=>['/assets/frame-original-'+w+'.webp',...W.SECTIONS.map(s=>W.scene(w,s).slice(1))]).sort();
+ assert.deepEqual(actual,expected);
+ assert.ok(headers.every(x=>x.headers.length===1&&x.headers[0].key==='Cache-Control'&&x.headers[0].value==='private, max-age=3600'));
 });

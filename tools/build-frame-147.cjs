@@ -2,7 +2,7 @@
 const fs=require('node:fs'),path=require('node:path'),{execFileSync}=require('node:child_process'),{replaceOnce}=require('./build-frame-independent-schedule.cjs');
 function patchHTML(html,connected){
  html=replaceOnce(html,'146 · API beta','150.2 · Visual stability beta');
- html=replaceOnce(html,'<head>','<head><script src="./assets/frame-world-preload-1502.js?v=150c"></script>');
+ html=replaceOnce(html,'<head>','<head><script src="./assets/frame-world-preload-1502.js?v=150d"></script>');
  const head='<link rel="stylesheet" href="./assets/frame-google-150.css?v=150c"><script src="./assets/frame-google-150.js?v=150c"></script>'+'<link rel="stylesheet" href="./assets/frame-recovery-149.css?v=150c"><script src="./assets/frame-recovery-149.js?v=150c"></script>'+'<link rel="stylesheet" href="./assets/frame-posters-1482.css?v=150c">'+
  '<link rel="stylesheet" href="./assets/frame-welcome-148.css?v=150c">'+
  '<script src="./assets/frame-welcome-148.js?v=150c"></script>'+

@@ -34,7 +34,7 @@ function mount(win){
  function addFan(world,includePicker=false){
   queue.length=0;
   const urls=SECTIONS.map(s=>scene(world,s));
-  if(includePicker)urls.unshift(...WORLDS.map(w=>'./assets/frame-original-'+w+'.webp'));
+  if(includePicker)urls.unshift(...WORLDS.map(w=>scene(w,section())),...WORLDS.map(w=>'./assets/frame-original-'+w+'.webp'));
   for(const url of new Set(urls.filter(Boolean)))if(!done.has(url)&&!pending.has(url))queue.push(url);
   pump();
  }
@@ -58,7 +58,10 @@ function mount(win){
   doc.addEventListener('visibilitychange',pump);
   win.addEventListener('online',current);
   const begin=()=>{const fn=()=>{idle=true;addFan(world())};if(win.requestIdleCallback)win.requestIdleCallback(fn,{timeout:2500});else win.setTimeout(fn,700)};
-  if(doc.readyState==='complete')begin();else win.addEventListener('load',begin,{once:true});
+  const picker=doc.getElementById?.('frame-universe-picker');
+  if(picker){const pickerObserver=new win.MutationObserver(()=>{if(!picker.hidden)addFan(world(),true)});pickerObserver.observe(picker,{attributes:true,attributeFilter:['hidden']})}
+  // Do not wait for window.load: slow remote posters would hold up local artwork.
+  begin();
  }
  if(doc.readyState==='loading')doc.addEventListener('DOMContentLoaded',ready,{once:true});else ready();
 }

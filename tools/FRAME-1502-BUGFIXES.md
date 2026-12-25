@@ -12,7 +12,9 @@ beta branch and Android beta package.
   Genuine legacy banners remain available. The active home poster is eager.
 - The selected world's existing home scene is requested in the head; the
   current section is prioritized, and remaining scenes are warmed one at a
-  time after initial load. Save-Data and 2G skip speculative warming.
+  time after DOM readiness (not after slow remote posters load). Save-Data and 2G skip speculative warming.
+- A one-hour private browser cache header on only the 24 static scene files
+  prevents repeat network revalidation on tab switches.
 - The versioned service worker caches only successful same-origin generated
   WebP world artwork, not sign-in, auth callbacks or provider artwork.
   Bump this generated cache version whenever the artwork changes.
