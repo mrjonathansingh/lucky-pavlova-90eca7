@@ -37,5 +37,5 @@ test('launch controls parse, are private, and never implement automatic deletion
  assert.match(sql,/enable row level security/);assert.match(sql,/caller is distinct from p_owner/);assert.match(sql,/email_confirmed_at is not null/);assert.match(sql,/pg_advisory_xact_lock/);assert.match(sql,/before insert or update on public.frame147_state/);
  assert.doesNotMatch(sql,/\bdelete\s+from\s+auth\.users\b/i);
  const a=fs.readFileSync('play-integration/account-147.js','utf8');assert.match(a,/Request account deletion/);assert.match(a,/No data has been deleted yet/);assert.match(a,/persistSession:false/);
- const b=require('../tools/build-frame-147.cjs').patchHTML('<html><head></head><body>146 · API beta</body></html>',true);assert.match(b,/149 · Email recovery beta/);assert.ok(b.indexOf('frame-launch-148.js')<b.indexOf('frame-account-147.js'));
+ const b=require('../tools/build-frame-147.cjs').patchHTML('<html><head></head><body>146 · API beta</body></html>',true);assert.match(b,/150 · Google sign-in beta/);assert.ok(b.indexOf('frame-launch-148.js')<b.indexOf('frame-account-147.js'));
 });

@@ -45,6 +45,6 @@ test('generated beta keeps legacy artwork/controller files and bumps poster scri
  const src=fs.readFileSync('assets/frame-features.js','utf8'),result=B.patchHome(src);
  new vm.Script(result);assert.match(result,/data-frame1482-fallback/);
  const html=H.patchHTML('<html><head></head><body>146 · API beta<script src="./assets/frame-independent-search.js?v=146"></script></body></html>',true);
- assert.match(html,/frame-independent-search\.js\?v=149a/);assert.match(html,/frame-posters-1482.js/);
+ assert.match(html,/frame-independent-search\.js\?v=150a/);assert.match(html,/frame-posters-1482.js/);
  const build=fs.readFileSync('tools/build-frame-independent-search.cjs','utf8');assert.match(build,/id="frame-independent-cover-toggle" checked/);
 });

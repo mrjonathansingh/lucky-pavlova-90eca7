@@ -4,7 +4,7 @@
 const GUEST='frame148_welcome_guest';
 function choice(storage){try{return storage.getItem(GUEST)==='yes';}catch{return false;}}
 function remember(storage,guest){try{if(guest)storage.setItem(GUEST,'yes');else storage.removeItem(GUEST);}catch{/* Guest entry still works in this tab. */}}
-function mount({doc=document,storage=window.localStorage,form=null,notice=null,onGuest=()=>{}}={}){
+function mount({doc=document,storage=window.localStorage,form=null,notice=null,googleFirst=false,onGuest=()=>{}}={}){
  const el=(tag,text,cls)=>{const n=doc.createElement(tag);if(text)n.textContent=text;if(cls)n.className=cls;return n};
  const modal=el('dialog');modal.id='frame148-welcome';modal.setAttribute('aria-labelledby','frame148-welcome-title');modal.setAttribute('aria-describedby','frame148-welcome-description');
  const shell=el('div','','frame148-welcome-shell'),intro=el('div','','frame148-welcome-intro'),card=el('div','','frame148-welcome-card');
@@ -12,7 +12,7 @@ function mount({doc=document,storage=window.localStorage,form=null,notice=null,o
  const desc=el('p','Track every episode, build your watchlist and take your progress across devices.');desc.id='frame148-welcome-description';
  intro.append(wordmark,title,desc);
  const formTitle=el('h2','Welcome to FRAME');
- const caption=el('p',form?'Sign in or create a beta account.':'Account sign-in is unavailable on this device right now.');
+ const caption=el('p',form?(googleFirst?'Sign in with your Google account.':'Sign in or create a beta account.'):'Account sign-in is unavailable on this device right now.');
  const dock=el('div','','frame148-welcome-form'),guest=el('button','Continue as guest','frame148-welcome-guest');guest.type='button';
  const note=el('p','No account required. Your local list stays on this device. You can sign in later in Settings.','frame148-welcome-note');
  card.append(formTitle,caption,dock,guest,note);shell.append(intro,card);modal.append(shell);doc.body.append(modal);

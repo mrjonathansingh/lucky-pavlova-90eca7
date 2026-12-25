@@ -1,0 +1,8 @@
+/* Only signed-out account controls, never world or tracker styling. */
+#frame148-welcome .frame150-google,#frame147-cloud-panel .frame150-google{display:flex;align-items:center;justify-content:center;gap:10px;min-height:48px;background:#fff;color:#202124;border:1px solid #dadce0;border-radius:10px;font:600 15px system-ui,sans-serif}
+#frame148-welcome .frame150-google:disabled,#frame147-cloud-panel .frame150-google:disabled{opacity:.65}
+.frame150-legacy{border:1px solid rgba(165,190,214,.25);border-radius:10px;padding:10px}
+.frame150-legacy summary{cursor:pointer;font-size:13px;color:inherit;font-weight:600}
+.frame150-legacy[open]>*:not(summary){margin-top:8px}
+.frame150-legacy[open] label{display:grid;gap:4px}
+.frame150-legacy button{width:100%}

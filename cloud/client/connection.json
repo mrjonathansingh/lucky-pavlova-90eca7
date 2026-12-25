@@ -2,6 +2,9 @@
   "url": "https://qgiligzuewcxngebcnmf.supabase.co",
   "publishableKey": "sb_publishable_nHmlZIlrYjLCZj0S7wMByQ_k7gjn2Fh",
   "verified": true,
-  "allowSignup": true,
-  "emailCodesReady": false
+  "allowSignup": false,
+  "emailCodesReady": false,
+  "googleAuthReady": false,
+  "googleWebRedirects": [],
+  "googleNativeRedirect": "app.frame.anime.api150beta://auth/callback"
 }

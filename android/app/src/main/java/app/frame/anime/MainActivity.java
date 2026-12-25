@@ -40,7 +40,44 @@ public class MainActivity extends Activity {
     private static final String SITE_HOST = "mrjonathansingh.github.io";
     private static final String SITE_PATH = "/lucky-pavlova-90eca7/";
     private static final String HOME = "https://" + SITE_HOST + SITE_PATH + "?v=138";
+    private static final String GOOGLE_BETA_PACKAGE = "app.frame.anime.api150beta";
     private WebView web;
+    private String pendingGoogleCode;
+    private boolean pendingGoogleResult, oauthPageReady;
+    private boolean googleBeta() { return GOOGLE_BETA_PACKAGE.equals(getPackageName()); }
+
+    // Callbacks carry only short-lived PKCE codes. Never accept access tokens,
+    // arbitrary URLs, or the result from a different package or redirect path.
+    private boolean captureGoogleCallback(Intent intent) {
+        if (!googleBeta() || intent == null || !Intent.ACTION_VIEW.equals(intent.getAction())) return false;
+        Uri uri = intent.getData();
+        if (uri == null || !GOOGLE_BETA_PACKAGE.equals(uri.getScheme()) || !"auth".equals(uri.getHost())
+                || !"/callback".equals(uri.getPath()) || uri.getPort() != -1 || uri.getUserInfo() != null
+                || uri.getFragment() != null) return false;
+        java.util.List<String> codes = uri.getQueryParameters("code");
+        boolean error = uri.getQueryParameter("error") != null || uri.getQueryParameter("error_code") != null;
+        String code = codes.size() == 1 ? codes.get(0) : null;
+        pendingGoogleCode = !error && code != null && code.matches("[A-Za-z0-9_-]{8,512}") ? code : null;
+        pendingGoogleResult = true;
+        // Do not retain the authorization response in the Activity intent.
+        setIntent(new Intent(this, MainActivity.class));
+        return true;
+    }
+    private void deliverGoogleCallback() {
+        if (!googleBeta() || !pendingGoogleResult || !oauthPageReady || web == null) return;
+        Uri here = Uri.parse(web.getUrl() == null ? "" : web.getUrl());
+        if (!"https".equals(here.getScheme()) || !SITE_HOST.equals(here.getHost()) || !SITE_PATH.equals(here.getPath())) return;
+        String code = pendingGoogleCode;
+        pendingGoogleResult = false;
+        pendingGoogleCode = null;
+        web.evaluateJavascript("if(typeof window.FrameGoogle150Receive==='function')window.FrameGoogle150Receive("
+            + (code == null ? "null" : JSONObject.quote(code)) + ")", null);
+    }
+    @Override protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        if (captureGoogleCallback(intent)) deliverGoogleCallback();
+    }
+
     private FramePosterCache posterCache;
     private LinearLayout connectionError;
     private FrameLayout launchCover;
@@ -62,6 +99,7 @@ public class MainActivity extends Activity {
     @Override
     public void onCreate(Bundle state) {
         super.onCreate(state);
+        captureGoogleCallback(getIntent());
         getWindow().setStatusBarColor(Color.rgb(7, 9, 18));
         getWindow().setNavigationBarColor(Color.rgb(7, 9, 18));
 
@@ -77,7 +115,7 @@ public class MainActivity extends Activity {
         WebSettings settings = web.getSettings();
         settings.setJavaScriptEnabled(true);
         // Identify the Android package to FRAME for its first-run backup import prompt.
-        settings.setUserAgentString(settings.getUserAgentString() + " FRAMEAndroid115");
+        settings.setUserAgentString(settings.getUserAgentString() + " FRAMEAndroid115" + (googleBeta() ? " FRAMEGoogle150" : ""));
         settings.setDomStorageEnabled(true);
         settings.setCacheMode(WebSettings.LOAD_DEFAULT);
         settings.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
@@ -207,6 +245,9 @@ public class MainActivity extends Activity {
 
             @Override public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
                 if (isFrame(request.getUrl())) return false;
+                if (googleBeta() && "qgiligzuewcxngebcnmf.supabase.co".equals(request.getUrl().getHost())
+                        && "/auth/v1/authorize".equals(request.getUrl().getPath())
+                        && !request.isForMainFrame()) return true;
                 try {
                     startActivity(new Intent(Intent.ACTION_VIEW, request.getUrl()));
                 } catch (Exception ex) {
@@ -218,12 +259,17 @@ public class MainActivity extends Activity {
             @Override public void onPageStarted(WebView view, String url, Bitmap icon) {
                 super.onPageStarted(view, url, icon);
                 launchPageLoaded = false;
+                oauthPageReady = false;
                 connectionError.setVisibility(View.GONE);
                 // WebView remains visible under the opaque launch overlay.
             }
 
             @Override public void onPageFinished(WebView view, String url) {
                 super.onPageFinished(view, url);
+                if (googleBeta()) {
+                    oauthPageReady = true;
+                    deliverGoogleCallback();
+                }
                 if (!showingLaunch || startupFailed) return;
                 launchPageLoaded = true;
                 // Prime content and poster images while the native splash remains visible.

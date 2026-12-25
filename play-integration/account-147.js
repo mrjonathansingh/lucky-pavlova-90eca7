@@ -42,6 +42,9 @@ function mount({S,client,state,info,controls}){
  if(!L)return;
  const storage=window.localStorage,remote=S.supabaseAdapter(client);
  let welcome=null,recovery=null,resendUntil=0,resendTimer=null;
+ const G=window.FrameGoogle150,c=window.Frame147Connection,nativeGoogle=navigator.userAgent.includes('FRAMEGoogle150'),googleStorage=nativeGoogle?storage:window.sessionStorage;
+ const googleTarget=G?.redirectFor(c,window.location,nativeGoogle);
+ let googleBusy=false,canChangePassword=false;
  let owner=null,busy=false,proposal=null,blocked=false,updatedAt=0,previousLocal=null,authGeneration=0,deletionStatus='unknown',authChanging=false;
  const el=(tag,text)=>{const e=document.createElement(tag);if(text)e.textContent=text;return e};
  const msg=(title,body)=>{state.textContent=title;info.textContent=body};
@@ -51,6 +54,9 @@ function mount({S,client,state,info,controls}){
  password.type='password';password.autocomplete='current-password';password.required=true;password.minLength=1;password.placeholder='Password';
  const label=(name,input)=>{const l=el('label',name);l.append(input);return l};
  const btn=(text,fn)=>{const b=el('button',text);b.type='button';b.addEventListener('click',fn);return b};
+ const google=btn('Continue with Google',googleSignIn);google.className='frame150-google';
+ const googleHint=el('small',googleTarget?'':'Google sign-in is waiting for FRAME’s Google app registration.');
+ const legacy=el('details');legacy.className='frame150-legacy';legacy.append(el('summary','Existing email account'));
  const signin=el('button','Sign in');signin.type='submit';
  const signup=btn('Create beta account',()=>authenticate(true));
  const resend=btn('Resend confirmation email',resendConfirmation);
@@ -115,20 +121,20 @@ function mount({S,client,state,info,controls}){
  accountSettings.append(accountStatus,verify,changeForm,deletionButton);
  
  signed.append(enable,now,pause,archives,signout,pending,history,accountSettings);
- form.append(label('Email',email),label('Password',password),signin,signup,resend);
+ legacy.append(label('Email',email),label('Password',password),signin,signup,resend);form.append(google,googleHint,legacy);
  controls.append(form,signed,privacy,notice);
  signup.hidden=window.Frame147Connection.allowSignup!==true;resend.hidden=signup.hidden;
  const codeReady=window.FrameRecovery149?.eligible(window.Frame147Connection)===true;
  const confirmationText=codeReady?'If the account is eligible, check your inbox and spam folder for your six-digit confirmation code. Open Verify email / Forgot password? to enter it.':L.CONFIRMATION;
- const signupHint=el('small',codeReady?'Confirm your email using your code before signing in.':'Beta emails only reach permitted project-team addresses. Public email delivery and password reset are not configured. Already confirmed? Sign in instead.');signupHint.hidden=signup.hidden;form.append(signupHint);
- recovery=window.FrameRecovery149?.mount({form,email,notice,connection:window.Frame147Connection,sdk:window.supabase,launch:L,isLocked:()=>!!owner||busy||authChanging,setLocked:value=>{authChanging=value;refresh();}});
- welcome=window.FrameWelcome148?.mount({storage,form,notice,onGuest:()=>{storage.removeItem(ENABLED);recovery?.reset();proposal=null;refresh();}});
+ const signupHint=el('small',codeReady?'Confirm your email using your code before signing in.':'Beta emails only reach permitted project-team addresses. Public email delivery and password reset are not configured. Already confirmed? Sign in instead.');signupHint.hidden=signup.hidden;legacy.append(signupHint);
+ if(codeReady)recovery=window.FrameRecovery149?.mount({form,email,notice,connection:window.Frame147Connection,sdk:window.supabase,launch:L,isLocked:()=>!!owner||busy||authChanging,setLocked:value=>{authChanging=value;refresh();}});
+ welcome=window.FrameWelcome148?.mount({storage,form,notice,googleFirst:true,onGuest:()=>{storage.removeItem(ENABLED);G?.cancel(googleStorage);recovery?.reset();proposal=null;refresh();}});
  function active(id){return owner===id&&!blocked&&['none','cancelled'].includes(deletionStatus)&&!authChanging&&storage.getItem(OWNER)===id&&storage.getItem(ENABLED)==='true'}
  function refresh(){
-  form.hidden=!!owner;signed.hidden=!owner;pending.hidden=!proposal;signin.disabled=authChanging||busy;signup.disabled=authChanging||busy;resend.disabled=authChanging||busy||Date.now()<resendUntil;recovery?.refresh();
+  form.hidden=!!owner;signed.hidden=!owner;pending.hidden=!proposal;google.disabled=!googleTarget||googleBusy||authChanging||busy;signin.disabled=googleBusy||authChanging||busy;signup.disabled=googleBusy||authChanging||busy;resend.disabled=authChanging||busy||Date.now()<resendUntil;recovery?.refresh();
   if(!owner){msg('Not signed in','Sign in to your FRAME beta account. Your anime stays on this device until you enable sync.');return;}
   const locked=busy||authChanging;
-  signout.disabled=authChanging;verify.disabled=locked;change.disabled=locked||deletionStatus==='pending'||deletionStatus==='unknown';
+  signout.disabled=authChanging;verify.disabled=locked;changeForm.hidden=!canChangePassword;change.disabled=locked||!canChangePassword||deletionStatus==='pending'||deletionStatus==='unknown';
   deletionButton.disabled=locked||deletionStatus==='unknown';
   deletionButton.textContent=deletionStatus==='pending'?'Cancel deletion request':'Request account deletion';
   accountStatus.textContent=deletionStatus==='pending'?'Verified account · deletion requested (pending processing)':deletionStatus==='unknown'?'Checking account status…':'Verified account · no pending deletion request';
@@ -140,9 +146,9 @@ function mount({S,client,state,info,controls}){
   else if(!enabled&&!authChanging)msg('Sync paused','You are signed in. Cloud sync is off on this device. Your local list is unchanged.');
  }
  async function authenticate(create){
-  if(busy||authChanging||!form.reportValidity()||(create&&signup.hidden))return;
+  if(busy||authChanging||googleBusy||!form.reportValidity()||(create&&signup.hidden))return;
   if(create&&!L.checkPassword(password.value)){notice.textContent='Choose a password of at least 12 characters and at most 72 UTF-8 bytes.';return;}
-  busy=true;signin.disabled=signup.disabled=true;notice.textContent='';
+  G?.cancel(googleStorage);busy=true;signin.disabled=signup.disabled=true;notice.textContent='';
   try{
    const payload={email:email.value,password:password.value};
    const {data,error}=create?await client.auth.signUp({...payload,options:{emailRedirectTo:window.location.origin+window.location.pathname} }):await client.auth.signInWithPassword(payload);
@@ -152,11 +158,37 @@ function mount({S,client,state,info,controls}){
   }catch{notice.textContent='Account service unavailable. Try again later.'}
   finally{password.value='';busy=false;signin.disabled=signup.disabled=false;refresh()}
  }
+
+ async function googleSignIn(){
+  if(owner||busy||authChanging||googleBusy||!googleTarget)return;
+  googleBusy=true;refresh();notice.textContent='Opening Google sign-in…';
+  try{
+   storage.removeItem(ENABLED);password.value='';G.cancel(googleStorage);
+   await G.start({client,connection:c,location:window.location,native:nativeGoogle,storage:googleStorage,open:url=>window.location.assign(url)});
+   notice.textContent='Complete sign-in in your browser, then return to FRAME.';
+  }catch{notice.textContent='Google sign-in could not start. Try again when online.';}
+  finally{googleBusy=false;refresh();}
+ }
+ let completingGoogle=false;
+ async function googleCallback(code){
+  if(!googleTarget||completingGoogle||owner||busy||authChanging){G?.cancel(googleStorage);return;}
+  completingGoogle=true;googleBusy=true;refresh();notice.textContent='Checking your Google sign-in…';
+  try{
+   storage.removeItem(ENABLED);
+   await G.complete({client,connection:c,location:window.location,native:nativeGoogle,storage:googleStorage,code});
+   await getUser();if(!owner)throw Error('Not verified');notice.textContent='Signed in with Google. Cloud sync is available when you enable it.';
+  }catch{notice.textContent='Google sign-in did not complete. Choose Continue with Google to try again.';}
+  finally{googleBusy=false;completingGoogle=false;refresh();}
+ }
+ if(googleTarget){
+  if(nativeGoogle)window.FrameGoogle150Receive=code=>{void googleCallback(code)};
+  else {const cb=G.webCallback(window.location,window.history);if(cb)void googleCallback(cb.code);}
+ }
  function startResendCooldown(){
   resendUntil=Date.now()+60000;clearTimeout(resendTimer);resendTimer=setTimeout(refresh,60050);
  }
  async function resendConfirmation(){
-  if(owner||busy||authChanging||resend.hidden||Date.now()<resendUntil||!email.reportValidity())return;
+  if(owner||busy||authChanging||googleBusy||resend.hidden||Date.now()<resendUntil||!email.reportValidity())return;
   busy=true;startResendCooldown();refresh();notice.textContent='Requesting confirmation email…';
   try{
    const {error}=await client.auth.resend({type:'signup',email:email.value,options:{emailRedirectTo:window.location.origin+window.location.pathname}});
@@ -171,7 +203,7 @@ function mount({S,client,state,info,controls}){
    const {data,error}=await client.auth.getUser();if(generation!==authGeneration)return;
    const nextOwner=!error&&L.verified(data?.user)?data.user.id:null;
    if(nextOwner!==owner){history.hidden=true;history.replaceChildren();proposal=null;deletionStatus='unknown';}
-   owner=nextOwner;
+   owner=nextOwner;canChangePassword=!!(owner&&(data.user?.app_metadata?.providers?.includes('email')||data.user?.app_metadata?.provider==='email'));
    if(owner)welcome?.verified();if(owner)recovery?.reset();
    const bound=storage.getItem(OWNER);
    blocked=!!(owner&&bound&&bound!==owner)||storage.getItem(JOURNAL)!==null;
