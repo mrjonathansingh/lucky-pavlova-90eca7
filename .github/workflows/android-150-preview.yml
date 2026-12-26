@@ -38,7 +38,9 @@ jobs:
           test -s frame-preview-output/assets/frame-cloud-panel-147.js
           test -s frame-preview-output/assets/frame-launch-148.js
           test -s frame-preview-output/assets/frame-welcome-148.js
-          test -s frame-preview-output/assets/frame-posters-1482.js
+          test -s frame-preview-output/assets/frame-original-title-cards.js
+          test ! -e frame-preview-output/assets/frame-posters-1482.js
+          test ! -e frame-preview-output/independent-data/preview-covers.json
           test -s frame-preview-output/assets/frame-recovery-149.js
           test -s frame-preview-output/assets/frame-google-150.js
           test -s frame-preview-output/assets/frame-world-preload-1502.js
