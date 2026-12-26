@@ -63,6 +63,9 @@ function patchBrand(text,name){
 }
 const CARD_CSS=`
 /* FRAME original title cards. No licensed character art is implied. */
+.frame-original-catalog-options{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;padding:8px 4px 12px;font:500 12px/1.4 system-ui,sans-serif;color:inherit}
+.frame-original-catalog-options #frame146-catalog-mode{display:inline-flex!important;align-items:center;gap:6px;margin:0!important;flex-basis:auto!important}
+label.search #query{flex:1 1 0!important;min-width:0!important;width:auto!important}
 #results .cover,#saved .cover,#frame124-series .frame127-cover,.frame-trending-mini-cover{position:relative;overflow:hidden;background:linear-gradient(145deg,var(--frame-card-a,#172b3a),var(--frame-card-b,#101320))!important}
 #results .cover img,#saved .cover img,#frame124-series .frame127-cover img,.frame-trending-poster,.frame-trending-mini-cover img,.detail-head img,.frame-guide-episode-image img,img[data-frame1482-detail]{display:none!important}
 .frame-original-title-card{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:15px 12px 42px;text-align:center;color:#f4f6fa;pointer-events:none;isolation:isolate;overflow:hidden}
@@ -96,12 +99,19 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 })();`;
 function patchHTML(html){
  if(!html.includes('<head>')||!html.includes('150.2 · Visual stability beta'))throw Error('Original launch HTML hook missing');
+ const mode=html.match(/<label id="frame146-catalog-mode"[^>]*>[\s\S]*?<\/label>/)?.[0]||'';
+ const oldPoster=/<label id="frame-independent-cover-option"[\s\S]*?<\/label>/;
+ if(!oldPoster.test(html))throw Error('Original launch catalog option missing');
+ html=html.replace(oldPoster,'');
+ if(mode)html=html.replace(mode,'');
+ const search=/<label class="search"[^>]*>[\s\S]*?<\/label>/;
+ if(!search.test(html))throw Error('Original launch search hook missing');
+ html=html.replace(search,match=>match+'<div class="frame-original-catalog-options"><span>Original title cards · third-party artwork disabled</span>'+mode+'</div>');
  return html.replace('<head>','<head>'+CSP).replace('150.2 · Visual stability beta','150.3 · Original worlds beta')
   .replace(/<link[^>]*frame-posters-1482\.css[^>]*>/g,'').replace(/<script[^>]*frame-posters-1482\.js[^>]*><\/script>/g,'')
-  .replace(/<label id="frame-independent-cover-option"[\s\S]*?<\/label>/,'<p id="frame-independent-cover-option" style="font-size:11px;flex-basis:100%">Original title cards · third-party artwork disabled</p>')
-  .replace(/((?:src|href)="\.\/assets\/[^"?]+)\?v=[^"]+/g,'$1?v=150e')
-  .replace('</head>','<link rel="stylesheet" href="./assets/frame-original-title-cards.css?v=150e"></head>')
-  .replace('</body>','<script src="./assets/frame-original-title-cards.js?v=150e"></script></body>');
+  .replace(/((?:src|href)="\.\/assets\/[^"?]+)\?v=[^"]+/g,'$1?v=150f')
+  .replace('</head>','<link rel="stylesheet" href="./assets/frame-original-title-cards.css?v=150f"></head>')
+  .replace('</body>','<script src="./assets/frame-original-title-cards.js?v=150f"></script></body>');
 }
 function verifyOutput(out){
  const expected=expectedFiles(),found=new Set();
@@ -143,7 +153,7 @@ function finalize(out){
  for(const n of ['frame-posters-1482.js','frame-posters-1482.css'])fs.rmSync(path.join(assets,n),{force:true});
  fs.rmSync(path.join(out,'independent-data','preview-covers.json'),{force:true});
  const html=path.join(out,'index.html');fs.writeFileSync(html,patchHTML(fs.readFileSync(html,'utf8')));
- const sw=path.join(out,'sw.js');fs.writeFileSync(sw,fs.readFileSync(sw,'utf8').replace('frame-pwa-v150c','frame-pwa-v150e'));
+ const sw=path.join(out,'sw.js');fs.writeFileSync(sw,fs.readFileSync(sw,'utf8').replace('frame-pwa-v150c','frame-pwa-v150f'));
  fs.writeFileSync(path.join(assets,'frame-original-title-cards.css'),CARD_CSS);
  fs.writeFileSync(path.join(assets,'frame-original-title-cards.js'),CARD_JS);
  verifyOutput(out);
