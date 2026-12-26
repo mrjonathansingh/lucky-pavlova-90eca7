@@ -11,7 +11,12 @@ android {
         versionName '138.0'
         manifestPlaceholders = [frameAppLabel: 'FRAME']
         // Opt-in CI-only side-by-side preview. Production ID, version and signing remain unchanged.
-        if (project.hasProperty('frameLaunch152Preview')) {
+        if (project.hasProperty('frameLaunch153Preview')) {
+            applicationId 'app.frame.anime.api150beta'
+            versionCode 15300
+            versionName '153-beta'
+            manifestPlaceholders = [frameAppLabel: 'FRAME 153 Beta']
+        } else if (project.hasProperty('frameLaunch152Preview')) {
             applicationId 'app.frame.anime.api150beta'
             versionCode 15200
             versionName '152-beta'
@@ -64,7 +69,7 @@ android {
         }
     }
     // Callback routing is opt-in for this isolated debug package only.
-    if (project.hasProperty('frameApi150Preview') || project.hasProperty('frameLaunch152Preview')) {
+    if (project.hasProperty('frameApi150Preview') || project.hasProperty('frameLaunch152Preview') || project.hasProperty('frameLaunch153Preview')) {
         sourceSets.debug.manifest.srcFile 'src/googlePreview/AndroidManifest.xml'
     }
     // Only sign production/release APKs when the owner supplies a persistent

@@ -26,7 +26,7 @@ function setupMessage(s){
  case 'unavailable':return 'Device notifications are unavailable in this browser. On iPhone, add FRAME to your Home Screen and open it from there.';
  case 'denied':return 'Notifications are blocked. Open your device or browser notification settings, allow FRAME, then check again.';
  case 'permission-required':return 'Permission has not been granted. Tap Send test notification to allow it.';
- case 'foreground-ready':return 'Permission and notification worker are ready. Send a test to verify display on this device. Background web delivery is not connected.';
+ case 'foreground-ready':return 'Permission and notification worker are ready. Send a test to verify display on this device. Scheduled episode web push is not enabled.';
  case 'worker-starting':return 'FRAME notification worker is starting. Try again after reopening the app.';
  default:return 'FRAME could not reach its notification worker. Reopen FRAME and try again.';
  }
@@ -38,10 +38,10 @@ function mount(parent){
  function stored(){try{return localStorage.getItem(KEY)==='true'}catch{return false}}
  function status(extra=''){
   const c=capabilities(window);
-  info.textContent=(c.native?'Android notification test: checks the phone’s actual permission and channel.':!c.local?'Device notifications unavailable here. On iPhone, add FRAME to the Home Screen and open it there.':('Permission: '+c.permission+'. '+(c.installed?'Home Screen app detected. ':'Open as a Home Screen app on iPhone. ')+'Background web push is not connected; only while FRAME is open.'))+(extra?' '+extra:'');
+  info.textContent=(c.native?'Android notification test: checks the phone’s actual permission and channel.':!c.local?'Device notifications unavailable here. On iPhone, add FRAME to the Home Screen and open it there.':('Permission: '+c.permission+'. '+(c.installed?'Home Screen app detected. ':'Open as a Home Screen app on iPhone. ')+'Scheduled episode web push is not enabled.'))+(extra?' '+extra:'');
   test.disabled=!c.native&&(!c.local||c.permission==='denied');toggle.disabled=c.native||!c.local||c.permission==='denied';label.hidden=c.native;toggle.checked=stored()&&c.permission==='granted';
  }
- info.setAttribute('role','status');parent.append(info,check,test,label);status();
+ info.setAttribute('role','status');parent.append(info,check,test,label);status();window.FrameWebPush153?.mount(parent);
  check.addEventListener('click',async()=>{
   check.disabled=true;
   try{status(setupMessage(await setupStatus(window)))}finally{check.disabled=false}
