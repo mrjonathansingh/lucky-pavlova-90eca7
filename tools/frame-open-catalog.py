@@ -431,7 +431,7 @@ def match_coverage(rows, records):
             continue
         if conflicting_refs(r["refs"],legacy_refsets[i]):
             ambiguous+=1; blocked.add(r["id"]); continue
-        if r["source"]=="bangumi-data":
+        if r["source"] in {"bangumi-data","bangumi-archive"} and ":" in r["classification"]:
             expected=r["classification"].split(":",1)[1]
             actual=rows[i].get("type")
             if actual and actual!="UNKNOWN" and actual!=expected:
