@@ -15,6 +15,8 @@ import urllib.parse
 
 spec=importlib.util.spec_from_file_location("frame_open_catalog",pathlib.Path(__file__).with_name("frame-open-catalog.py"))
 C=importlib.util.module_from_spec(spec);spec.loader.exec_module(C)
+review_spec=importlib.util.spec_from_file_location("frame_catalog_review",pathlib.Path(__file__).with_name("frame-catalog-review-1509.py"))
+R=importlib.util.module_from_spec(review_spec);review_spec.loader.exec_module(R)
 
 ARCHIVE_FILE="dump-2026-12-22.210341Z.zip"
 ARCHIVE_URL="https://github.com/bangumi/Archive/releases/download/archive/"+ARCHIVE_FILE
@@ -144,8 +146,11 @@ def previous_sources():
 def combined_audit(legacy,open_records,archive_records):
     existing=C.match_coverage(legacy,open_records)
     archive=C.match_coverage(legacy,archive_records)
-    combined=C.match_coverage(legacy,open_records+archive_records)
-    return {"openSourceMatchedBeforeArchive":existing["matchedDistinctLegacyRows"],
+    strict={}
+    combined=C.match_coverage(legacy,open_records+archive_records,private_details=strict)
+    return {"reviewTier":R.review_candidates(C,legacy,archive_records,strict),
+            "archiveCatalogInventory":R.inventory(archive_records),
+            "openSourceMatchedBeforeArchive":existing["matchedDistinctLegacyRows"],
             "archiveOnlyMatched":archive["matchedDistinctLegacyRows"],
             "combinedPotentialMatchedDistinct":combined["matchedDistinctLegacyRows"],
             "additionalPotentialMatchedRows":combined["matchedDistinctLegacyRows"]-existing["matchedDistinctLegacyRows"],

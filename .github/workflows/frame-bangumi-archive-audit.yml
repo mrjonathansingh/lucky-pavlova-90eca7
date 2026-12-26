@@ -4,6 +4,8 @@ on:
     branches: ['develop/frame-rights-ledger']
     paths:
       - 'tools/frame-bangumi-archive-audit.py'
+      - 'tools/frame-catalog-review-1509.py'
+      - 'tests/frame-catalog-review-1509-test.py'
       - 'tests/frame-bangumi-archive-test.py'
       - '.github/workflows/frame-bangumi-archive-audit.yml'
 permissions:
@@ -29,6 +31,7 @@ jobs:
           node --test tests/*.test.cjs
           python3 tests/frame-open-catalog-test.py
           python3 tests/frame-bangumi-archive-test.py
+          python3 tests/frame-catalog-review-1509-test.py
       - name: Recreate pinned local comparison baseline (no deployment or artwork)
         run: |
           set -euo pipefail

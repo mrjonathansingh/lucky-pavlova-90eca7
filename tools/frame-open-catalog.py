@@ -371,7 +371,7 @@ def legacy_refs(row):
             continue
     return refs
 
-def match_coverage(rows, records):
+def match_coverage(rows, records, *, private_details=None):
     refindex=collections.defaultdict(set)
     titleindex=collections.defaultdict(set)
     legacy_titles=[]; legacy_years=[]; legacy_refsets=[]
@@ -481,6 +481,12 @@ def match_coverage(rows, records):
         else: era="before 2000"
         by_era[era]["legacyRows"]+=1
         if i in unambiguous: by_era[era]["matchedRows"]+=1
+    if private_details is not None:
+        # Only the in-process audit uses these coordinates; never serialize
+        # title-level candidate assignments or identifiers to public CI.
+        private_details.update(matched_rows=set(unambiguous), candidate_rows=dict(candidate_rows),
+                               by_source={source:set(hits) for source,hits in source_hits.items()},
+                               duplicate_ids=set(duplicate_ids))
     return {"legacyRecords":len(rows),"sourceRecords":len(records),"duplicateSourceIdentitiesExcluded":len(duplicate_ids),
             "confirmedCrossSourceLinks":len(confirmed_links),"crossSourceBridgeMatches":bridge_matches,
             "matchedDistinctLegacyRows":len(unambiguous),
