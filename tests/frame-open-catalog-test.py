@@ -22,7 +22,7 @@ class OpenCatalogTests(unittest.TestCase):
     def test_wikidata_whitelist_and_evidence(self):
         def triple(kind,value):
             return {"item":{"value":"http://www.wikidata.org/entity/Q1024"},"kind":{"value":kind},"value":{"value":value}}
-        data={"results":{"bindings":[triple("title:en","Example"),triple("title:ja","例"),triple("date","2020-01-01T00:00:00Z"),triple("mal","42"),triple("madb","C123"),triple("classification","anime"),triple("poster","https://example.invalid/image"),triple("description","Do not import")]}}
+        data={"results":{"bindings":[triple("title:en","Example"),triple("title:ja","例"),triple("date:P577","2020-01-01T00:00:00Z"),triple("ref:P4086","42"),triple("ref:P7886","C123"),triple("classification","anime"),triple("poster","https://example.invalid/image"),triple("description","Do not import")]}}
         r=C.parse_wikidata(data,"sample","a"*64)[0]
         self.assertEqual(r["titles"],["Example","例"]);self.assertEqual(r["years"],[2020])
         self.assertEqual(r["refs"],["madb:C123","mal:42"])
@@ -30,7 +30,7 @@ class OpenCatalogTests(unittest.TestCase):
         self.assertNotIn("poster",str(r));self.assertNotIn("Do not import",str(r))
 
     def test_madb_collections_only_and_sha(self):
-        fixture={"@graph":[{"@id":C.MADB_BASE+"C123","rdfs:label":{"@value":"例"},"schema:datePublished":"2024-01-01","schema:description":"Do not import","schema:image":"https://example.invalid/pic"}, {"@id":C.MADB_BASE+"M999","rdfs:label":"Episode one"}]}
+        fixture={"@graph":[{"@id":C.MADB_BASE+"C123","@type":C.MADB_CLASS_NS+"AnimationTVRegularSeries","rdfs:label":{"@value":"例"},"schema:datePublished":"2024-01-01","schema:description":"Do not import","schema:image":"https://example.invalid/pic"}, {"@id":C.MADB_BASE+"M999","rdfs:label":"Episode one"}, {"@id":C.MADB_BASE+"C999","rdfs:label":"Unclassified collection"}, {"@id":C.MADB_BASE+"C1000","@type":C.MADB_CLASS_NS+"AnimationMovieSeries","rdfs:label":"Unrelated film collection"}]}
         with tempfile.TemporaryDirectory() as tmp:
             p=pathlib.Path(tmp)/"sample.zip"
             with zipfile.ZipFile(p,"w") as z:z.writestr("fixture.json",json.dumps(fixture))

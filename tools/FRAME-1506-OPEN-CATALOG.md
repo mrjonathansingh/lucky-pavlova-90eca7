@@ -11,7 +11,7 @@ commercially approved.
 - [MADB dataset release 1.2.23](https://github.com/mediaarts-db/dataset/releases/tag/1.2.23):
   only checksum-pinned TV regular/special, video package **collections**, and
   movie **collections** (207–210). Excludes individual episodes, package items,
-  and records without collection IDs or titles. A video or movie collection
+  and records without collection IDs, titles, or explicit matching collection class/genre. A video or movie collection
   is not necessarily a unique title.
   [Dataset reuse notice](https://github.com/mediaarts-db/dataset) and
   [MADB Lab terms](https://mediag.bunka.go.jp/madb_lab/user_terms/) provide
@@ -20,7 +20,7 @@ commercially approved.
   Attribution: Media Arts Database (MADB), National Center for Art Research,
   National Museum of Art, Japan; source metadata selected and normalized by FRAME.
 - [Wikidata structured data CC0](https://www.wikidata.org/wiki/Wikidata:Copyright):
-  QLever public query endpoint is a mirror of Wikidata structured data.
+  The official Wikidata Query Service endpoint is used; the initial QLever mirror request was rate-limited, so its results were not included. No repeated requests to the rate-limited mirror.
   Selected title labels, original title, date/year and external identifiers.
   Entities merely carrying an external identifier are candidate records,
   not confirmed anime classes. Source assertions are not a grant over linked

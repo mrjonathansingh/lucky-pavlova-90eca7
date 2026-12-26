@@ -24,7 +24,7 @@ MADB_ASSETS = {
     "209": ("VIDEO_COLLECTION", "5ae44b1bb76e613606c97cf4538f77524cc24493dafdaefef276ed5b79ada08c"),
     "210": ("MOVIE_COLLECTION", "7f02171ff504be469e88fd8ea88d4159db2a0ec3f2e8d057fde3bb7c653ee045"),
 }
-WD_ENDPOINT = "https://qlever.dev/api/wikidata"
+WD_ENDPOINT = "https://query.wikidata.org/sparql"
 WD_TERMS = "https://www.wikidata.org/wiki/Wikidata:Copyright"
 WD_ID_LINK = "https://www.wikidata.org/wiki/"
 # Each mapping is a structured Wikidata assertion, NOT a license to retrieve
@@ -45,9 +45,10 @@ SELECT DISTINCT ?item ?kind ?value WHERE {
   } }
   { ?item rdfs:label ?value . FILTER(LANG(?value) IN ("en","ja")) BIND(CONCAT("title:",LANG(?value)) AS ?kind) }
   UNION { ?item wdt:P1476 ?value . FILTER(LANG(?value) IN ("en","ja","")) BIND("title:original" AS ?kind) }
-  UNION { ?item wdt:P577 ?value . BIND("date" AS ?kind) }
+  UNION { ?item wdt:P577 ?value . BIND("date:P577" AS ?kind) }
+  UNION { ?item wdt:P580 ?value . BIND("date:P580" AS ?kind) }
   UNION { ?item wdt:P31/wdt:P279* wd:Q1107 . BIND("classification" AS ?kind) BIND("anime" AS ?value) }
-  UNION { VALUES (?p ?kind) { """ + " ".join('(wdt:'+p+' "'+k+'")' for p,k in WD_PROPERTIES.items()) + """ } ?item ?p ?value . }
+  UNION { VALUES (?p ?kind) { """ + " ".join('(wdt:'+p+' "ref:'+p+'")' for p,k in WD_PROPERTIES.items()) + """ } ?item ?p ?value . }
 }"""
 MAX_DOWNLOAD = 48 * 1024 * 1024
 MAX_ZIP_UNCOMPRESSED = 160 * 1024 * 1024
@@ -143,16 +144,16 @@ def wd_record(item, assertions, snapshot, digest):
         if kind.startswith("title:"):
             if name := title_value(value):
                 names.add(name)
-                ev.append(evidence("wikidata", ref, "title", name, kind, snapshot, digest))
-        elif kind == "date":
+                ev.append(evidence("wikidata", ref, "title", name, "P1476" if kind=="title:original" else RDFS_LABEL, snapshot, digest))
+        elif kind.startswith("date:"):
             if year := year_value(value):
                 years.add(year)
-                ev.append(evidence("wikidata", ref, "year", year, "P577", snapshot, digest))
+                ev.append(evidence("wikidata", ref, "year", year, kind.split(":",1)[1], snapshot, digest))
         elif kind == "classification" and value == "anime":
             classified = True
-        elif id_ := ext_id(kind, value):
+        elif kind.startswith("ref:") and (prop := kind.split(":",1)[1]) in WD_PROPERTIES and (id_ := ext_id(WD_PROPERTIES[prop], value)):
             ids.add(id_)
-            ev.append(evidence("wikidata", ref, "identityReference", id_, kind, snapshot, digest))
+            ev.append(evidence("wikidata", ref, "identityReference", id_, prop, snapshot, digest))
     if not names:
         return None
     return {"id": "wikidata:"+item, "source": "wikidata", "sourceRecord": ref,
@@ -188,6 +189,33 @@ MADB_DATE_KEYS = {"https://schema.org/datePublished", "http://schema.org/datePub
                   "http://schema.org/startDate", "schema:startDate", "startDate",
                   "http://purl.org/dc/terms/issued", "dcterms:issued"}
 
+MADB_CLASSES = {
+    "207":"AnimationTVRegularSeries","208":"AnimationTVSpecialSeries",
+    "209":"AnimationVideoPackageSeries","210":"AnimationMovieSeries",
+}
+MADB_GENRES = {
+    "207":{"アニメテレビレギュラーシリーズ","アニメテレビレギュラーアニメシリーズ"},
+    "208":{"アニメテレビ単発（スペシャル）シリーズ","アニメテレビ単発（スペシャル）アニメシリーズ"},
+    "209":{"アニメビデオパッケージシリーズ"},
+    "210":{"アニメ映画シリーズ"},
+}
+MADB_CLASS_NS = "https://mediaarts-db.artmuseums.go.jp/data/class#"
+MADB_GENRE_KEYS = {"schema:genre","genre","https://schema.org/genre","http://schema.org/genre"}
+
+def madb_category_matches(node, category):
+    cls=MADB_CLASSES[category]
+    types=set(literal_values(node.get("@type")))
+    aliases={cls,"class:"+cls,MADB_CLASS_NS+cls,"https://mediaarts-db.bunka.go.jp/data/class#"+cls}
+    genres={v for key in MADB_GENRE_KEYS for v in literal_values(node.get(key))}
+    # Root collection file may also contain linked resources. C prefix alone
+    # is insufficient; insist on collection type OR matching explicit genre,
+    # and refuse explicit conflicting category evidence.
+    known_type=bool(types&aliases)
+    known_genre=bool(genres&MADB_GENRES[category])
+    other_types={t for k,v in MADB_CLASSES.items() if k!=category for t in (v,"class:"+v,MADB_CLASS_NS+v,"https://mediaarts-db.bunka.go.jp/data/class#"+v)}
+    other_genres=set().union(*(v for k,v in MADB_GENRES.items() if k!=category))
+    return (known_type or known_genre) and not (types&other_types or genres&other_genres)
+
 def parse_madb(zip_path,category):
     kind, digest = MADB_ASSETS[category]
     if sha256(pathlib.Path(zip_path).read_bytes()) != digest:
@@ -202,8 +230,8 @@ def parse_madb(zip_path,category):
                 doc = json.load(f)
             for node in nodes(doc):
                 id_ = madb_id(node.get("@id"))
-                if not id_:
-                    continue  # never count episode/item M identifiers
+                if not id_ or not madb_category_matches(node,category):
+                    continue  # exclude all non-matching collection types and individual items
                 rec = grouped.setdefault(id_, {"id":"madb:"+id_,"source":"madb","sourceRecord":MADB_BASE+id_,
                                                "classification":kind,"titles":set(),"years":set(),"refs":[],"evidence":[]})
                 for key,raw in node.items():
@@ -362,7 +390,7 @@ def main():
             digest=sha256(raw);data=json.loads(raw); wd=parse_wikidata(data,today,digest)
             if len(wd)<1000 and a.fetch: raise ValueError("Incomplete Wikidata response")
             records.extend(wd)
-            source_status["wikidata"]={"status":"ok","candidateRecords":len(wd),"classifiedAnime":sum(r["classification"]=="anime-class" for r in wd),"responseSHA256":digest,"retrieved":today}
+            source_status["wikidata"]={"status":"ok","candidateRecords":len(wd),"classifiedAnime":sum(r["classification"]=="anime-class" for r in wd),"responseSHA256":digest,"retrieved":today,"endpoint":WD_ENDPOINT}
         except Exception as ex:
             source_status["wikidata"]={"status":"failed","errorType":type(ex).__name__,"reason":str(ex)[:160]}
     if a.fetch or a.madb_dir:
