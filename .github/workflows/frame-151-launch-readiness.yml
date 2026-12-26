@@ -1,0 +1,32 @@
+name: FRAME 151 isolated launch readiness
+on:
+  push:
+    branches: ['develop/frame-151-launch-readiness']
+permissions:
+  contents: read
+concurrency:
+  group: frame-151-launch-readiness
+  cancel-in-progress: true
+jobs:
+  readiness:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Scope, frozen source and existing regression tests
+        run: |
+          node tools/check-frame-scope.cjs
+          node --test tests/*.test.cjs
+      - name: Build existing 150.4 snapshot with isolated UI patch
+        run: bash tools/build-frame-stability-151.sh
+      - name: Install browser test tool
+        run: |
+          npm install --no-save --package-lock=false playwright@1.62.1
+          npx playwright install --with-deps chromium
+      - name: Verify guest navigation, five tabs, world identity and input
+        run: node tests/frame-launch-browser-151.cjs frame-preview-output

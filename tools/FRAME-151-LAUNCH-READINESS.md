@@ -1,0 +1,19 @@
+# FRAME 151 — non-catalog launch readiness
+Scope: user approved proceeding with the non-API launch checklist (26 December 2026). Work from the 150.4 application beta, without moving or changing the separate 150.5–150.9 catalog audit. No distribution, production promotion, billing, live account deletion, or edits to frozen source artwork.
+
+## First isolated stability candidate
+- A delayed pagination response could previously append results into a different newly typed search. Associate pagination with the originating UI token, mode and catalog-view cache key. Suppress results and errors when the user moves to a newer view.
+- Disallow old-grid pagination while a newly typed query is waiting for its debounce. Cancel pending typed search when switching to Home, Schedule, My List or Settings. Preserve the input itself, provider requests, native routing, saved data, catalog identities and source art.
+- Apply only after the existing 150.4 generated build using exact, fail-closed hooks. Leave the existing production and beta build recipes and locked source files unchanged.
+- New run of local fixture tests for stale/valid responses and the navigation guard. Browser CI checks first-run guest entry, five tabs, theme selection and retained query on all four worlds at 390px and 1440px. No live auth, provider calls or existing user data. This is not device verification or final visual approval.
+
+## Launch sequence (non-catalog)
+1. Stability gate: generated build, source locks, scope gate, screenshot/visual comparison, search/navigation, library save/progress, offline behavior, backup and restore. Do not unlock Crimson Blade (139.12) or Cursed Realm (140.4) without explicit owner approval.
+2. Device beta: on Android and iPhone, verify guest/Google sign-in and account selection, logout, same-account sync, offline edits/reconnect and conflict choices using disposable test records. Test notification permission, foreground and Android reboot/background behavior. iPhone notifications while FRAME is closed are not implemented; scope server-backed Web Push, opt-in subscription lifecycle and device tests separately.
+3. Account deletion: retain the current owner-only pending/cancel flow and write pause until a reviewed server-side processor is implemented. Use owner-verified requests and an admin-only processing identity, race-safe cancellation policy, remove state/history and auth identity, revoke sessions as supported, avoid logging identifiers, and use synthetic accounts for tests. No real account may be deleted as a test. Public deletion page and actual completion confirmation remain gated.
+4. Brand/publisher/privacy: confirm the legal publisher name, support contact, retained data and retention period, domain ownership and original artwork provenance. Draft privacy and terms from actual behavior; review provider rights and legal requirements before public publication. No public claims about clearance.
+5. Distribution: choose the stable HTTPS domain and verify OAuth redirects; select Android release signing ownership and iOS PWA vs native strategy; confirm store listing and developer account details. Use isolated internal builds, not release keys in chat or debug APK for public release. No spend without approval.
+6. Final owner approval: require hands-on physical-device results, accessibility and artwork checks, rights/metadata clearance, privacy/support/deletion links and store-ready signing before production.
+
+## Current boundaries
+Google provider registration and redirect setup were confirmed in 150.1; live login still needs a tester. Cloud merge and notification fixtures exist, but do not demonstrate physical-device operation. No real live deletion, background iPhone push, new public policy pages or distribution have been completed by this candidate.
