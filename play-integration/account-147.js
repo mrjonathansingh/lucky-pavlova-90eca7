@@ -46,7 +46,7 @@ function mount({S,client,state,info,controls}){
  let googleStorage=null;try{googleStorage=nativeGoogle?storage:window.sessionStorage;}catch{/* Guest and prior email access remain available. */}
  const googleTarget=googleStorage&&G?.redirectFor(c,window.location,nativeGoogle);
  let googleBusy=false,canChangePassword=false;
- let owner=null,busy=false,proposal=null,blocked=false,updatedAt=0,previousLocal=null,authGeneration=0,deletionStatus='unknown',authChanging=false;
+ let owner=null,busy=false,proposal=null,blocked=false,updatedAt=0,previousLocal=null,authGeneration=0,deletionStatus='unknown',deletionReceipt=null,authChanging=false;
  const el=(tag,text)=>{const e=document.createElement(tag);if(text)e.textContent=text;return e};
  const msg=(title,body)=>{state.textContent=title;info.textContent=body};
  const notice=el('p');notice.setAttribute('role','status');notice.setAttribute('aria-live','polite');
@@ -77,7 +77,7 @@ function mount({S,client,state,info,controls}){
  const now=btn('Sync now',()=>run()),archives=btn('Cloud backup versions',loadHistory);
  const signout=btn('Sign out',async()=>{
   if(authChanging)return;
-  authChanging=true;++authGeneration;storage.removeItem(ENABLED);owner=null;deletionStatus='unknown';proposal=null;password.value='';history.hidden=true;history.replaceChildren();refresh();
+  authChanging=true;++authGeneration;storage.removeItem(ENABLED);owner=null;deletionStatus='unknown';deletionReceipt=null;proposal=null;password.value='';history.hidden=true;history.replaceChildren();refresh();
   try{const {error}=await client.auth.signOut({scope:'local'});if(error)throw error;welcome?.signedOut();}
   catch{notice.textContent='Sign-out could not be verified. Sync remains paused. Retry before leaving a shared device.';await getUser();}
   finally{authChanging=false;refresh();}
@@ -85,7 +85,25 @@ function mount({S,client,state,info,controls}){
  const privacy=el('details');privacy.append(el('summary','Privacy & data controls'),
   el('p','Cloud sync is optional. FRAME uses your email for account authentication. Your watchlist, progress, favorites, ratings, notes, collections and rewatches sync only after consent. Cloud data is stored in the isolated Supabase project in the US East region. Original local data remains on your device after signing out.'),
   el('p','Local backup and cloud revision exports are available. Account deletion is a request during this beta; it stops cloud changes but does not delete anything until processed. Public privacy and support information must be finalized before store release.'));
+ const receiptLookup=el('details');receiptLookup.append(el('summary','Check account deletion receipt'));
+ const enteredReceipt=el('input');enteredReceipt.type='text';enteredReceipt.autocomplete='off';enteredReceipt.spellcheck=false;enteredReceipt.placeholder='Deletion receipt code';enteredReceipt.maxLength=36;
+ const receiptResult=el('p');receiptResult.setAttribute('role','status');
+ const receiptCheck=btn('Check completion',async()=>{
+  if(!L.receiptCode(enteredReceipt.value)){receiptResult.textContent='Enter your saved deletion receipt code.';return}
+  receiptCheck.disabled=true;receiptResult.textContent='Checking…';
+  try{receiptResult.textContent=await L.receiptComplete(client,enteredReceipt.value)?'Deletion completed. FRAME removed the account and its cloud records.':'Completion not confirmed. The request may still be pending, cancelled, expired or the code invalid.';}
+  catch{receiptResult.textContent='Unable to check the receipt. Try again when connected.';}
+  finally{receiptCheck.disabled=false}
+ });
+ receiptLookup.append(el('p','Check the saved receipt without signing in. A completion receipt is available for 30 days after processing.'),label('Deletion receipt code',enteredReceipt),receiptCheck,receiptResult);
+ privacy.append(receiptLookup);
+ const policyLinks=el('p');for(const [href,title] of [['privacy.html','Privacy policy (draft)'],['terms.html','Terms (draft)'],['support.html','Support'],['account-deletion.html','Account deletion page']]){const a=el('a',title);a.href='./'+href;policyLinks.append(a,document.createTextNode(' · '));}privacy.append(policyLinks);
  const accountSettings=el('details');accountSettings.append(el('summary','Manage account'));
+ const receiptBox=el('div');receiptBox.hidden=true;
+ const receiptValue=el('input');receiptValue.type='text';receiptValue.readOnly=true;receiptValue.autocomplete='off';receiptValue.spellcheck=false;
+ const receiptCopy=btn('Copy receipt',async()=>{try{await navigator.clipboard.writeText(receiptValue.value);notice.textContent='Receipt copied. Save it somewhere private.'}catch{receiptValue.focus();receiptValue.select();notice.textContent='Select and copy this code manually.'}});
+ receiptBox.append(el('p','Save this private receipt before your account is deleted. You can check completion later from Privacy & data controls, without signing in.'),label('Your deletion receipt',receiptValue),receiptCopy);
+
  const accountStatus=el('p');accountStatus.setAttribute('role','status');
  const verify=btn('Check account connection',getUser);
  const changeForm=el('form');
@@ -114,12 +132,12 @@ function mount({S,client,state,info,controls}){
   try{
    const status=await L.deletion(client,id,pending);
    if(owner!==id)return;
-   deletionStatus=status.status;storage.removeItem(ENABLED);proposal=null;history.hidden=true;history.replaceChildren();
+   deletionStatus=status.status;deletionReceipt=status.receipt;storage.removeItem(ENABLED);proposal=null;history.hidden=true;history.replaceChildren();
    notice.textContent=pending?'Deletion request recorded. Cloud updates are paused; your data remains until the request is processed.':'Deletion request cancelled. Cloud sync stays paused.';
   }catch{notice.textContent='Could not confirm the request. No signed-in data was removed. Check again when online.';}
   finally{authChanging=false;refresh();}
  });
- accountSettings.append(accountStatus,verify,changeForm,deletionButton);
+ accountSettings.append(accountStatus,verify,changeForm,deletionButton,receiptBox);
  
  signed.append(enable,now,pause,archives,signout,pending,history,accountSettings);
  legacy.append(label('Email',email),label('Password',password),signin,signup,resend);form.append(google,googleHint,legacy);
@@ -132,6 +150,7 @@ function mount({S,client,state,info,controls}){
  welcome=window.FrameWelcome148?.mount({storage,form,notice,googleFirst:true,onGuest:()=>{storage.removeItem(ENABLED);G?.cancel(googleStorage);recovery?.reset();proposal=null;refresh();}});
  function active(id){return owner===id&&!blocked&&['none','cancelled'].includes(deletionStatus)&&!authChanging&&storage.getItem(OWNER)===id&&storage.getItem(ENABLED)==='true'}
  function refresh(){
+  receiptBox.hidden=!(owner&&deletionStatus==='pending'&&deletionReceipt);receiptValue.value=receiptBox.hidden?'':deletionReceipt;
   form.hidden=!!owner;signed.hidden=!owner;pending.hidden=!proposal;google.disabled=!googleTarget||googleBusy||authChanging||busy;signin.disabled=googleBusy||authChanging||busy;signup.disabled=googleBusy||authChanging||busy;resend.disabled=authChanging||busy||Date.now()<resendUntil;recovery?.refresh();
   if(!owner){msg('Not signed in','Sign in to your FRAME beta account. Your anime stays on this device until you enable sync.');return;}
   const locked=busy||authChanging;
@@ -203,7 +222,7 @@ function mount({S,client,state,info,controls}){
   try{
    const {data,error}=await client.auth.getUser();if(generation!==authGeneration)return;
    const nextOwner=!error&&L.verified(data?.user)?data.user.id:null;
-   if(nextOwner!==owner){history.hidden=true;history.replaceChildren();proposal=null;deletionStatus='unknown';}
+   if(nextOwner!==owner){history.hidden=true;history.replaceChildren();proposal=null;deletionStatus='unknown';deletionReceipt=null;}
    owner=nextOwner;canChangePassword=!!(owner&&(data.user?.app_metadata?.providers?.includes('email')||data.user?.app_metadata?.provider==='email'));
    if(owner)welcome?.verified();if(owner)recovery?.reset();
    const bound=storage.getItem(OWNER);
@@ -213,7 +232,7 @@ function mount({S,client,state,info,controls}){
    if(owner){
     const verifiedOwner=owner;const status=await L.deletion(client,verifiedOwner);
     if(generation!==authGeneration||owner!==verifiedOwner)return;
-    deletionStatus=status.status;
+    deletionStatus=status.status;deletionReceipt=status.receipt;
     if(deletionStatus==='pending'){storage.removeItem(ENABLED);proposal=null;}
     refresh();
     if(active(owner)&&!busy)run();
@@ -231,7 +250,7 @@ function mount({S,client,state,info,controls}){
     if(!active(id))return;
     const accountState=await L.deletion(client,id);
     if(owner!==id)return;
-    deletionStatus=accountState.status;
+    deletionStatus=accountState.status;deletionReceipt=accountState.receipt;
     if(deletionStatus==='pending'){storage.removeItem(ENABLED);proposal=null;refresh();return;}
     if(!active(id))return;
     let p=proposal&&choice?proposal:await S.plan({remote,owner:id,local:S.readTracker(storage),base:readBase(storage,id)});
@@ -275,7 +294,7 @@ function mount({S,client,state,info,controls}){
   finally{busy=false;refresh()}
  }
  // Auth callback defers async work to avoid holding the SDK auth lock.
- client.auth.onAuthStateChange(event=>{if(event==='SIGNED_OUT'){++authGeneration;owner=null;deletionStatus='unknown';proposal=null;history.hidden=true;history.replaceChildren();storage.removeItem(ENABLED);refresh();}else setTimeout(getUser,0)});
+ client.auth.onAuthStateChange(event=>{if(event==='SIGNED_OUT'){++authGeneration;owner=null;deletionStatus='unknown';deletionReceipt=null;proposal=null;history.hidden=true;history.replaceChildren();storage.removeItem(ENABLED);refresh();}else setTimeout(getUser,0)});
  // Check every two minutes while open; changes and reconnects schedule a sooner check.
  let timer=null;function schedule(){clearTimeout(timer);if(owner&&active(owner)&&!proposal)timer=setTimeout(()=>run(),15000);}
  window.addEventListener('frame:library-updated',schedule);

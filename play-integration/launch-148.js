@@ -26,9 +26,15 @@ async function account(client,expected){
  if(error||!verified(data?.user)||data.user.id!==expected)throw failure();
  return data.user;
 }
+function receiptCode(value){return typeof value==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value.trim())?value.trim().toLowerCase():null;}
+async function receiptComplete(client,value){
+ const code=receiptCode(value);if(!code)throw failure();
+ const {data,error}=await client.rpc('frame152_receipt_complete',{p_receipt:code});
+ if(error||typeof data!=='boolean')throw failure();return data;
+}
 function validateRequest(raw){
  if(!raw||!['none','pending','cancelled'].includes(raw.status))throw failure();
- return {status:raw.status,requestedAt:typeof raw.requested_at==='string'?raw.requested_at:null};
+ return {status:raw.status,requestedAt:typeof raw.requested_at==='string'?raw.requested_at:null,receipt:raw.status==='pending'?receiptCode(raw.receipt):null};
 }
 async function deletion(client,owner,pending){
  await account(client,owner);
@@ -54,5 +60,5 @@ async function changePassword(client,owner,current,next,createEphemeral){
  }finally{try{await isolated.auth.signOut({scope:'local'});}catch{/* No persisted ephemeral session. */}}
  return true;
 }
-return {checkPassword,verified,validateRequest,deletion,changePassword,authFeedback,CONFIRMATION};
+return {checkPassword,verified,validateRequest,deletion,changePassword,authFeedback,CONFIRMATION,receiptCode,receiptComplete};
 });
