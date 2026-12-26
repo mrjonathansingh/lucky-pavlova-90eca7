@@ -15,7 +15,8 @@ function mount({doc=document,storage=window.localStorage,form=null,notice=null,g
  const caption=el('p',form?(googleFirst?'Sign in with your Google account.':'Sign in or create a beta account.'):'Account sign-in is unavailable on this device right now.');
  const dock=el('div','','frame148-welcome-form'),guest=el('button','Continue as guest','frame148-welcome-guest');guest.type='button';
  const note=el('p','No account required. Your local list stays on this device. You can sign in later in Settings.','frame148-welcome-note');
- card.append(formTitle,caption,dock,guest,note);shell.append(intro,card);modal.append(shell);doc.body.append(modal);
+ const legal=el('p','','frame154-welcome-legal');for(const [href,title] of [['privacy.html','Privacy policy'],['terms.html','Terms of service']]){const a=el('a',title);a.href='./'+href;legal.append(a);if(href==='privacy.html'){const separator=el('span',' · ');separator.setAttribute('aria-hidden','true');legal.append(separator);}}
+ card.append(formTitle,caption,dock,guest,note,legal);shell.append(intro,card);modal.append(shell);doc.body.append(modal);
  const formAnchor=form&&doc.createComment('FRAME account form home'),noticeAnchor=notice&&doc.createComment('FRAME account notice home');
  if(formAnchor)form.before(formAnchor);if(noticeAnchor)notice.before(noticeAnchor);
  let open=false;

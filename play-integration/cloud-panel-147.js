@@ -13,7 +13,8 @@ panel.innerHTML='<h2>Account &amp; cloud sync</h2><div class="frame147-box">'+
  '<div data-cloud-controls></div>'+
  '<button type="button" data-cloud-demo>Test sync with sample data</button>'+
  '<p data-cloud-result role="status" aria-live="polite"></p><ul data-cloud-checks hidden></ul>'+
- '<small>Sample tests use temporary fictional anime records only. They never read, upload or change your actual list.</small></div>';
+ '<small>Sample tests use temporary fictional anime records only. They never read, upload or change your actual list.</small>'+
+ '<nav aria-label="FRAME legal and support" class="frame154-legal-links"><a href="./privacy.html">Privacy policy</a><a href="./terms.html">Terms of service</a><a href="./support.html">Support</a><a href="./account-deletion.html">Account deletion</a></nav></div>';
 profile.after(panel);
 const state=panel.querySelector('[data-cloud-state]'),info=panel.querySelector('[data-cloud-info]'),controls=panel.querySelector('[data-cloud-controls]');
 const result=panel.querySelector('[data-cloud-result]'),checks=panel.querySelector('[data-cloud-checks]'),demo=panel.querySelector('[data-cloud-demo]');

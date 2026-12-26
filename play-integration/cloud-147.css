@@ -17,3 +17,5 @@
 #frame147-cloud-panel details[open]>*:not(summary){margin-top:9px}
 #frame147-cloud-panel details form{padding:0;gap:8px}
 #frame147-cloud-panel details button{width:100%}
+
+#frame147-cloud-panel .frame154-legal-links{display:flex;gap:10px 16px;flex-wrap:wrap;margin-top:12px;font-size:13px}#frame147-cloud-panel .frame154-legal-links a{color:inherit;text-decoration:underline;text-underline-offset:3px}

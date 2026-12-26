@@ -1,4 +1,4 @@
-name: FRAME 153 isolated launch readiness
+name: FRAME 154 isolated launch readiness
 on:
   push:
     branches: ['develop/frame-151-launch-readiness']
@@ -22,8 +22,8 @@ jobs:
         run: |
           node tools/check-frame-scope.cjs
           node --test tests/*.test.cjs
-      - name: Build existing 150.4 snapshot with 153 candidate
-        run: bash tools/build-frame-push-153.sh
+      - name: Build existing 150.4 snapshot with 154 candidate
+        run: bash tools/build-frame-policy-154.sh
       - name: Install browser test tool
         run: |
           npm install --no-save --package-lock=false playwright@1.62.1
@@ -31,7 +31,7 @@ jobs:
       - name: Verify guest navigation, five tabs, world identity and input
         run: node tests/frame-launch-browser-151.cjs frame-preview-output
 
-      - name: Verify launch pages and sync rehearsal
+      - name: Verify welcome/guest legal links, launch pages and sync rehearsal
         run: node tests/frame-launch-browser-152.cjs frame-preview-output
   android-compile:
     runs-on: ubuntu-latest
@@ -47,10 +47,10 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
-      - name: Bundle 153 candidate
+      - name: Bundle 154 candidate
         run: |
           node tools/check-frame-scope.cjs
-          bash tools/build-frame-push-153.sh
+          bash tools/build-frame-policy-154.sh
           mkdir -p android/app/src/main/assets/frame_site
           cp -R frame-preview-output/. android/app/src/main/assets/frame_site/
           mkdir -p "$RUNNER_TEMP/frame-rules"
@@ -62,8 +62,8 @@ jobs:
       - name: Compile and verify isolated Android beta; no release or artifact upload
         run: |
           cd android
-          gradle --no-daemon -PframeLaunch153Preview assembleDebug
+          gradle --no-daemon -PframeLaunch154Preview assembleDebug
           APK=app/build/outputs/apk/debug/app-debug.apk
           BUILD_TOOLS="$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -1)"
-          "$BUILD_TOOLS/aapt" dump badging "$APK" | grep -F "package: name='app.frame.anime.api150beta' versionCode='15300'"
+          "$BUILD_TOOLS/aapt" dump badging "$APK" | grep -F "package: name='app.frame.anime.api150beta' versionCode='15400'"
           "$BUILD_TOOLS/apksigner" verify "$APK"

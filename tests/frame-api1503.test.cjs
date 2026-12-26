@@ -27,8 +27,8 @@ test('new build never executes old external wallpaper recipes and old source loc
  const sh=fs.readFileSync(path.join(__dirname,'../tools/build-frame-original-launch.sh'),'utf8');
  assert.doesNotMatch(sh,/curl|bash tools\/build-(?:frame-preview|cursed-preview|hidden-village-preview)\.sh/);
  assert.match(sh,/stage frame-preview-output/);assert.match(sh,/finalize frame-preview-output/);
- const vercel=require('../vercel.json');assert.equal(vercel.buildCommand,'bash tools/build-frame-push-153.sh');
- const wrappers=[['push-153','launch-152'],['launch-152','stability-151'],['stability-151','identity-1504']];
+ const vercel=require('../vercel.json');assert.equal(vercel.buildCommand,'bash tools/build-frame-policy-154.sh');
+ const wrappers=[['policy-154','push-153'],['push-153','launch-152'],['launch-152','stability-151'],['stability-151','identity-1504']];
  for(const [next,prev] of wrappers)assert.ok(fs.readFileSync(path.join(__dirname,'../tools/build-frame-'+next+'.sh'),'utf8').includes('bash tools/build-frame-'+prev+'.sh'));
  const wrapper=fs.readFileSync(path.join(__dirname,'../tools/build-frame-identity-1504.sh'),'utf8');assert.match(wrapper,/bash tools\/build-frame-original-launch\.sh/);assert.match(wrapper,/node tools\/frame-identity-1504\.cjs frame-preview-output/);
 });

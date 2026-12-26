@@ -28,7 +28,7 @@ async function main(){
    return r.abort();
   });
   const page=await context.newPage();
-  for(const [file,title] of [['privacy.html','Privacy policy'],['terms.html','Terms of use'],['support.html','FRAME support'],['account-deletion.html','Delete your FRAME account']]){
+  for(const [file,title] of [['privacy.html','Privacy policy'],['terms.html','Terms of service'],['support.html','FRAME support'],['account-deletion.html','Delete your FRAME account']]){
    await page.goto(base+'/'+file);assert.equal(await page.locator('h1').innerText(),title);
    assert.equal(await page.locator('meta[name="robots"]').getAttribute('content'),'noindex,nofollow');
   }
@@ -36,8 +36,17 @@ async function main(){
   await page.locator('#receipt').fill(receipt);await page.getByRole('button',{name:'Check completion'}).click();
   await page.waitForFunction(()=>document.getElementById('receipt-result').textContent.startsWith('Deletion completed'));
   assert.equal(calls,1);console.log('Draft privacy, terms, support and isolated guest receipt UI passed');
-  await page.goto(base+'/');await page.getByRole('button',{name:'Continue as guest',exact:true}).click({timeout:15000});
+  await page.goto(base+'/');
+  const welcome=page.locator('#frame148-welcome');await welcome.getByRole('link',{name:'Privacy policy',exact:true}).click({timeout:15000});
+  assert.equal(await page.locator('h1').innerText(),'Privacy policy');assert.equal(await page.locator('a[href="mailto:mrjonathansingh@gmail.com"]').count()>0,true);
+  await page.getByRole('link',{name:'Terms of service',exact:true}).click();
+  assert.equal(await page.locator('h1').innerText(),'Terms of service');assert.match(await page.locator('main').innerText(),/13 and over/);
+  await page.getByRole('link',{name:'Back to FRAME',exact:true}).click();
+  await page.getByRole('button',{name:'Continue as guest',exact:true}).click({timeout:15000});
   await page.locator('nav.bottom [data-nav="settings"]').click();
+  const legal=page.getByRole('navigation',{name:'FRAME legal and support'});
+  for(const [title,href] of [['Privacy policy','./privacy.html'],['Terms of service','./terms.html'],['Support','./support.html'],['Account deletion','./account-deletion.html']])assert.equal(await legal.getByRole('link',{name:title,exact:true}).getAttribute('href'),href);
+  assert.equal(calls,1);console.log('Legal pages reachable before sign-in and from guest Settings; no extra cloud receipt calls');
   await page.getByRole('button',{name:'Test sync with sample data'}).click();
   await page.waitForFunction(()=>document.querySelector('[data-cloud-result]')?.textContent.includes('sample checks passed'));
   assert.equal(await page.evaluate(()=>localStorage.getItem('frame147_device_sync')),null);

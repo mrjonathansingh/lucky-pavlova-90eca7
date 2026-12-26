@@ -84,7 +84,7 @@ function mount({S,client,state,info,controls}){
  });
  const privacy=el('details');privacy.append(el('summary','Privacy & data controls'),
   el('p','Cloud sync is optional. FRAME uses your email for account authentication. Your watchlist, progress, favorites, ratings, notes, collections and rewatches sync only after consent. Cloud data is stored in the isolated Supabase project in the US East region. Original local data remains on your device after signing out.'),
-  el('p','Local backup and cloud revision exports are available. Account deletion is a request during this beta; it stops cloud changes but does not delete anything until processed. Public privacy and support information must be finalized before store release.'));
+  el('p','Local backup and cloud revision exports are available. Account deletion is a request during this beta; it stops cloud changes but does not delete anything until processed. Review the privacy policy and terms of service below. The beta policy is not final.'));
  const receiptLookup=el('details');receiptLookup.append(el('summary','Check account deletion receipt'));
  const enteredReceipt=el('input');enteredReceipt.type='text';enteredReceipt.autocomplete='off';enteredReceipt.spellcheck=false;enteredReceipt.placeholder='Deletion receipt code';enteredReceipt.maxLength=36;
  const receiptResult=el('p');receiptResult.setAttribute('role','status');
@@ -97,7 +97,6 @@ function mount({S,client,state,info,controls}){
  });
  receiptLookup.append(el('p','Check the saved receipt without signing in. A completion receipt is available for 30 days after processing.'),label('Deletion receipt code',enteredReceipt),receiptCheck,receiptResult);
  privacy.append(receiptLookup);
- const policyLinks=el('p');for(const [href,title] of [['privacy.html','Privacy policy (draft)'],['terms.html','Terms (draft)'],['support.html','Support'],['account-deletion.html','Account deletion page']]){const a=el('a',title);a.href='./'+href;policyLinks.append(a,document.createTextNode(' · '));}privacy.append(policyLinks);
  const accountSettings=el('details');accountSettings.append(el('summary','Manage account'));
  const receiptBox=el('div');receiptBox.hidden=true;
  const receiptValue=el('input');receiptValue.type='text';receiptValue.readOnly=true;receiptValue.autocomplete='off';receiptValue.spellcheck=false;
