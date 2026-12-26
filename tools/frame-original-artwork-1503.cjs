@@ -63,7 +63,8 @@ function patchBrand(text,name){
 }
 const CARD_CSS=`
 /* FRAME original title cards. No licensed character art is implied. */
-.frame-original-catalog-options{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;padding:8px 4px 12px;font:500 12px/1.4 system-ui,sans-serif;color:inherit}
+.frame-original-catalog-options{display:none;flex-wrap:wrap;align-items:center;gap:8px 20px;padding:8px 4px 12px;font:500 12px/1.4 system-ui,sans-serif;color:inherit}
+body[data-frame-section="discover"] .frame-original-catalog-options,body[data-frame-section="search"] .frame-original-catalog-options{display:flex}
 .frame-original-catalog-options #frame146-catalog-mode{display:inline-flex!important;align-items:center;gap:6px;margin:0!important;flex-basis:auto!important}
 label.search #query{flex:1 1 0!important;min-width:0!important;width:auto!important}
 #results .cover,#saved .cover,#frame124-series .frame127-cover,.frame-trending-mini-cover{position:relative;overflow:hidden;background:linear-gradient(145deg,var(--frame-card-a,#172b3a),var(--frame-card-b,#101320))!important}
@@ -106,12 +107,12 @@ function patchHTML(html){
  if(mode)html=html.replace(mode,'');
  const search=/<label class="search"[^>]*>[\s\S]*?<\/label>/;
  if(!search.test(html))throw Error('Original launch search hook missing');
- html=html.replace(search,match=>match+'<div class="frame-original-catalog-options"><span>Original title cards · third-party artwork disabled</span>'+mode+'</div>');
+ html=html.replace(search,match=>match+'<div class="frame-original-catalog-options"><span id="frame-independent-cover-option">Original title cards · third-party artwork disabled</span>'+mode+'</div>');
  return html.replace('<head>','<head>'+CSP).replace('150.2 · Visual stability beta','150.3 · Original worlds beta')
   .replace(/<link[^>]*frame-posters-1482\.css[^>]*>/g,'').replace(/<script[^>]*frame-posters-1482\.js[^>]*><\/script>/g,'')
-  .replace(/((?:src|href)="\.\/assets\/[^"?]+)\?v=[^"]+/g,'$1?v=150f')
-  .replace('</head>','<link rel="stylesheet" href="./assets/frame-original-title-cards.css?v=150f"></head>')
-  .replace('</body>','<script src="./assets/frame-original-title-cards.js?v=150f"></script></body>');
+  .replace(/((?:src|href)="\.\/assets\/[^"?]+)\?v=[^"]+/g,'$1?v=150g')
+  .replace('</head>','<link rel="stylesheet" href="./assets/frame-original-title-cards.css?v=150g"></head>')
+  .replace('</body>','<script src="./assets/frame-original-title-cards.js?v=150g"></script></body>');
 }
 function verifyOutput(out){
  const expected=expectedFiles(),found=new Set();
@@ -153,7 +154,7 @@ function finalize(out){
  for(const n of ['frame-posters-1482.js','frame-posters-1482.css'])fs.rmSync(path.join(assets,n),{force:true});
  fs.rmSync(path.join(out,'independent-data','preview-covers.json'),{force:true});
  const html=path.join(out,'index.html');fs.writeFileSync(html,patchHTML(fs.readFileSync(html,'utf8')));
- const sw=path.join(out,'sw.js');fs.writeFileSync(sw,fs.readFileSync(sw,'utf8').replace('frame-pwa-v150c','frame-pwa-v150f'));
+ const sw=path.join(out,'sw.js');fs.writeFileSync(sw,fs.readFileSync(sw,'utf8').replace('frame-pwa-v150c','frame-pwa-v150g'));
  fs.writeFileSync(path.join(assets,'frame-original-title-cards.css'),CARD_CSS);
  fs.writeFileSync(path.join(assets,'frame-original-title-cards.js'),CARD_JS);
  verifyOutput(out);

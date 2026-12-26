@@ -11,8 +11,8 @@ test('150.3 manifest pins twenty distinct original scenes, four aliases and thre
 test('strict generated HTML disables remote posters before scripts and preserves account/catalog scripts',()=>{
  const html='<head><script src="./assets/frame-google-150.js?v=150c"></script><link rel="stylesheet" href="./assets/frame-posters-1482.css?v=150c"></head><body>150.2 · Visual stability beta<label class="search"><input id="query"><label id="frame-independent-cover-option"><input checked></label><label id="frame146-catalog-mode">Catalog</label><button>Clear</button></label><script src="./assets/frame-posters-1482.js?v=150c"></script></body>';
  const out=B.patchHTML(html);
- assert.ok(out.startsWith('<head>'+B.CSP));assert.match(out,/frame-google-150\.js\?v=150f/);assert.match(out,/150\.3 · Original worlds beta/);
- assert.match(out,/frame-original-title-cards.js/);assert.match(out,/<button>Clear<\/button><\/label><div class="frame-original-catalog-options">/);assert.doesNotMatch(out,/frame-posters-1482|type="checkbox"/);
+ assert.ok(out.startsWith('<head>'+B.CSP));assert.match(out,/frame-google-150\.js\?v=150g/);assert.match(out,/150\.3 · Original worlds beta/);
+ assert.match(out,/frame-original-title-cards.js/);assert.match(out,/<span id="frame-independent-cover-option">/);assert.match(out,/<button>Clear<\/button><\/label><div class="frame-original-catalog-options">/);assert.doesNotMatch(out,/frame-posters-1482|type="checkbox"/);
 });
 test('generated presentation branding becomes original; catalog titles survive',()=>{
  assert.match(B.patchBrand("name:'Shadow Monarch',tag:'Solo Leveling inspired'",'frame-features.js'),/Moonlit Citadel.*Moonlit castles/);
