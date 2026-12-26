@@ -1,0 +1,54 @@
+name: FRAME open catalog coverage audit
+on:
+  push:
+    branches: ['develop/frame-rights-ledger']
+    paths:
+      - 'tools/frame-open-catalog.py'
+      - 'tests/frame-open-catalog-test.py'
+      - '.github/workflows/frame-open-catalog-audit.yml'
+permissions:
+  contents: read
+concurrency:
+  group: frame-open-catalog-audit
+  cancel-in-progress: true
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Scope and regression checks
+        run: |
+          node tools/check-frame-scope.cjs
+          node --test tests/*.test.cjs
+          python3 tests/frame-open-catalog-test.py
+      - name: Recreate pinned local comparison baseline (no deployment or artwork)
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/frame-open-catalog"
+          curl --fail --location --silent --show-error --max-time 90 --max-filesize 125829120 \
+            https://github.com/cedya77/anime-offline-database/releases/download/2026-49/anime-offline-database-minified.json \
+            --output "$RUNNER_TEMP/frame-open-catalog/legacy-raw.json"
+          node - "$RUNNER_TEMP/frame-open-catalog" <<'NODE'
+          const fs=require('node:fs'),crypto=require('node:crypto'),path=require('node:path');
+          const input=process.argv[2],raw=fs.readFileSync(path.join(input,'legacy-raw.json'));
+          const digest=crypto.createHash('sha256').update(raw).digest('hex');
+          if(digest!=='c75b940212092f96fce05d0b4b4b130ead0780fa307005d10959e7d3f4f221bd')throw Error('Pinned source checksum mismatch');
+          const D=require('./play-integration/provider.js');
+          const {annotate}=require('./tools/frame-identity-1504.cjs');
+          const rows=annotate(JSON.parse(raw).data.map(D.compact).filter(Boolean));
+          if(rows.length!==38684)throw Error('Legacy comparison baseline differs from 150.4');
+          fs.writeFileSync(path.join(input,'legacy.json'),JSON.stringify({snapshot:'2026-49',sourceSHA256:digest,rows}));
+          NODE
+      - name: Audit live Wikidata structured data and checksum-pinned MADB collection metadata
+        run: |
+          python3 tools/frame-open-catalog.py --fetch \
+            --legacy "$RUNNER_TEMP/frame-open-catalog/legacy.json" \
+            --output "$RUNNER_TEMP/frame-open-catalog/private-output"
+      # No upload-artifact, no DB write, no release, no user data, no secret.
