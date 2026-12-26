@@ -1,5 +1,5 @@
 {
-  "buildCommand": "bash tools/build-frame-preview.sh",
+  "buildCommand": "bash tools/build-frame-original-launch.sh",
   "outputDirectory": "frame-preview-output",
   "headers": [
     {

@@ -1,0 +1,149 @@
+{
+  "version": "150.3",
+  "provenance": "Existing FRAME 145 project-created original scenery; visual review found no obvious franchise characters/logos. Historical Git blob SHA matches exact previously delivered art. Rights-owner verification still required before commercial release.",
+  "originCommits": [
+    "0b29a245cdcacf0c4b36c978ea38963a28fc8b9c",
+    "bea8e3e1d2f85b6e6bc4b2ebccd829f798001dd8",
+    "717b7d3f96d9823034da3fc0d926a5c2c1f6fdbe"
+  ],
+  "files": [
+    {
+      "source": "assets/frame-139-eclipse.svg",
+      "output": "assets/frame-139-eclipse.svg",
+      "gitBlob": "4ecdea45e4106be470581bcf863a6dde7f63a19c",
+      "sha256": "952d9757a05e287d88857b8248f9f611e97262cceb2ee1fe134e5b8daf099b39"
+    },
+    {
+      "source": "icon-192.png",
+      "output": "icon-192.png",
+      "gitBlob": "19b1949246e9520549aa6a2847fe43f76a7dcd4c",
+      "sha256": "23348820c1b9b424172ff7b7f660ad31358226bae925dcbe5cf9794c507955dc"
+    },
+    {
+      "source": "icon-512.png",
+      "output": "icon-512.png",
+      "gitBlob": "a7d018a7de8cdf5dd527ccb27325cccd2abc2912",
+      "sha256": "af40122fe4f85d26415d7b3d313077adf94b01f6a923e5e50f156701f558c787"
+    },
+    {
+      "source": "play-original-worlds/blade-discover.webp",
+      "output": "assets/frame-original-blade-discover.webp",
+      "gitBlob": "c7b1aa55639441b58f22ddae30adb39fb330ddbe",
+      "sha256": "f25053d7ca87c51f2d918c8e8d4a175d32c3ad43d71c62ce4c43542cf674cb72"
+    },
+    {
+      "source": "play-original-worlds/blade-home.webp",
+      "output": "assets/frame-original-blade-home.webp",
+      "gitBlob": "56dd0be875bc613e1681c69cf9067bb9c6fae25c",
+      "sha256": "2dfbdca6c78ad68dbbc14ec285bc032fadb356644920dcb61a12da5dacab98b7"
+    },
+    {
+      "source": "play-original-worlds/blade-library.webp",
+      "output": "assets/frame-original-blade-library.webp",
+      "gitBlob": "5211c9a32854a9e86192dab446c863998b409cc5",
+      "sha256": "0442eb071178e5aad112665bd70852ead65ff50c28848bf655d2ed2fb5cc6ad5"
+    },
+    {
+      "source": "play-original-worlds/blade-schedule.webp",
+      "output": "assets/frame-original-blade-schedule.webp",
+      "gitBlob": "e686a4515b6a09562409c9a4b299a16b8ae16ec9",
+      "sha256": "53849219694b8c54f3874a9bed83bda797c724710096806857764eb14c4a1796"
+    },
+    {
+      "source": "play-original-worlds/blade-settings.webp",
+      "output": "assets/frame-original-blade-settings.webp",
+      "gitBlob": "af653cb10d7fe3e593a6520ebb5d059bf29c6859",
+      "sha256": "04092aed8cae42133338605ef950dff2c857ce5b279109ec2518c624a2c9017f"
+    },
+    {
+      "source": "play-original-worlds/curse-discover.webp",
+      "output": "assets/frame-original-curse-discover.webp",
+      "gitBlob": "28a76046475f61a15cf010c9cb61e3a0303726d1",
+      "sha256": "ac95df6b586802557ad1bf55837f71ced1ba50f2f51d4c6a22097a592362fc59"
+    },
+    {
+      "source": "play-original-worlds/curse-home.webp",
+      "output": "assets/frame-original-curse-home.webp",
+      "gitBlob": "9586592762de74e09f2c1225eb75534a4c9f885f",
+      "sha256": "2df217d8f4dc574faf3e58e379731c5ac8718864717fa96f16d2ec1da7733beb"
+    },
+    {
+      "source": "play-original-worlds/curse-library.webp",
+      "output": "assets/frame-original-curse-library.webp",
+      "gitBlob": "0d51c05160dbcdc39833287efa7aedd64daddeb8",
+      "sha256": "c526ab2bb0455bc0d7b08b874b6973ee3f2f7e4e2d8b67c01f07f35c6898bedc"
+    },
+    {
+      "source": "play-original-worlds/curse-schedule.webp",
+      "output": "assets/frame-original-curse-schedule.webp",
+      "gitBlob": "2c25abcb6118a1558fabe85bf557ce82f9497a88",
+      "sha256": "bedebe6135fd566ae89edabb4a72c4cfe10b972ff03ede741c6cf1a1598e593b"
+    },
+    {
+      "source": "play-original-worlds/curse-settings.webp",
+      "output": "assets/frame-original-curse-settings.webp",
+      "gitBlob": "b29b461a29b9dfbcc35866e69bdeae0507b1378a",
+      "sha256": "5e9a3a11ee2890486643b19297ed071236016ace47a9ea243ab40d233a5a4e75"
+    },
+    {
+      "source": "play-original-worlds/leaf-discover.webp",
+      "output": "assets/frame-original-leaf-discover.webp",
+      "gitBlob": "eb8ce17e07d40c28bfd7ec730f1e6e4e30a72646",
+      "sha256": "98c9f1a7a0dd0958bcd6d662bde721bbf3dbe5dc566bc435fea8d0e4d8d4c322"
+    },
+    {
+      "source": "play-original-worlds/leaf-home.webp",
+      "output": "assets/frame-original-leaf-home.webp",
+      "gitBlob": "fad6e6e0d1d0d9dc12d18cca91b7d668b7ff0f31",
+      "sha256": "0847eb2004aa3b45893530271325b416c4a4703a28c8d67598991fde14e9ac44"
+    },
+    {
+      "source": "play-original-worlds/leaf-library.webp",
+      "output": "assets/frame-original-leaf-library.webp",
+      "gitBlob": "58df846897bcd619e4bbcc44a785e4a44745e4dc",
+      "sha256": "5125b6f64b255bde2e4683616265192abf81a180e9089854731d694a2019f6fa"
+    },
+    {
+      "source": "play-original-worlds/leaf-schedule.webp",
+      "output": "assets/frame-original-leaf-schedule.webp",
+      "gitBlob": "8494e481446cec228c13d5c0d823aa2ec409e2ae",
+      "sha256": "43f0329b82629b841be5d42c8582d8511ebe593449b4908ba3737acf77605c11"
+    },
+    {
+      "source": "play-original-worlds/leaf-settings.webp",
+      "output": "assets/frame-original-leaf-settings.webp",
+      "gitBlob": "d93563ec3c72cc5cbd31ef70769c41663507fd67",
+      "sha256": "b5466bd9252a28448331e3b6618eaf28522e0402cb9136e39d088b4a2aec315d"
+    },
+    {
+      "source": "play-original-worlds/shadow-discover.webp",
+      "output": "assets/frame-original-shadow-discover.webp",
+      "gitBlob": "a0ed0de859f017fedb67c4b4f8c319396ac071f0",
+      "sha256": "e1fcb93f8cb20b99e903bcf03be29aeff57baa4b22cbb7809e314d69082fa3f3"
+    },
+    {
+      "source": "play-original-worlds/shadow-home.webp",
+      "output": "assets/frame-original-shadow-home.webp",
+      "gitBlob": "68e371bbfe706674967afe9a8e01da68ba4c0f75",
+      "sha256": "22e002768da0368d03d301ef3bc938214c30fab7dfc9de38843c772b297a317e"
+    },
+    {
+      "source": "play-original-worlds/shadow-library.webp",
+      "output": "assets/frame-original-shadow-library.webp",
+      "gitBlob": "0f2eb7180585cded118cf434b99442c276879113",
+      "sha256": "63365dd27dd68c8c364ede892b3c6afefc0a2215f2fbceaaba52dcba1c7ff82c"
+    },
+    {
+      "source": "play-original-worlds/shadow-schedule.webp",
+      "output": "assets/frame-original-shadow-schedule.webp",
+      "gitBlob": "f74df11bda1183fbe955786715b96f065225c903",
+      "sha256": "a24698adebbf883f561c57ecd0fd58093354a9ef67289c558ae2142afa493e6e"
+    },
+    {
+      "source": "play-original-worlds/shadow-settings.webp",
+      "output": "assets/frame-original-shadow-settings.webp",
+      "gitBlob": "1601714a67ec59de0db4c2dbccefe4f6b606b9be",
+      "sha256": "16f4cb5483c471bb5bce7eb3938a09cb7720cb1affbfb99bdc8424bf28830bb6"
+    }
+  ]
+}
