@@ -46,9 +46,9 @@ jobs:
           if(rows.length!==38684)throw Error('Legacy comparison baseline differs from 150.4');
           fs.writeFileSync(path.join(input,'legacy.json'),JSON.stringify({snapshot:'2026-49',sourceSHA256:digest,rows}));
           NODE
-      - name: Audit live Wikidata structured data and checksum-pinned MADB collection metadata
+      - name: Audit checksum-pinned MADB and Bangumi-data (Wikidata deferred)
         run: |
-          python3 tools/frame-open-catalog.py --fetch \
+          python3 tools/frame-open-catalog.py --fetch --sources madb bangumi-data \
             --legacy "$RUNNER_TEMP/frame-open-catalog/legacy.json" \
             --output "$RUNNER_TEMP/frame-open-catalog/private-output"
       # No upload-artifact, no DB write, no release, no user data, no secret.

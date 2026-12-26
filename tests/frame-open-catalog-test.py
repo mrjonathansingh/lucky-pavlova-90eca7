@@ -54,9 +54,38 @@ class OpenCatalogTests(unittest.TestCase):
         rows=[legacy("Example",2020,["mal:16"])]
         records=[wd("Q1",["Example"],["mal:16","madb:C1"],[2020]),madb("C1",["Example"],[2020])]
         r=C.match_coverage(rows,records);self.assertEqual(r["confirmedCrossSourceLinks"],1);self.assertEqual(r["matchedDistinctLegacyRows"],1)
-        r=C.match_coverage(rows,records+[wd("Q2",["Example"],["mal:16"],[2020])]);self.assertEqual(r["matchedDistinctLegacyRows"],0)
+        r=C.match_coverage(rows,records+[wd("Q2",["Example"],["mal:16"],[2020])]);self.assertEqual(r["matchedDistinctLegacyRows"],1);self.assertEqual(r["matchedBySource"],{"madb":1});self.assertEqual(r["strictAllSourcesCollisionFreeRows"],0)
         r=C.match_coverage(rows,records+[madb("C1",["Other"],[2020])]);self.assertEqual(r["duplicateSourceIdentitiesExcluded"],1)
         self.assertEqual(r["confirmedCrossSourceLinks"],0)
+
+    def test_bangumi_data_whitelist_and_audit_coordinate(self):
+        data={"items":[{"title":"例","titleTranslate":{"en":["Example"],"zh-Hans":["Do not import"]},"type":"tv","begin":"2023-12-31T18:00:00Z","comment":"Not imported","officialSite":"https://example.invalid","sites":[{"site":"mal","id":"16"},{"site":"aniList","id":"27"},{"site":"unext","id":"123"},{"site":"anidb","id":"32","url":"https://unverified.invalid"}]}]}
+        records,skipped=C.parse_bangumi_data(data,"a"*64)
+        r=records[0]
+        self.assertEqual(skipped,0);self.assertEqual(r["titles"],["Example","例"]);self.assertEqual(r["years"],[2024])
+        self.assertEqual(r["refs"],["ani:27","mal:16"]);self.assertEqual(r["classification"],"bangumi-data:TV")
+        self.assertTrue(all(e["licenseURL"]==C.BD_LICENSE and e["recordIndex"]==0 and e["sourceRecord"]==C.BD_FILE for e in r["evidence"]))
+        self.assertNotIn("example.invalid",str(r));self.assertNotIn("Do not import",str(r));self.assertNotIn("Not imported",str(r));self.assertNotIn("unext",str(r))
+        with self.assertRaises(ValueError):C.load_bangumi_data(json.dumps(data).encode())
+        self.assertEqual(C.bd_git_blob(b"hello\n"),"ce013625030ba8dba906f756967f9e9ca394464a")
+
+    def test_bangumi_reject_reference_and_format_conflict(self):
+        rows=[{**legacy("Example",2024,["mal:16","ani:27"]), "type":"TV"}]
+        record={"title":"Example","titleTranslate":{},"type":"movie","begin":"2024-01-01T00:00:00Z","sites":[{"site":"mal","id":"16"}]}
+        r,_=C.parse_bangumi_data({"items":[record]},"a"*64)
+        self.assertEqual(C.match_coverage(rows,r)["matchedDistinctLegacyRows"],0)
+        record["type"]="tv";record["sites"].append({"site":"aniList","id":"999"})
+        r,_=C.parse_bangumi_data({"items":[record]},"a"*64)
+        self.assertEqual(C.match_coverage(rows,r)["matchedDistinctLegacyRows"],0)
+        record["sites"]=[{"site":"mal","id":"999"}]
+        r,_=C.parse_bangumi_data({"items":[record]},"a"*64)
+        self.assertEqual(C.match_coverage(rows,r)["matchedDistinctLegacyRows"],0)
+        record["sites"]=[{"site":"mal","id":"16"}]
+        r,_=C.parse_bangumi_data({"items":[record]},"a"*64)
+        coverage=C.match_coverage(rows,r+[madb("C1",["Example"],[2024]),madb("C2",["Example"],[2024])])
+        self.assertEqual(coverage["matchedDistinctLegacyRows"],1)
+        self.assertEqual(coverage["matchedBySource"],{"bangumi-data":1})
+        self.assertEqual(coverage["commerciallyApprovedRows"],0)
 
     def test_no_fuzzy_match_and_deceptive_urls(self):
         self.assertNotEqual(C.norm_title("Example 2"),C.norm_title("Example"))

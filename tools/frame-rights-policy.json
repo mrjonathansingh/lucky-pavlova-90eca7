@@ -85,5 +85,17 @@
     "allowArtworkWithoutSeparateEvidence": false,
     "publishableDataset": false,
     "reason": "No per-field upstream redistribution evidence has yet been recorded for this snapshot."
+  },
+  "independentCandidateSources": {
+    "bangumi-data": {
+      "status": "conditional",
+      "source": "https://github.com/bangumi-data/bangumi-data/tree/719e1f51a25cfea3f440e170eeac5389ada4c5b3",
+      "terms": "https://github.com/bangumi-data/bangumi-data/blob/719e1f51a25cfea3f440e170eeac5389ada4c5b3/README.md#license",
+      "license": "CC-BY-4.0",
+      "licenseURL": "https://creativecommons.org/licenses/by/4.0/",
+      "attribution": "bangumi-data contributors",
+      "gitBlob": "6f25e7d5daf6e5944c4ec81a29faa90d1afb8a68",
+      "note": "Dataset license only; direct factual fields and numeric reference identifiers, no linked provider data, third-party imagery or other third-party content. Review fields and satisfy attribution/change disclosure before any release."
+    }
   }
 }
