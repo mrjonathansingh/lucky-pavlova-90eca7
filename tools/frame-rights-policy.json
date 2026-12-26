@@ -1,0 +1,89 @@
+{
+  "schema": 1,
+  "dataset": {
+    "snapshot": "2026-49",
+    "upstreamSha256": "c75b940212092f96fce05d0b4b4b130ead0780fa307005d10959e7d3f4f221bd",
+    "licenseNotice": "ODbL-1.0 + DbCL-1.0",
+    "release": "https://github.com/cedya77/anime-offline-database/releases/tag/2026-49",
+    "license": "https://github.com/cedya77/anime-offline-database/blob/2026-49/LICENSE",
+    "readme": "https://github.com/cedya77/anime-offline-database/blob/2026-49/README.md",
+    "attribution": [
+      "cedya77/anime-offline-database",
+      "manami-project/anime-offline-database"
+    ],
+    "status": "upstream-rights-pending",
+    "limitations": "The dataset's license notice covers rights the licensor can grant. The upstream links do not identify which provider contributed a specific field or independently establish its redistribution rights."
+  },
+  "sourcePolicies": {
+    "myanimelist.net": {
+      "status": "pending",
+      "note": "Obtain written permission for commercial tracker, data storage and redistribution; no grant recorded."
+    },
+    "anilist.co": {
+      "status": "restricted",
+      "terms": "https://docs.anilist.co/guide/terms-of-use",
+      "note": "Competing trackers and bulk collection restricted; request explicit written exception."
+    },
+    "anidb.net": {
+      "status": "pending",
+      "note": "Commercial redistribution terms not verified."
+    },
+    "kitsu.app": {
+      "status": "pending",
+      "note": "Commercial redistribution terms not verified."
+    },
+    "anime-planet.com": {
+      "status": "pending",
+      "note": "Commercial redistribution terms not verified."
+    },
+    "anisearch.com": {
+      "status": "pending",
+      "note": "Commercial redistribution terms not verified."
+    },
+    "simkl.com": {
+      "status": "pending",
+      "note": "Commercial redistribution terms not verified."
+    },
+    "animecountdown.com": {
+      "status": "pending",
+      "note": "Commercial redistribution terms not verified."
+    },
+    "animenewsnetwork.com": {
+      "status": "pending",
+      "note": "Commercial redistribution terms not verified."
+    },
+    "livechart.me": {
+      "status": "pending",
+      "note": "Commercial redistribution terms not verified."
+    },
+    "www.wikidata.org": {
+      "status": "conditional",
+      "terms": "https://www.wikidata.org/wiki/Wikidata:Copyright",
+      "license": "CC0-1.0",
+      "note": "Structured data obtained directly from Wikidata; do not infer rights for external-linked content or artwork."
+    },
+    "api.tvmaze.com": {
+      "status": "conditional",
+      "terms": "https://www.tvmaze.com/api",
+      "license": "CC-BY-SA-4.0",
+      "note": "Direct data subject to attribution and share-alike, provider terms and independent image rights."
+    },
+    "api.themoviedb.org": {
+      "status": "restricted",
+      "terms": "https://developer.themoviedb.org/docs/faq",
+      "note": "Commercial data/images require a separate license."
+    },
+    "mediaarts-db.artmuseums.go.jp": {
+      "status": "conditional",
+      "terms": "https://github.com/mediaarts-db/dataset",
+      "license": "Consult the specific dataset release and applicable reuse terms",
+      "note": "Obtain structured metadata directly from the official release. Attribute the source, disclose changes, and exclude third-party rights and artwork. Linked records do not give field-level provenance."
+    }
+  },
+  "commercialRelease": {
+    "allowUnknownFields": false,
+    "allowArtworkWithoutSeparateEvidence": false,
+    "publishableDataset": false,
+    "reason": "No per-field upstream redistribution evidence has yet been recorded for this snapshot."
+  }
+}
