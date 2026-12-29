@@ -12,7 +12,7 @@ const server=http.createServer((req,res)=>{
  res.writeHead(200,{'Content-Type':mime[path.extname(filename)]||'application/octet-stream','Cache-Control':'no-store'});
  fs.createReadStream(filename).pipe(res);
 });
-const png=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a9v0AAAAASUVORK5CYII=','base64');
+const png=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGMwmPkOAAK0AbgsYCixAAAAAElFTkSuQmCC','base64');
 async function main(){
  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
  const base='http://127.0.0.1:'+server.address().port;let browser;
@@ -32,7 +32,9 @@ async function main(){
   await page.locator('nav.bottom [data-nav="discover"]').click();
   await page.locator('#query').fill('Naruto');
   await page.waitForFunction(()=>document.querySelector('#title')?.textContent==='Search results');
-  await page.waitForFunction(()=>document.querySelector('#results .anime img.frame-private-poster[data-state="ready"]'),{},{timeout:30000});
+  try{await page.waitForFunction(()=>document.querySelector('#results .anime img.frame-private-poster[data-state="ready"]'),{},{timeout:30000})}catch(e){
+   console.log('Private render diagnostic',await page.evaluate(()=>({globals:[!!window.FrameIndependentSearch,!!window.FramePlayCatalog,!!window.FramePrivateCards1541],cards:document.querySelectorAll('#results article.anime').length,meta:[...document.querySelectorAll('#results .frame-private-card-meta')].slice(0,5).map(n=>n.textContent),images:[...document.querySelectorAll('#results .frame-private-poster')].slice(0,5).map(n=>({state:n.dataset.state,complete:n.complete,width:n.naturalWidth,display:getComputedStyle(n).display}))})),{intercepted:served.size,errors});throw e;
+  }
   const ready=page.locator('#results .anime').filter({has:page.locator('img.frame-private-poster[data-state="ready"]')}).first();
   const check=await ready.evaluate(async card=>{
    const id=card.dataset.id,S=window.FrameIndependentSearch,D=window.FramePlayCatalog,P=window.FramePrivateCards1541;
