@@ -1,11 +1,11 @@
-name: FRAME 154 isolated launch readiness
+name: FRAME 154 private encrypted APK delivery
 on:
   push:
-    branches: ['develop/frame-151-launch-readiness']
+    branches: ['delivery/frame-154-private-apk-20261229']
 permissions:
   contents: read
 concurrency:
-  group: frame-151-launch-readiness
+  group: frame-154-private-apk-delivery
   cancel-in-progress: true
 jobs:
   readiness:
@@ -59,7 +59,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.10.2'
-      - name: Compile and verify isolated Android beta; no release or artifact upload
+      - name: Compile and verify isolated Android beta; no public release
         run: |
           cd android
           gradle --no-daemon -PframeLaunch154Preview assembleDebug
@@ -67,3 +67,47 @@ jobs:
           BUILD_TOOLS="$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -1)"
           "$BUILD_TOOLS/aapt" dump badging "$APK" | grep -F "package: name='app.frame.anime.api150beta' versionCode='15400'"
           "$BUILD_TOOLS/apksigner" verify "$APK"
+
+      - name: Encrypt verified APK for private delivery
+        run: |
+          set -euo pipefail
+          APK=android/app/build/outputs/apk/debug/app-debug.apk
+          BUILD_TOOLS="$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -1)"
+          "$BUILD_TOOLS/apksigner" verify --print-certs "$APK"
+          sha256sum "$APK"
+          cat > "$RUNNER_TEMP/frame-recipient.pem" <<'CERT'
+          -----BEGIN CERTIFICATE-----
+          MIIEKzCCApOgAwIBAgIUTToK/n0I4Kngjyufhxctgk2jy/MwDQYJKoZIhvcNAQEL
+          BQAwJTEjMCEGA1UEAwwaRlJBTUUgcHJpdmF0ZSBBUEsgZGVsaXZlcnkwHhcNMjYx
+          MjI5MTc0MjM4WhcNMjcwMTA1MTc0MjM4WjAlMSMwIQYDVQQDDBpGUkFNRSBwcml2
+          YXRlIEFQSyBkZWxpdmVyeTCCAaIwDQYJKoZIhvcNAQEBBQADggGPADCCAYoCggGB
+          AMHKNCCnFhPwjg3STIs/XA72xDuI8y/Yz7E81QIEhkedAGN+2VvQcOzFxBDsq+r7
+          8K8e2iiwSftUeiwH+0c/utpwjPslnJomxsswI5FOexKwE3V/fAcIit4LWg8G7j/z
+          xhNODBhr0y029zjoOrDrU5KvGe3GPWjPawtMcjPZt0rid8HHmhYoN2AmYkEAA3dG
+          B3u+BY6tYpKnAwfv8G0ZpDyz+aSctFsnqx2hL2kzy4E45ZOiPuljUqhd9lg5rB8Y
+          as4zA+Y2ZSs2F/Cdtfyjy2AOMYfIprCngiTTP6gpnYsNg0PRqSfT3UOZygm5RaK7
+          TCbiEaolhwupm95rNN91mXjkMhIUvnUVgWq+JLGw7O4H00bxwROQ22ROmter3YCk
+          NL0XgTfjWipPvDb+8FysJCmN0ODxgkjk4x5Pa7YedD+XN2c2Fpsv/HtxTOx6Qjzw
+          joaP9APDrCRD5LRCfwLXh2ygxKb0fWg5rP+MjmlhqmTmMtnoXwc6oc7+6PgGO4iV
+          VwIDAQABo1MwUTAdBgNVHQ4EFgQUUCMAv3I4dymcvaQORAQAO6MrLHcwHwYDVR0j
+          BBgwFoAUUCMAv3I4dymcvaQORAQAO6MrLHcwDwYDVR0TAQH/BAUwAwEB/zANBgkq
+          hkiG9w0BAQsFAAOCAYEALr7u8bpzukjmvAt0Ngdt9ID0U1/ou3g0t1+DX1S2L+2P
+          8orwwlBQIP7tRU1FS5B0qwuokccm2NDX76PczrRxW7MJmZFrV6m43OCj2Qffg+50
+          E2uBv4zZ8CdNeF5gHGqDOySYkaeOfn+g5QZMYkFp36IJFOFovdZtmgag8XruqScv
+          qK0PaHT4gB6cugPgA+HPa89RdskXmvYjDRDoP/AUIDn/LMBzmzI4L3gUggN4oMug
+          RFvuk9gzjECh9mcqxYDcVop/2lnOjSoxpVgrOd/UznfVzNStnEgaS95TSNl+X/A4
+          466cHFXQPR87uv1UiYZkhVpTvbTdaa/QfOQ4sTjo7u1KzpxKoy8qcPJgn0uft4Ci
+          xWCH8TLhRYSpZQjjlM/dIJ3lFll8E0VSagMo4i1O+ILuYdR8eTsbGU7cnrlkA/TN
+          o1/ViYpiqo5XT2LyTLVqHttKRrzVrd6Hvof4RKDdLLr41TWX+CvAO6E7XzptXA7N
+          FfaMH2ZrpWvFApHUg3Ab
+          -----END CERTIFICATE-----
+          CERT
+          openssl cms -encrypt -binary -aes-256-gcm -outform DER -in "$APK" -out "$RUNNER_TEMP/FRAME-154-beta.apk.cms" "$RUNNER_TEMP/frame-recipient.pem"
+          test -s "$RUNNER_TEMP/FRAME-154-beta.apk.cms"
+      - name: Upload recipient-encrypted package only
+        uses: actions/upload-artifact@v4
+        with:
+          name: FRAME-154-encrypted-private-APK
+          path: ${{ runner.temp }}/FRAME-154-beta.apk.cms
+          if-no-files-found: error
+          retention-days: 1
