@@ -1,0 +1,17 @@
+/* Only exact-match private reference images may cover the original fallback. */
+#results .cover img.frame-private-poster,#saved .cover img.frame-private-poster,#frame124-series .frame127-cover img.frame-private-poster {
+  display:none!important;
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  object-fit:contain;
+  z-index:1;
+  pointer-events:none;
+  background:#0b1019;
+}
+#results .cover img.frame-private-poster[data-state="ready"],#saved .cover img.frame-private-poster[data-state="ready"],#frame124-series .frame127-cover img.frame-private-poster[data-state="ready"] { display:block!important; }
+.frame-private-cover-ready .frame-original-title-card { visibility:hidden!important; }
+#results .cover .add,#saved .cover .add { z-index:3; }
+.frame-private-card-meta { font:500 11px/1.4 system-ui,sans-serif!important; margin:4px 0!important; color:inherit; opacity:.82; }
+#frame-private-cover-toggle { accent-color:#53d8ff; }
